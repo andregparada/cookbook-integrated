@@ -19,7 +19,7 @@
 - Filtro por presença em Prisma + in-memory
 - Zod: `ingredients` (string ou array) + `ingredientMatch`
 - `findById` em `IngredientsRepository`
-- Unit (regras 12.d) + e2e happy path / 400
+- Unit (regras 12.d) + e2e de wiring (200 + shape com fixture mínima) / 400 só no pipe (`ingredientMatch` inválido)
 
 **Não inclui**
 
@@ -33,7 +33,7 @@
 4. `SearchRecipesUseCase`: resolução + short-circuit.
 5. Prisma e in-memory `findMany`.
 6. Zod + controller.
-7. Specs unitários e e2e.
+7. Specs unitários (12.d) e e2e de wiring em `search-recipes.controller.e2e-spec.ts` (não duplicar ALL/ANY, dedup ou resolução de catálogo no e2e).
 8. Atualizar roadmap §5/§6.
 
 ## Verificação (obrigatória)

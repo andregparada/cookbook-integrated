@@ -47,7 +47,7 @@ Use the same coercion patterns as `ingredients` (string or array) when the filte
 ## 5. Tests
 
 - **Unit:** extend `search-recipes.spec.ts` and/or `search-recipes-params.spec.ts` for the branch you added.
-- **E2E:** happy path only in `search-recipes.controller.e2e-spec.ts` — one request proving the filter affects the result set. Do not duplicate every `Either` branch from unit specs.
+- **E2E:** wiring smoke in `search-recipes.controller.e2e-spec.ts` — one `GET /recipes?…` asserting status 200, response shape (`items`, `meta`), and that the query param reaches Prisma (minimal fixture; e.g. a single published recipe excluded → empty `items`). Regras 12.x (ALL/ANY, dedup, overlap, etc.) ficam só no unit. E2E negativo só quando pipe/guard (ex.: `ingredientMatch` inválido → 400).
 
 ## 6. Verify
 

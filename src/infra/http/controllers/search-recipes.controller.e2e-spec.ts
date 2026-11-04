@@ -170,4 +170,35 @@ describe('Search recipes (E2E)', () => {
 
     expect(response.statusCode).toBe(400)
   })
+
+  test('[GET] /recipes?excludeIngredients= wires query param through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    const chicken = await ingredientFactory.makePrismaIngredient({
+      name: 'Frango',
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Chicken Dish',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+      ingredients: new RecipeIngredientList([
+        makeRecipeIngredient({
+          ingredientId: chicken.id,
+          unit: MeasurementUnit.GRAM,
+        }),
+      ]),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?excludeIngredients=frango',
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: [],
+      meta: expect.any(Object),
+    })
+  })
 })

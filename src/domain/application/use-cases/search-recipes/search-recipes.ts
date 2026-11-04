@@ -89,36 +89,64 @@ export class SearchRecipesUseCase {
     | { shouldShortCircuit: true }
     | { shouldShortCircuit: false; filters: SearchRecipesCatalogFilters }
   > {
-    if (!catalogFilters.ingredients) {
-      return {
-        shouldShortCircuit: false,
-        filters: catalogFilters,
+    let filters: SearchRecipesCatalogFilters = { ...catalogFilters }
+    let resolvedIncludeIds: string[] | undefined
+
+    if (catalogFilters.ingredients) {
+      const ingredientMatch =
+        catalogFilters.ingredientMatch ?? IngredientMatchMode.ALL
+
+      const { resolvedIds, hasUnresolved } =
+        await this.searchIngredientTermsResolver.resolve(
+          catalogFilters.ingredients,
+        )
+
+      if (hasUnresolved && ingredientMatch === IngredientMatchMode.ALL) {
+        return { shouldShortCircuit: true }
+      }
+
+      if (resolvedIds.length === 0) {
+        return { shouldShortCircuit: true }
+      }
+
+      resolvedIncludeIds = resolvedIds
+      filters = {
+        ...filters,
+        ingredients: resolvedIds,
+        ingredientMatch,
       }
     }
 
-    const ingredientMatch =
-      catalogFilters.ingredientMatch ?? IngredientMatchMode.ALL
+    let resolvedExcludeIds: string[] | undefined
 
-    const { resolvedIds, hasUnresolved } =
-      await this.searchIngredientTermsResolver.resolve(
-        catalogFilters.ingredients,
+    if (catalogFilters.excludeIngredients) {
+      const { resolvedIds } = await this.searchIngredientTermsResolver.resolve(
+        catalogFilters.excludeIngredients,
       )
 
-    if (hasUnresolved && ingredientMatch === IngredientMatchMode.ALL) {
-      return { shouldShortCircuit: true }
+      if (resolvedIds.length === 0) {
+        filters = { ...filters }
+        delete filters.excludeIngredients
+      } else {
+        resolvedExcludeIds = resolvedIds
+        filters = {
+          ...filters,
+          excludeIngredients: resolvedIds,
+        }
+      }
     }
 
-    if (resolvedIds.length === 0) {
-      return { shouldShortCircuit: true }
+    if (resolvedIncludeIds && resolvedExcludeIds) {
+      const excludeSet = new Set(resolvedExcludeIds)
+
+      if (resolvedIncludeIds.some((id) => excludeSet.has(id))) {
+        return { shouldShortCircuit: true }
+      }
     }
 
     return {
       shouldShortCircuit: false,
-      filters: {
-        ...catalogFilters,
-        ingredients: resolvedIds,
-        ingredientMatch,
-      },
+      filters,
     }
   }
 }

@@ -83,27 +83,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
             ],
           }
         : {}),
-      ...(params.ingredients && params.ingredients.length > 0
-        ? params.ingredientMatch === IngredientMatchMode.ANY
-          ? {
-              ingredients: {
-                some: {
-                  ingredientId: {
-                    in: params.ingredients,
-                  },
-                },
-              },
-            }
-          : {
-              AND: params.ingredients.map((ingredientId) => ({
-                ingredients: {
-                  some: {
-                    ingredientId,
-                  },
-                },
-              })),
-            }
-        : {}),
+      ...this.buildIngredientFiltersWhere(params),
     }
 
     const skip = (params.page - 1) * params.perPage
@@ -278,5 +258,57 @@ export class PrismaRecipesRepository implements RecipesRepository {
         },
       },
     })
+  }
+
+  private buildIngredientFiltersWhere(
+    params: SearchRecipesParams,
+  ): Prisma.RecipeWhereInput {
+    const parts: Prisma.RecipeWhereInput[] = []
+
+    if (params.ingredients && params.ingredients.length > 0) {
+      if (params.ingredientMatch === IngredientMatchMode.ANY) {
+        parts.push({
+          ingredients: {
+            some: {
+              ingredientId: {
+                in: params.ingredients,
+              },
+            },
+          },
+        })
+      } else {
+        parts.push(
+          ...params.ingredients.map((ingredientId) => ({
+            ingredients: {
+              some: {
+                ingredientId,
+              },
+            },
+          })),
+        )
+      }
+    }
+
+    if (params.excludeIngredients && params.excludeIngredients.length > 0) {
+      parts.push({
+        ingredients: {
+          none: {
+            ingredientId: {
+              in: params.excludeIngredients,
+            },
+          },
+        },
+      })
+    }
+
+    if (parts.length === 0) {
+      return {}
+    }
+
+    if (parts.length === 1) {
+      return parts[0]
+    }
+
+    return { AND: parts }
   }
 }

@@ -19,6 +19,7 @@ import { RecipeSearchResultItem } from '@/domain/enterprise/entities/value-objec
 import { RecipeListItem } from '@/domain/enterprise/entities/value-objects/recipe-list-item'
 import { recipeMatchesTextQuery } from '@/domain/application/use-cases/search-recipes/recipe-text-query-match'
 import { recipeMatchesRequiredIngredients } from '@/domain/application/use-cases/search-recipes/recipe-required-ingredients-match'
+import { recipeMatchesExcludedIngredients } from '@/domain/application/use-cases/search-recipes/recipe-excluded-ingredients-match'
 
 export class InMemoryRecipesRepository implements RecipesRepository {
   public items: Recipe[] = []
@@ -109,6 +110,21 @@ export class InMemoryRecipesRepository implements RecipesRepository {
             recipeIngredientIds,
             params.ingredients,
             ingredientMatch,
+          )
+        ) {
+          return false
+        }
+      }
+
+      if (params.excludeIngredients && params.excludeIngredients.length > 0) {
+        const recipeIngredientIds = recipe.ingredients
+          .getItems()
+          .map((item) => item.ingredientId.toString())
+
+        if (
+          !recipeMatchesExcludedIngredients(
+            recipeIngredientIds,
+            params.excludeIngredients,
           )
         ) {
           return false

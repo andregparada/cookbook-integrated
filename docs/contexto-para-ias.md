@@ -159,11 +159,11 @@ Presenters na infra formatam a resposta (ex.: labels pt-BR de unidade em `src/in
 - Edição de ingredientes: payload é o **estado desejado completo** (MF-09): id existente atualiza; sem id cria; omitido remove. Omitir o campo `tags` no edit **preserva** as tags.
 - Busca: `GET /recipes` com paginação (`page` default 1, `perPage` default 20, máx. 50). Escopos: `global` (PUBLISHED, anônimo ok) e `mine` (JWT, inclui DRAFT). Filtros combinam por **AND**.
 - Read models de lista (não o agregado): `RecipeCatalogCard`, `RecipeAuthorWorkspaceItem`, `RecipeSearchResultItem` (união `RecipeListItem`). Detalhe de página: `RecipeDetails`.
-- Implementado na busca hoje: scopes, paginação, `query` (substring em name/description, case-insensitive), `ingredients[]` + `ingredientMatch` ALL/ANY. O VO `SearchRecipesCatalogFilters` **já declara** filtros ainda não ligados no Prisma/in-memory (excludeIngredients, tags, difficulty, tempo, autor, sort, servings, pantry).
+- Implementado na busca hoje: scopes, paginação, `query` (substring em name/description, case-insensitive), `ingredients[]` + `ingredientMatch` ALL/ANY, `excludeIngredients[]` (NOT ANY; precedência sobre inclusão quando o mesmo ingrediente aparece nas duas listas). O VO `SearchRecipesCatalogFilters` **já declara** filtros ainda não ligados no Prisma/in-memory (tags, difficulty, tempo, autor, sort, servings, pantry).
 
 ## O que ainda falta (Fase 1)
 
-- Restante dos filtros de busca (12.e–12.l nas regras): exclude, tags, dificuldade, tempo total, autor, sort, minServings.
+- Restante dos filtros de busca (12.f–12.l nas regras): tags, dificuldade, tempo total, autor, sort, minServings.
 - Perfil público `GET /@:userName` e listagem por autor.
 - Modo despensa (`pantryIngredients[]`, cobertura, `missingIngredients[]`).
 - Storage de mídia (avatar/capa): `avatarId` é stub.

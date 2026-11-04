@@ -582,4 +582,255 @@ describe('Search Recipes', () => {
       expect(result.value.result.items[0].name).toBe('Chicken Dish')
     }
   })
+
+  it('should exclude recipes that contain any excluded ingredient', async () => {
+    const author = makeChef({ userName: 'author' })
+
+    inMemoryChefsRepository.items.push(author)
+
+    const chicken = await seedIngredient('Frango')
+    const onion = await seedIngredient('Cebola')
+
+    const chickenRecipe = makeRecipeWithIngredients(author.id, [chicken.id], {
+      name: 'Chicken Dish',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    const onionRecipe = makeRecipeWithIngredients(author.id, [onion.id], {
+      name: 'Onion Soup',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    await inMemoryRecipesRepository.create(chickenRecipe)
+    await inMemoryRecipesRepository.create(onionRecipe)
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: ['frango'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.listReadModel).toBe(
+        RecipeListReadModel.SEARCH_RESULT_ITEM,
+      )
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Onion Soup')
+    }
+  })
+
+  it('should ignore unknown excluded ingredient names', async () => {
+    const author = makeChef({ userName: 'author' })
+
+    inMemoryChefsRepository.items.push(author)
+
+    const chicken = await seedIngredient('Frango')
+
+    const chickenRecipe = makeRecipeWithIngredients(author.id, [chicken.id], {
+      name: 'Chicken Dish',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    await inMemoryRecipesRepository.create(chickenRecipe)
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: ['unknown-ingredient'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Chicken Dish')
+    }
+  })
+
+  it('should deduplicate excluded ingredients before filtering', async () => {
+    const author = makeChef({ userName: 'author' })
+
+    inMemoryChefsRepository.items.push(author)
+
+    const chicken = await seedIngredient('Frango')
+
+    const chickenRecipe = makeRecipeWithIngredients(author.id, [chicken.id], {
+      name: 'Chicken Dish',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    await inMemoryRecipesRepository.create(chickenRecipe)
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: ['Frango', 'frango', 'FRANGO'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(0)
+    }
+  })
+
+  it('should filter excluded ingredients by catalog id', async () => {
+    const author = makeChef({ userName: 'author' })
+
+    inMemoryChefsRepository.items.push(author)
+
+    const chicken = await seedIngredient('Frango')
+    const onion = await seedIngredient('Cebola')
+
+    await inMemoryRecipesRepository.create(
+      makeRecipeWithIngredients(author.id, [chicken.id], {
+        name: 'Chicken Dish',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    await inMemoryRecipesRepository.create(
+      makeRecipeWithIngredients(author.id, [onion.id], {
+        name: 'Onion Soup',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: [chicken.id.toString()],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Onion Soup')
+    }
+  })
+
+  it('should return empty page when the same ingredient is required and excluded', async () => {
+    const author = makeChef({ userName: 'author' })
+
+    inMemoryChefsRepository.items.push(author)
+
+    const chicken = await seedIngredient('Frango')
+
+    await inMemoryRecipesRepository.create(
+      makeRecipeWithIngredients(author.id, [chicken.id], {
+        name: 'Chicken Dish',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      ingredients: ['frango'],
+      excludeIngredients: ['frango'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(0)
+      expect(result.value.result.meta.totalItems).toBe(0)
+    }
+  })
+
+  it('should apply required and excluded ingredients together', async () => {
+    const author = makeChef({ userName: 'author' })
+
+    inMemoryChefsRepository.items.push(author)
+
+    const chicken = await seedIngredient('Frango')
+    const potato = await seedIngredient('Batata')
+    const onion = await seedIngredient('Cebola')
+
+    await inMemoryRecipesRepository.create(
+      makeRecipeWithIngredients(author.id, [chicken.id, potato.id], {
+        name: 'Chicken Potato Stew',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    await inMemoryRecipesRepository.create(
+      makeRecipeWithIngredients(author.id, [chicken.id], {
+        name: 'Chicken Only',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    await inMemoryRecipesRepository.create(
+      makeRecipeWithIngredients(author.id, [chicken.id, onion.id], {
+        name: 'Chicken Onion Skillet',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    await inMemoryRecipesRepository.create(
+      makeRecipeWithIngredients(author.id, [onion.id], {
+        name: 'Onion Soup',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    await inMemoryRecipesRepository.create(
+      makeRecipeWithIngredients(author.id, [potato.id], {
+        name: 'Potato Mash',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      ingredients: ['frango'],
+      excludeIngredients: ['cebola'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(2)
+      expect(result.value.result.items.map((item) => item.name)).toEqual(
+        expect.arrayContaining(['Chicken Potato Stew', 'Chicken Only']),
+      )
+    }
+  })
+
+  it('should treat empty excludeIngredients list as no catalog filter', async () => {
+    const author = makeChef({ userName: 'author' })
+
+    inMemoryChefsRepository.items.push(author)
+
+    await inMemoryRecipesRepository.create(
+      makeRecipe({
+        authorId: author.id,
+        name: 'Published Recipe',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: [],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.listReadModel).toBe(RecipeListReadModel.CATALOG_CARD)
+    }
+  })
 })

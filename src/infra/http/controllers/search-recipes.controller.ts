@@ -30,6 +30,15 @@ const searchRecipesQuerySchema = z.object({
 
     return Array.isArray(value) ? value : [value]
   }),
+  excludeIngredients: stringOrStringArraySchema
+    .optional()
+    .transform((value) => {
+      if (value === undefined) {
+        return undefined
+      }
+
+      return Array.isArray(value) ? value : [value]
+    }),
   ingredientMatch: z
     .enum([IngredientMatchMode.ALL, IngredientMatchMode.ANY])
     .optional(),
@@ -59,6 +68,7 @@ export class SearchRecipesController {
       scope,
       query: textQuery,
       ingredients,
+      excludeIngredients,
       ingredientMatch,
       page,
       perPage,
@@ -71,6 +81,7 @@ export class SearchRecipesController {
       scope,
       query: textQuery,
       ingredients,
+      excludeIngredients,
       ingredientMatch,
       page,
       perPage,
