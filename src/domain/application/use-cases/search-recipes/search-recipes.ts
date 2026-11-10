@@ -12,6 +12,7 @@ import { Injectable } from '@nestjs/common'
 import { RecipeListItem } from '@/domain/enterprise/entities/value-objects/recipe-list-item'
 import {
   IngredientMatchMode,
+  TagMatchMode,
   normalizeCatalogFilters,
   RecipeListReadModel,
   RecipeSearchScope,
@@ -21,6 +22,7 @@ import {
 } from './search-recipes-params'
 import { RecipesRepository } from '../../repositories/recipes-repository'
 import { SearchIngredientTermsResolver } from '../../services/search-ingredient-terms-resolver'
+import { SearchTagTermsResolver } from '../../services/search-tag-terms-resolver'
 
 type SearchRecipesUseCaseResponse = Either<
   UnauthenticatedError,
@@ -35,6 +37,7 @@ export class SearchRecipesUseCase {
   constructor(
     private recipesRepository: RecipesRepository,
     private searchIngredientTermsResolver: SearchIngredientTermsResolver,
+    private searchTagTermsResolver: SearchTagTermsResolver,
   ) {}
 
   async execute(
@@ -44,16 +47,22 @@ export class SearchRecipesUseCase {
     const page = request.page ?? DEFAULT_PAGE
     const perPage = request.perPage ?? DEFAULT_PER_PAGE
     const catalogFilters = normalizeCatalogFilters(request)
-    const listReadModel = resolveRecipeListReadModel(scope, catalogFilters)
     const resolvedCatalogFilters =
-      await this.resolveIngredientFilters(catalogFilters)
+      await this.resolveCatalogFilters(catalogFilters)
 
     if (resolvedCatalogFilters.shouldShortCircuit) {
+      const listReadModel = resolveRecipeListReadModel(scope, catalogFilters)
+
       return right({
         listReadModel,
         result: buildPaginatedResult([], page, perPage, 0),
       })
     }
+
+    const listReadModel = resolveRecipeListReadModel(
+      scope,
+      resolvedCatalogFilters.filters,
+    )
 
     if (scope === RecipeSearchScope.MINE) {
       if (!request.actorId) {
@@ -81,6 +90,22 @@ export class SearchRecipesUseCase {
     })
 
     return right({ listReadModel, result })
+  }
+
+  private async resolveCatalogFilters(
+    catalogFilters: SearchRecipesCatalogFilters,
+  ): Promise<
+    | { shouldShortCircuit: true }
+    | { shouldShortCircuit: false; filters: SearchRecipesCatalogFilters }
+  > {
+    const ingredientResolution =
+      await this.resolveIngredientFilters(catalogFilters)
+
+    if (ingredientResolution.shouldShortCircuit) {
+      return { shouldShortCircuit: true }
+    }
+
+    return this.resolveTagFilters(ingredientResolution.filters)
   }
 
   private async resolveIngredientFilters(
@@ -147,6 +172,49 @@ export class SearchRecipesUseCase {
     return {
       shouldShortCircuit: false,
       filters,
+    }
+  }
+
+  private async resolveTagFilters(
+    catalogFilters: SearchRecipesCatalogFilters,
+  ): Promise<
+    | { shouldShortCircuit: true }
+    | { shouldShortCircuit: false; filters: SearchRecipesCatalogFilters }
+  > {
+    if (!catalogFilters.tags) {
+      return {
+        shouldShortCircuit: false,
+        filters: catalogFilters,
+      }
+    }
+
+    const tagMatch = catalogFilters.tagMatch ?? TagMatchMode.ANY
+
+    const { resolvedIds, hasUnresolved } =
+      await this.searchTagTermsResolver.resolve(catalogFilters.tags)
+
+    if (tagMatch === TagMatchMode.ALL) {
+      if (hasUnresolved || resolvedIds.length === 0) {
+        return { shouldShortCircuit: true }
+      }
+    } else if (resolvedIds.length === 0) {
+      const filters = { ...catalogFilters }
+      delete filters.tags
+      delete filters.tagMatch
+
+      return {
+        shouldShortCircuit: false,
+        filters,
+      }
+    }
+
+    return {
+      shouldShortCircuit: false,
+      filters: {
+        ...catalogFilters,
+        tags: resolvedIds,
+        tagMatch,
+      },
     }
   }
 }

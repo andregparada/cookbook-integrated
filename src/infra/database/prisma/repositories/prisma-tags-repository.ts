@@ -9,6 +9,20 @@ import { PrismaTagMapper } from '../mappers/prisma-tag-mapper'
 export class PrismaTagsRepository implements TagsRepository {
   constructor(private prisma: PrismaService) {}
 
+  async findById(id: string) {
+    const tag = await this.prisma.tag.findUnique({
+      where: {
+        id,
+      },
+    })
+
+    if (!tag) {
+      return null
+    }
+
+    return PrismaTagMapper.toDomain(tag)
+  }
+
   async findByNormalizedName(normalizedName: NormalizedName) {
     const tag = await this.prisma.tag.findUnique({
       where: {

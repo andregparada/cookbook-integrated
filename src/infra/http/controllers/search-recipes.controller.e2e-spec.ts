@@ -201,4 +201,47 @@ describe('Search recipes (E2E)', () => {
       meta: expect.any(Object),
     })
   })
+
+  test('[GET] /recipes?tags= wires query param through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+    const tagFactory = app.get(TagFactory)
+
+    const lunchTag = await tagFactory.makePrismaTag({ name: 'Almoço' })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Lunch Recipe',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+      tagsIds: [lunchTag.id],
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Untagged Recipe',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?tags=almoco',
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body.items).toHaveLength(1)
+    expect(response.body.items[0]).toEqual(
+      expect.objectContaining({
+        name: 'Lunch Recipe',
+      }),
+    )
+    expect(response.body.meta).toEqual(expect.any(Object))
+  })
+
+  test('[GET] /recipes?tagMatch= with invalid value returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?tags=almoco&tagMatch=PARTIAL',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
 })

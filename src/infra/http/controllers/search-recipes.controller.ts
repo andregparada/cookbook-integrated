@@ -13,7 +13,11 @@ import {
   DEFAULT_PER_PAGE,
   MAX_PER_PAGE,
 } from '@/core/repositories/pagination-params'
-import { IngredientMatchMode } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
+import {
+  IngredientMatchMode,
+  TagMatchMode,
+} from '@/domain/application/use-cases/search-recipes/search-recipes-params'
+import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
 
 const stringOrStringArraySchema = z.union([z.string(), z.array(z.string())])
 
@@ -42,6 +46,17 @@ const searchRecipesQuerySchema = z.object({
   ingredientMatch: z
     .enum([IngredientMatchMode.ALL, IngredientMatchMode.ANY])
     .optional(),
+  tags: stringOrStringArraySchema
+    .optional()
+    .transform((value) => {
+      if (value === undefined) {
+        return undefined
+      }
+
+      return Array.isArray(value) ? value : [value]
+    })
+    .pipe(z.array(z.string()).max(RecipeTagNames.MAX_TAGS)),
+  tagMatch: z.enum([TagMatchMode.ALL, TagMatchMode.ANY]).optional(),
   page: z.coerce.number().int().min(1).optional().default(DEFAULT_PAGE),
   perPage: z.coerce
     .number()
@@ -70,6 +85,8 @@ export class SearchRecipesController {
       ingredients,
       excludeIngredients,
       ingredientMatch,
+      tags,
+      tagMatch,
       page,
       perPage,
     }: SearchRecipesQuerySchema,
@@ -83,6 +100,8 @@ export class SearchRecipesController {
       ingredients,
       excludeIngredients,
       ingredientMatch,
+      tags,
+      tagMatch,
       page,
       perPage,
       actorId: user?.sub,

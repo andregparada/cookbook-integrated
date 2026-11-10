@@ -23,6 +23,7 @@ import { DeleteRecipeUseCase } from '@/domain/application/use-cases/delete-recip
 import { SearchRecipesUseCase } from '@/domain/application/use-cases/search-recipes/search-recipes'
 import { RecipeCatalogResolver } from '@/domain/application/services/recipe-catalog-resolver'
 import { SearchIngredientTermsResolver } from '@/domain/application/services/search-ingredient-terms-resolver'
+import { SearchTagTermsResolver } from '@/domain/application/services/search-tag-terms-resolver'
 
 @Module({
   imports: [DatabaseModule, CryptographyModule],
@@ -51,6 +52,7 @@ import { SearchIngredientTermsResolver } from '@/domain/application/services/sea
     SearchRecipesUseCase,
     RecipeCatalogResolver,
     SearchIngredientTermsResolver,
+    SearchTagTermsResolver,
   ],
 })
 export class HttpModule {}

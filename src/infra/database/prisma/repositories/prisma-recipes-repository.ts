@@ -15,7 +15,10 @@ import { PrismaRecipeMapper } from '../mappers/prisma-recipe-mapper'
 import { PrismaService } from '../prisma.service'
 import { buildPaginatedResult } from '@/core/repositories/paginated-result'
 import { PrismaRecipeListMapper } from '../mappers/prisma-recipe-list-mapper'
-import { IngredientMatchMode } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
+import {
+  IngredientMatchMode,
+  TagMatchMode,
+} from '@/domain/application/use-cases/search-recipes/search-recipes-params'
 
 @Injectable()
 export class PrismaRecipesRepository implements RecipesRepository {
@@ -84,6 +87,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
           }
         : {}),
       ...this.buildIngredientFiltersWhere(params),
+      ...this.buildTagFiltersWhere(params),
     }
 
     const skip = (params.page - 1) * params.perPage
@@ -310,5 +314,37 @@ export class PrismaRecipesRepository implements RecipesRepository {
     }
 
     return { AND: parts }
+  }
+
+  private buildTagFiltersWhere(
+    params: SearchRecipesParams,
+  ): Prisma.RecipeWhereInput {
+    if (!params.tags || params.tags.length === 0) {
+      return {}
+    }
+
+    const tagMatch = params.tagMatch ?? TagMatchMode.ANY
+
+    if (tagMatch === TagMatchMode.ANY) {
+      return {
+        tags: {
+          some: {
+            id: {
+              in: params.tags,
+            },
+          },
+        },
+      }
+    }
+
+    return {
+      AND: params.tags.map((tagId) => ({
+        tags: {
+          some: {
+            id: tagId,
+          },
+        },
+      })),
+    }
   }
 }

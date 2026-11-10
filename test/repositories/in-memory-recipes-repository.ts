@@ -12,6 +12,7 @@ import { buildPaginatedResult } from '@/core/repositories/paginated-result'
 import {
   RecipeListReadModel,
   IngredientMatchMode,
+  TagMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
 import { RecipeCatalogCard } from '@/domain/enterprise/entities/value-objects/recipe-catalog-card'
 import { RecipeAuthorWorkspaceItem } from '@/domain/enterprise/entities/value-objects/recipe-author-workspace-item'
@@ -20,6 +21,7 @@ import { RecipeListItem } from '@/domain/enterprise/entities/value-objects/recip
 import { recipeMatchesTextQuery } from '@/domain/application/use-cases/search-recipes/recipe-text-query-match'
 import { recipeMatchesRequiredIngredients } from '@/domain/application/use-cases/search-recipes/recipe-required-ingredients-match'
 import { recipeMatchesExcludedIngredients } from '@/domain/application/use-cases/search-recipes/recipe-excluded-ingredients-match'
+import { recipeMatchesRequiredTags } from '@/domain/application/use-cases/search-recipes/recipe-required-tags-match'
 
 export class InMemoryRecipesRepository implements RecipesRepository {
   public items: Recipe[] = []
@@ -127,6 +129,16 @@ export class InMemoryRecipesRepository implements RecipesRepository {
             params.excludeIngredients,
           )
         ) {
+          return false
+        }
+      }
+
+      if (params.tags && params.tags.length > 0) {
+        const recipeTagIds = recipe.tagsIds.map((tagId) => tagId.toString())
+
+        const tagMatch = params.tagMatch ?? TagMatchMode.ANY
+
+        if (!recipeMatchesRequiredTags(recipeTagIds, params.tags, tagMatch)) {
           return false
         }
       }

@@ -405,7 +405,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ---
 
-##### Sugestão 12.f: Filtro por Tags (`tags[]`)
+##### Sugestão 12.f: Filtro por Tags (`tags[]`) ✅
 
 * **Contexto & Problema:** Tags são o eixo de classificação do produto (Sugestão 11), mas sem regra de busca elas não cumprem sua função: navegar por ocasião, tipo de prato ou restrição.
 * **Análise de Domínio:** Tags são descritores facetados e frequentemente alternativos ("almoço **ou** jantar"), o oposto de ingredientes, que costumam ser cumulativos. Por isso o padrão de correspondência é `ANY` para tags e `ALL` para ingredientes — cada default reflete a intenção mais comum de cada eixo.
@@ -640,7 +640,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | `PaginationParams`                | ~~Existe, não usado~~ `page`/`perPage` em `GET /recipes`                                                                                        | Usar em busca e listagens                                                     | **MF-25** ✅ (base); restante em MF-14 derivados         |
 | Busca escopos (`global` / `mine`) | ~~Não existe~~ `GET /recipes` com `scope`                                                                                                       | Escopos 12.a + paginação base                                                 | **MF-25** ✅                                             |
 | Read models de listagem           | `RecipeSummary` ~~(transitório MF-25)~~ `RecipeCatalogCard` / `RecipeAuthorWorkspaceItem` / `RecipeSearchResultItem` (12.b)                     | Três VOs por contexto; `RecipeSearchResultItem` quando há filtros de catálogo | **MF-26** ✅                                             |
-| Busca filtros (12.c–12.l)         | ~~Não existe~~ `query` (12.c) + `ingredients[]`/`ingredientMatch` (12.d) + `excludeIngredients[]` (12.e) em Prisma + in-memory + `GET /recipes` | Filtros 12.f–12.l restantes                                                   | **MF-27** ✅ (12.c); **MF-28** ✅ (12.d); **MF-30** ✅ (12.e); MF-14 derivados |
+| Busca filtros (12.c–12.l)         | ~~Não existe~~ `query` (12.c) + `ingredients[]`/`ingredientMatch` (12.d) + `excludeIngredients[]` (12.e) + `tags[]`/`tagMatch` (12.f) em Prisma + in-memory + `GET /recipes` | Filtros 12.g–12.l restantes                                                   | **MF-27** ✅ (12.c); **MF-28** ✅ (12.d); **MF-30** ✅ (12.e); **MF-31** ✅ (12.f); MF-14 derivados |
 | Perfil público                    | Não existe                                                                                                                                      | `GetChefProfileUseCase`                                                       | Novo MF ou plano derivado                               |
 | Autoria de receita                | `EditRecipe` usava `authorId` como ator; Prisma `save` reescrevia `authorId`                                                                    | `actorId` na edição; `authorId` omitido no update                             | **MF-18** ✅                                             |
 
@@ -648,13 +648,13 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ## 6. Veredito e Próximos Passos
 
-Fundação (MF-01…MF-10), ciclo de vida da receita e a base da busca já estão no código: escopos (12.a), read models (12.b), `query` (12.c), `ingredients[]` (12.d), `excludeIngredients[]` (12.e) e paginação. Planos concluídos ficam em [`docs/plans/completed/`](plans/completed/) e no backlog da [§5](#5-inconsistências-do-código-vs-regras-backlog).
+Fundação (MF-01…MF-10), ciclo de vida da receita e a base da busca já estão no código: escopos (12.a), read models (12.b), `query` (12.c), `ingredients[]` (12.d), `excludeIngredients[]` (12.e), `tags[]`/`tagMatch` (12.f) e paginação. Planos concluídos ficam em [`docs/plans/completed/`](plans/completed/) e no backlog da [§5](#5-inconsistências-do-código-vs-regras-backlog).
 
 **Ainda falta (Fase 1):**
 
 | Ordem | Plano | Escopo |
 | :---: | :--- | :--- |
-| 1 | **MF-14 — Filtros restantes da busca** | 12.f `tags[]`/`tagMatch`; 12.g `difficultyLevel`; 12.h `maxTotalTimeInMinutes`; 12.i `authorUserName`; 12.j `sortBy`; 12.l `minServings` |
+| 1 | **MF-14 — Filtros restantes da busca** | 12.g `difficultyLevel`; 12.h `maxTotalTimeInMinutes`; 12.i `authorUserName`; 12.j `sortBy`; 12.l `minServings` |
 | 2 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
 | 3 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
 Verificar os class-validators e class-transformer e documentação de api (swagger ou openapi)
