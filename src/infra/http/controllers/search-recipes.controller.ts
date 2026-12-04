@@ -15,6 +15,7 @@ import {
 } from '@/core/repositories/pagination-params'
 import {
   IngredientMatchMode,
+  RecipeSearchSortBy,
   TagMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
 import { DifficultyLevel } from '@/domain/enterprise/entities/recipe'
@@ -71,6 +72,13 @@ const searchRecipesQuerySchema = z.object({
 
       return value === 'true'
     }),
+  sortBy: z
+    .enum([
+      RecipeSearchSortBy.CREATED_AT_DESC,
+      RecipeSearchSortBy.TOTAL_TIME_ASC,
+      RecipeSearchSortBy.NAME_ASC,
+    ])
+    .optional(),
   page: z.coerce.number().int().min(1).optional().default(DEFAULT_PAGE),
   perPage: z.coerce
     .number()
@@ -104,6 +112,7 @@ export class SearchRecipesController {
       difficultyLevel,
       maxTotalTimeInMinutes,
       includeUnspecifiedTime,
+      sortBy,
       page,
       perPage,
     }: SearchRecipesQuerySchema,
@@ -122,6 +131,7 @@ export class SearchRecipesController {
       difficultyLevel,
       maxTotalTimeInMinutes,
       includeUnspecifiedTime,
+      sortBy,
       page,
       perPage,
       actorId: user?.sub,

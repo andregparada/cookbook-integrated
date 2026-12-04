@@ -316,4 +316,50 @@ describe('Search recipes (E2E)', () => {
 
     expect(response.statusCode).toBe(400)
   })
+
+  test('[GET] /recipes?sortBy= wires nameAsc through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+    const catalogNameQuery = 'Receita ordenada por nome'
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: `${catalogNameQuery} Zebra`,
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: `${catalogNameQuery} Alpha`,
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      `/recipes?query=${encodeURIComponent(catalogNameQuery)}&sortBy=nameAsc`,
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: [
+        expect.objectContaining({
+          name: `${catalogNameQuery} Alpha`,
+        }),
+        expect.objectContaining({
+          name: `${catalogNameQuery} Zebra`,
+        }),
+      ],
+      meta: expect.objectContaining({
+        totalItems: 2,
+      }),
+    })
+  })
+
+  test('[GET] /recipes?sortBy= with invalid value returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?sortBy=recent',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
 })

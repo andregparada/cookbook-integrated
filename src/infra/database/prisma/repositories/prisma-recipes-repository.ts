@@ -20,6 +20,7 @@ import { buildPaginatedResult } from '@/core/repositories/paginated-result'
 import { PrismaRecipeListMapper } from '../mappers/prisma-recipe-list-mapper'
 import {
   IngredientMatchMode,
+  RecipeSearchSortBy,
   TagMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
 
@@ -117,7 +118,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
           author: true,
           tags: true,
         },
-        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        orderBy: this.buildOrderBy(params.sortBy),
         skip,
         take: params.perPage,
       }),
@@ -416,5 +417,24 @@ export class PrismaRecipesRepository implements RecipesRepository {
     }
 
     fragments.push(fragment)
+  }
+
+  private buildOrderBy(
+    sortBy: RecipeSearchSortBy | undefined,
+  ): Prisma.RecipeOrderByWithRelationInput[] {
+    const tieBreak: Prisma.RecipeOrderByWithRelationInput = { id: 'asc' }
+
+    switch (sortBy) {
+      case RecipeSearchSortBy.NAME_ASC:
+        return [{ name: 'asc' }, tieBreak]
+      case RecipeSearchSortBy.TOTAL_TIME_ASC:
+        return [
+          { totalTimeMinutes: { sort: 'asc', nulls: 'last' } },
+          tieBreak,
+        ]
+      case RecipeSearchSortBy.CREATED_AT_DESC:
+      default:
+        return [{ createdAt: 'desc' }, tieBreak]
+    }
   }
 }

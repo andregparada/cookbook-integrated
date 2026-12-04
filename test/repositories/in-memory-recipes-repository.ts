@@ -12,6 +12,7 @@ import { buildPaginatedResult } from '@/core/repositories/paginated-result'
 import {
   RecipeListReadModel,
   IngredientMatchMode,
+  RecipeSearchSortBy,
   TagMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
 import { RecipeCatalogCard } from '@/domain/enterprise/entities/value-objects/recipe-catalog-card'
@@ -167,15 +168,9 @@ export class InMemoryRecipesRepository implements RecipesRepository {
       return true
     })
 
-    const sorted = [...filtered].sort((a, b) => {
-      const createdAtDiff = b.createdAt.getTime() - a.createdAt.getTime()
-
-      if (createdAtDiff !== 0) {
-        return createdAtDiff
-      }
-
-      return a.id.toString().localeCompare(b.id.toString())
-    })
+    const sorted = [...filtered].sort((a, b) =>
+      this.compareRecipesForSearch(a, b, params.sortBy),
+    )
 
     const start = (params.page - 1) * params.perPage
     const pageItems = sorted.slice(start, start + params.perPage)
@@ -279,5 +274,81 @@ export class InMemoryRecipesRepository implements RecipesRepository {
     return this.tagsRepository.items.filter((tag) => {
       return recipe.tagsIds.some((tagId) => tagId.equals(tag.id))
     })
+  }
+
+  private compareRecipesForSearch(
+    a: Recipe,
+    b: Recipe,
+    sortBy: RecipeSearchSortBy | undefined,
+  ): number {
+    switch (sortBy) {
+      case RecipeSearchSortBy.NAME_ASC:
+        return this.compareNameAsc(a, b)
+      case RecipeSearchSortBy.TOTAL_TIME_ASC:
+        return this.compareTotalTimeAsc(a, b)
+      case RecipeSearchSortBy.CREATED_AT_DESC:
+      default:
+        return this.compareCreatedAtDesc(a, b)
+    }
+  }
+
+  private compareCreatedAtDesc(a: Recipe, b: Recipe): number {
+    const createdAtDiff = b.createdAt.getTime() - a.createdAt.getTime()
+
+    if (createdAtDiff !== 0) {
+      return createdAtDiff
+    }
+
+    return this.compareIdAsc(a, b)
+  }
+
+  private compareNameAsc(a: Recipe, b: Recipe): number {
+    if (a.name < b.name) {
+      return -1
+    }
+
+    if (a.name > b.name) {
+      return 1
+    }
+
+    return this.compareIdAsc(a, b)
+  }
+
+  private compareTotalTimeAsc(a: Recipe, b: Recipe): number {
+    const aTime = a.totalTimeInMinutes
+    const bTime = b.totalTimeInMinutes
+
+    if (aTime === null && bTime === null) {
+      return this.compareIdAsc(a, b)
+    }
+
+    if (aTime === null) {
+      return 1
+    }
+
+    if (bTime === null) {
+      return -1
+    }
+
+    if (aTime !== bTime) {
+      return aTime - bTime
+    }
+
+    return this.compareIdAsc(a, b)
+  }
+
+  private compareIdAsc(a: Recipe, b: Recipe): number {
+    const aId = a.id.toString()
+    const bId = b.id.toString()
+
+    if (aId < bId) {
+      return -1
+    }
+
+    if (aId > bId) {
+      return 1
+    }
+
+    return 0
   }
 }

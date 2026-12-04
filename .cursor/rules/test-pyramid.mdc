@@ -29,3 +29,7 @@ Do **not** duplicate use-case branches in e2e — including success paths for ru
 - Auth guard rejects unauthenticated requests before the use case
 - Controller maps specific errors to specific HTTP statuses (after MF-06)
 - Middleware or pipe enforces policy outside the use case
+
+## Fixture and variable names
+
+Names in specs should read like the scenario under test (recipe title, search text, user-facing concept), not internal tracking (`MF-34`, ticket ids) or implementation labels (`sortWiring`, `queryPrefix`). Prefer a short phrase from the business rule or domain language; use ASCII in shared fixtures when Prisma and in-memory must agree on ordering.
