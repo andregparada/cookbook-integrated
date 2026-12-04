@@ -17,6 +17,7 @@ import {
   IngredientMatchMode,
   TagMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
+import { DifficultyLevel } from '@/domain/enterprise/entities/recipe'
 import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
 
 const stringOrStringArraySchema = z.union([z.string(), z.array(z.string())])
@@ -57,6 +58,16 @@ const searchRecipesQuerySchema = z.object({
     })
     .pipe(z.array(z.string()).max(RecipeTagNames.MAX_TAGS)),
   tagMatch: z.enum([TagMatchMode.ALL, TagMatchMode.ANY]).optional(),
+  difficultyLevel: stringOrStringArraySchema
+    .optional()
+    .transform((value) => {
+      if (value === undefined) {
+        return undefined
+      }
+
+      return Array.isArray(value) ? value : [value]
+    })
+    .pipe(z.array(z.enum(DifficultyLevel))),
   page: z.coerce.number().int().min(1).optional().default(DEFAULT_PAGE),
   perPage: z.coerce
     .number()
@@ -87,6 +98,7 @@ export class SearchRecipesController {
       ingredientMatch,
       tags,
       tagMatch,
+      difficultyLevel,
       page,
       perPage,
     }: SearchRecipesQuerySchema,
@@ -102,6 +114,7 @@ export class SearchRecipesController {
       ingredientMatch,
       tags,
       tagMatch,
+      difficultyLevel,
       page,
       perPage,
       actorId: user?.sub,

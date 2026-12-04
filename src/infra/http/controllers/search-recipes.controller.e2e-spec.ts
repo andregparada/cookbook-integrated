@@ -9,7 +9,10 @@ import { RecipeFactory } from 'test/factories/make-recipe'
 import { makeRecipeIngredient } from 'test/factories/make-recipe-ingredient'
 import request from 'supertest'
 import { DatabaseModule } from '@/infra/database/database.module'
-import { RecipeStatus } from '@/domain/enterprise/entities/recipe'
+import {
+  DifficultyLevel,
+  RecipeStatus,
+} from '@/domain/enterprise/entities/recipe'
 import { RecipeIngredientList } from '@/domain/enterprise/entities/recipe-ingredient-list'
 import { MeasurementUnit } from '@/domain/enterprise/entities/recipe-ingredient'
 
@@ -240,6 +243,36 @@ describe('Search recipes (E2E)', () => {
   test('[GET] /recipes?tagMatch= with invalid value returns 400', async () => {
     const response = await request(app.getHttpServer()).get(
       '/recipes?tags=almoco&tagMatch=PARTIAL',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
+
+  test('[GET] /recipes?difficultyLevel= wires query param through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Hard Recipe',
+      difficultyLevel: DifficultyLevel.HARD,
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?difficultyLevel=easy',
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: [],
+      meta: expect.any(Object),
+    })
+  })
+
+  test('[GET] /recipes?difficultyLevel= with invalid value returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?difficultyLevel=expert',
     )
 
     expect(response.statusCode).toBe(400)

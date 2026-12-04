@@ -10,7 +10,10 @@ import { Injectable } from '@nestjs/common'
 import { Prisma, RecipeStatus as PrismaRecipeStatus } from '@prisma/client'
 import { PrismaRecipeDetailsMapper } from '../mappers/prisma-recipe-details-mapper'
 import { PrismaRecipeIngredientMapper } from '../mappers/prisma-recipe-ingredient-mapper'
-import { mapMeasurementUnitToPrisma } from '../mappers/enum-mappers'
+import {
+  mapDifficultyLevelToPrisma,
+  mapMeasurementUnitToPrisma,
+} from '../mappers/enum-mappers'
 import { PrismaRecipeMapper } from '../mappers/prisma-recipe-mapper'
 import { PrismaService } from '../prisma.service'
 import { buildPaginatedResult } from '@/core/repositories/paginated-result'
@@ -88,6 +91,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
         : {}),
       ...this.buildIngredientFiltersWhere(params),
       ...this.buildTagFiltersWhere(params),
+      ...this.buildDifficultyLevelFiltersWhere(params),
     }
 
     const skip = (params.page - 1) * params.perPage
@@ -345,6 +349,24 @@ export class PrismaRecipesRepository implements RecipesRepository {
           },
         },
       })),
+    }
+  }
+
+  private buildDifficultyLevelFiltersWhere(
+    params: SearchRecipesParams,
+  ): Prisma.RecipeWhereInput {
+    if (!params.difficultyLevel || params.difficultyLevel.length === 0) {
+      return {}
+    }
+
+    const levels = params.difficultyLevel
+      .map((level) => mapDifficultyLevelToPrisma(level))
+      .filter((level): level is NonNullable<typeof level> => level !== null)
+
+    return {
+      difficultyLevel: {
+        in: levels,
+      },
     }
   }
 }

@@ -143,6 +143,15 @@ export class InMemoryRecipesRepository implements RecipesRepository {
         }
       }
 
+      if (params.difficultyLevel && params.difficultyLevel.length > 0) {
+        if (
+          recipe.difficultyLevel === null ||
+          !params.difficultyLevel.includes(recipe.difficultyLevel)
+        ) {
+          return false
+        }
+      }
+
       return true
     })
 

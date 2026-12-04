@@ -29,6 +29,7 @@ Representação conceitual das entidades de domínio identificadas no sistema:
 erDiagram
   Chef ||--o{ Recipe : "é autor de"
   Recipe }o--o{ Tag : "recebe"
+  Recipe }o--o{ Utensil : "exige"
   Recipe ||--o{ RecipeIngredient : "contém"
   Ingredient ||--o{ RecipeIngredient : "usado em"
   Chef }o--o| Avatar : "possui"
@@ -80,6 +81,14 @@ erDiagram
     datetime updatedAt
   }
 
+  Utensil {
+    string id PK
+    string name
+    string normalizedName
+    datetime createdAt
+    datetime updatedAt
+  }
+
   RecipeIngredient {
     string id PK
     string recipeId FK
@@ -111,6 +120,7 @@ erDiagram
 | `NormalizedName` | `normalized_name` | Value object; chave de dedup |
 | `CatalogDisplayName` | `name` | Value object; exibição canônica do catálogo |
 | `Slug` | `slug` | Value object; imutável após create |
+| `Utensil` | — | A implementar; terceiro catálogo global; N:N com `Recipe` (Sugestão 18) |
 
 ### Capacidades atuais vs. lacunas de negócio
 
@@ -306,12 +316,29 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ---
 
+#### Sugestão 18: Utensílios Exigidos — Catálogo Global Opcional
+
+* **Contexto & Problema:** Algumas receitas dependem de equipamento específico para serem seguidas como escritas (ex.: panela de ferro, panela de pressão, fuê). Isso não é ingrediente nem classificação por ocasião/tipo de prato — é dependência de método. Hoje o produto não modela essa dimensão; o usuário só descobre lendo o modo de preparo.
+* **Análise de Domínio:** Utensílio exigido é vocabulário de catálogo compartilhado, no molde de `Tag` e `Ingredient`: nomes livres com dedup por `normalizedName`, associação N:N opcional com `Recipe`. A intenção de produto é estreita: registrar o que a receita **exige** para funcionar como descrita, não listar faca, colher ou tábua genérica — isso permanece texto livre em `instructions` e critério de autoria. Tags continuam para facetas de descoberta (ocasião, restrição); utensílios para equipamento que altera o resultado se substituído. Catálogo aberto permite crescer com o uso sem fechar enum prematuro; anti-poluição segue a Sugestão 16.
+* **Regras de Negócio Formalizadas:**
+  1. **Entidade** `Utensil`**:** Catálogo global com `name`, `normalizedName` único e timestamps, análogo a `Tag`.
+  2. **Associação N:N:** `Recipe` possui zero ou mais utensílios exigidos. Zero é o caso comum e **não** bloqueia rascunho nem publicação.
+  3. **Integridade do catálogo (Sugestão 16):** Find-or-create por `normalizedName`; `CatalogDisplayName` para `name` persistido; exclusão de receita não remove `Utensil` do catálogo global; rejeitar vazio ou só espaços.
+  4. **Limites:** Máximo de 10 utensílios por receita; cada nome com até 50 caracteres (entrada trimada); dedup no payload por `normalizedName`, coerente com tags.
+  5. **Sem alias na Fase 1:** `"panela de pressão"` e `"pressão"` permanecem entradas distintas; sinônimos ficam para evolução futura (Sugestão 16, regra 5).
+  6. **Create e edit:** Payload aceita lista de **nomes** (como tags); o sistema resolve IDs via catálogo. Omitir o campo na edição preserva os utensílios atuais; enviar a lista substitui o conjunto (Sugestão 11, regra 7).
+  7. **Detalhe da receita:** `RecipeDetails` (ou presenter equivalente) expõe os utensílios associados para exibição na página da receita.
+  8. **Substituibilidade:** Texto do tipo “pode usar panela comum” fica em `instructions`; o catálogo registra apenas dependência explícita declarada pelo autor.
+  9. **Fora de escopo Fase 1:** Filtro de exclusão (“não tenho panela de pressão”); estoque persistido de utensílios do usuário; inferência automática a partir do texto das instruções.
+
+---
+
 ### Bloco D — Descoberta (Coração do Produto)
 
 #### Sugestão 12: Motor de Busca Global
 
 * **Contexto & Problema:** O produto permite recuperar receitas apenas por ID. Falta a especificação da capacidade central: busca com filtros combinados sobre o catálogo público.
-* **Análise de Domínio:** O diferencial do Cookbook é encontrar rapidamente o que cozinhar com base em ingredientes disponíveis, tempo livre ou preferências. A busca global sobre receitas `PUBLISHED` é o núcleo da Fase 1. Por concentrar decisões heterogêneas (visibilidade, filtros textuais, filtros de catálogo, ordenação), o motor de busca é detalhado em sub-sugestões independentes: cada uma pode ser especificada, implementada e testada isoladamente, e todas compartilham o mesmo contrato de consulta (`SearchRecipesParams`) e a mesma paginação obrigatória (Sugestão 13). Os filtros de 12.c–12.l combinam-se por AND lógico (12.b), permitindo consultas como “tomilho e alecrim, fácil, em menos de 1 hora”. **Inclusão de ingredientes** (`ingredients[]`, 12.d) e **cobertura da despensa** (`pantryIngredients[]`, Sugestão 14) são jornadas distintas: a primeira exige que a receita *use* os ingredientes informados; a segunda ranqueia o que é possível *com o que o usuário já tem*, podendo exigir cobertura total ou parcial.
+* **Análise de Domínio:** O diferencial do Cookbook é encontrar rapidamente o que cozinhar com base em ingredientes disponíveis, tempo livre ou preferências. A busca global sobre receitas `PUBLISHED` é o núcleo da Fase 1. Por concentrar decisões heterogêneas (visibilidade, filtros textuais, filtros de catálogo, ordenação), o motor de busca é detalhado em sub-sugestões independentes: cada uma pode ser especificada, implementada e testada isoladamente, e todas compartilham o mesmo contrato de consulta (`SearchRecipesParams`) e a mesma paginação obrigatória (Sugestão 13). Os filtros de 12.c–12.l combinam-se por AND lógico (12.b), permitindo consultas como “tomilho e alecrim, fácil, em menos de 1 hora”. A sub-sugestão **12.m** (utensílios) é extensão futura, fora do escopo já entregue em MF-25…MF-31; ver [§6](#6-veredito-e-próximos-passos). **Inclusão de ingredientes** (`ingredients[]`, 12.d) e **cobertura da despensa** (`pantryIngredients[]`, Sugestão 14) são jornadas distintas: a primeira exige que a receita *use* os ingredientes informados; a segunda ranqueia o que é possível *com o que o usuário já tem*, podendo exigir cobertura total ou parcial.
 
 | Sub-sugestão | Tema | Parâmetros |
 | :--- | :--- | :--- |
@@ -327,6 +354,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | **12.j** | Ordenação e desempate estável | `sortBy` |
 | **12.k** | Exclusão implícita de resultados | — |
 | **12.l** | Filtro por porções | `minServings` |
+| **12.m** | Filtro por utensílios exigidos | `utensils[]`, `utensilMatch` |
 
 ---
 
@@ -420,7 +448,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ---
 
-##### Sugestão 12.g: Filtro por Dificuldade (`difficultyLevel`)
+##### Sugestão 12.g: Filtro por Dificuldade (`difficultyLevel`) ✅
 
 * **Contexto & Problema:** `difficultyLevel` já existe na entidade `Recipe`, mas não há regra de uso como critério de busca — nem definição de comportamento para múltiplos valores.
 * **Análise de Domínio:** Dificuldade é enum fechado e de baixa cardinalidade, o que torna natural a seleção múltipla na UI (checkboxes). Aceitar lista com semântica de OR interno preserva a regra de AND entre filtros distintos (12.b) sem exigir um parâmetro de modo adicional.
@@ -483,6 +511,22 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
   3. **Validação:** Valor inválido (não inteiro, `< 1`) é rejeitado na validação de entrada (HTTP 400).
   4. **Sem** `maxServings` **na Fase 1:** Faixa superior (ex.: “para 2 pessoas”) fica fora de escopo até demanda de produto; porções altas já são cobertas por `minServings` baixo.
   5. **Independência:** O filtro não altera `servings` na entidade; apenas restringe o conjunto de resultados.
+
+---
+
+##### Sugestão 12.m: Filtro por Utensílios Exigidos (`utensils[]`)
+
+* **Contexto & Problema:** Usuários com panela de ferro ou panela de pressão querem receitas que **dependem** daquele equipamento (Sugestão 18), sem misturar com tags de ocasião ou com ingredientes. Sem filtro dedicado, essa descoberta fica só na leitura do modo de preparo.
+* **Análise de Domínio:** Utensílios exigidos são facetas de método, frequentemente alternativas entre si (“pressão **ou** ferro” para o mesmo tipo de prato). O padrão `ANY` espelha tags (12.f); `ALL` cobre o caso raro de exigir mais de um equipamento na mesma receita. O filtro só faz sentido após o catálogo e a associação N:N existirem na receita (Sugestão 18). **Não altera** o texto nem o escopo das regras já entregues da Sugestão 12.b ✅; na implementação, estende `SearchRecipesParams` e a composição AND/`ALL`/`ANY` **por analogia** com 12.b e 12.f.
+* **Regras de Negócio Formalizadas:**
+  1. **Parâmetro:** `utensils[]` aceita IDs de `Utensil` ou nomes; nomes são resolvidos por `normalizedName` (Sugestão 16, regra 1).
+  2. **Modo** `ANY` **(padrão):** A receita é retornada se possuir **pelo menos um** dos utensílios informados.
+  3. **Modo** `ALL`**:** A receita só é retornada se possuir **todos** os utensílios informados.
+  4. **Seleção do modo:** `utensilMatch` aceita `ALL` ou `ANY`; omitido, assume `ANY`.
+  5. **Utensílio inexistente:** Nome sem correspondência no catálogo global não cria `Utensil` e é ignorado no modo `ANY`; no modo `ALL` o resultado é vazio.
+  6. **Limite de entrada:** No máximo 10 utensílios por consulta, coerente com o limite por receita (Sugestão 18, regra 4).
+  7. **Receitas sem utensílio:** Utensílios são opcionais; receitas sem utensílio declarado não satisfazem o filtro quando ele é informado.
+  8. **Modo inválido:** `utensilMatch` fora de `ALL` / `ANY` é rejeitado na validação de entrada (HTTP 400).
 
 ---
 
@@ -614,6 +658,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | **Recipe.ingredients** | Mínimo 1 para publicar; `position` + `note` por linha | Receita sem ingrediente é inválida no catálogo público |
 | **RecipeIngredient.unit** | Enum `MeasurementUnit` | Padronização, agregação e conversão futura |
 | **Tag** | Opcionais; máx. 10 por receita; sem `Category` | Flexibilidade sem rigidez taxonômica |
+| **Utensil** | Opcionais; máx. 10 por receita; catálogo global N:N com `Recipe` | Dependência de método/equipamento, distinto de tag e ingrediente |
 | **Ingredient / Tag** | Catálogo global; `normalizedName` como chave; find-or-create | Dedup, filtros e vocabulário compartilhado |
 | **Listagem / busca** | Read models por contexto (`RecipeCatalogCard`, `RecipeAuthorWorkspaceItem`, `RecipeSearchResultItem`); filtros combinados (12.c–12.l); paginação | Card de catálogo vs gestão vs resultados filtrados; diferencial da Fase 1 |
 | **Modo despensa** | `pantryIngredients[]`; cobertura e `missingIngredients[]`; distinto de `ingredients[]` (12.d) | “O que cozinho com o que tenho” vs “receitas que usam X” |
@@ -640,7 +685,8 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | `PaginationParams`                | ~~Existe, não usado~~ `page`/`perPage` em `GET /recipes`                                                                                        | Usar em busca e listagens                                                     | **MF-25** ✅ (base); restante em MF-14 derivados         |
 | Busca escopos (`global` / `mine`) | ~~Não existe~~ `GET /recipes` com `scope`                                                                                                       | Escopos 12.a + paginação base                                                 | **MF-25** ✅                                             |
 | Read models de listagem           | `RecipeSummary` ~~(transitório MF-25)~~ `RecipeCatalogCard` / `RecipeAuthorWorkspaceItem` / `RecipeSearchResultItem` (12.b)                     | Três VOs por contexto; `RecipeSearchResultItem` quando há filtros de catálogo | **MF-26** ✅                                             |
-| Busca filtros (12.c–12.l)         | ~~Não existe~~ `query` (12.c) + `ingredients[]`/`ingredientMatch` (12.d) + `excludeIngredients[]` (12.e) + `tags[]`/`tagMatch` (12.f) em Prisma + in-memory + `GET /recipes` | Filtros 12.g–12.l restantes                                                   | **MF-27** ✅ (12.c); **MF-28** ✅ (12.d); **MF-30** ✅ (12.e); **MF-31** ✅ (12.f); MF-14 derivados |
+| Busca filtros (12.c–12.l)         | ~~Não existe~~ `query` (12.c) + `ingredients[]`/`ingredientMatch` (12.d) + `excludeIngredients[]` (12.e) + `tags[]`/`tagMatch` (12.f) + `difficultyLevel` (12.g) em Prisma + in-memory + `GET /recipes` | Filtros 12.h–12.l restantes                                                   | **MF-27** ✅ (12.c); **MF-28** ✅ (12.d); **MF-30** ✅ (12.e); **MF-31** ✅ (12.f); **MF-32** ✅ (12.g); MF-14 derivados |
+| `Utensil` / associação na receita | Não existe                                                                                                                                      | Catálogo global + N:N (Sugestão 18); create/edit; filtro 12.m                 | Após conclusão dos filtros 12.g–12.l (MF derivados)     |
 | Perfil público                    | Não existe                                                                                                                                      | `GetChefProfileUseCase`                                                       | Novo MF ou plano derivado                               |
 | Autoria de receita                | `EditRecipe` usava `authorId` como ator; Prisma `save` reescrevia `authorId`                                                                    | `actorId` na edição; `authorId` omitido no update                             | **MF-18** ✅                                             |
 
@@ -654,9 +700,10 @@ Fundação (MF-01…MF-10), ciclo de vida da receita e a base da busca já estã
 
 | Ordem | Plano | Escopo |
 | :---: | :--- | :--- |
-| 1 | **MF-14 — Filtros restantes da busca** | 12.g `difficultyLevel`; 12.h `maxTotalTimeInMinutes`; 12.i `authorUserName`; 12.j `sortBy`; 12.l `minServings` |
-| 2 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
-| 3 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
+| 1 | **MF-14 — Filtros restantes da busca** | 12.h `maxTotalTimeInMinutes`; 12.i `authorUserName`; 12.j `sortBy`; 12.l `minServings` |
+| 2 | **Utensílio exigido** | Sugestão 18 (entidade `Utensil`, catálogo, create/edit, `RecipeDetails`); filtro 12.m `utensils[]` / `utensilMatch` |
+| 3 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
+| 4 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
 Verificar os class-validators e class-transformer e documentação de api (swagger ou openapi)
 
 Cada plano deve seguir o [template do guia de fundação](plans/completed/plano-melhorias-fundacao.md#template-para-planos-derivados): critério de pronto (unit para regras, e2e para wiring), sem duplicar branches de use case em e2e. Os filtros da busca continuam como MFs derivados (como MF-27 e MF-28).
