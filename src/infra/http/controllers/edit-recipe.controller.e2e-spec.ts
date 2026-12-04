@@ -7,6 +7,8 @@ import { Test } from '@nestjs/testing'
 import { randomUUID } from 'node:crypto'
 import request from 'supertest'
 import { ChefFactory } from 'test/factories/make-chef'
+import { IngredientFactory } from 'test/factories/make-ingredient'
+import { TagFactory } from 'test/factories/make-tag'
 import {
   makeEditRecipeHttpBody,
   RecipeFactory,
@@ -22,7 +24,7 @@ describe('Edit recipe (E2E)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, DatabaseModule],
-      providers: [ChefFactory, RecipeFactory],
+      providers: [ChefFactory, TagFactory, IngredientFactory, RecipeFactory],
     }).compile()
 
     app = moduleRef.createNestApplication()

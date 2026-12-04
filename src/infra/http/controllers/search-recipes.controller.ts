@@ -48,26 +48,29 @@ const searchRecipesQuerySchema = z.object({
     .enum([IngredientMatchMode.ALL, IngredientMatchMode.ANY])
     .optional(),
   tags: stringOrStringArraySchema
-    .optional()
     .transform((value) => {
-      if (value === undefined) {
-        return undefined
-      }
-
       return Array.isArray(value) ? value : [value]
     })
-    .pipe(z.array(z.string()).max(RecipeTagNames.MAX_TAGS)),
+    .pipe(z.array(z.string()).max(RecipeTagNames.MAX_TAGS))
+    .optional(),
   tagMatch: z.enum([TagMatchMode.ALL, TagMatchMode.ANY]).optional(),
   difficultyLevel: stringOrStringArraySchema
+    .transform((value) => {
+      return Array.isArray(value) ? value : [value]
+    })
+    .pipe(z.array(z.enum(DifficultyLevel)))
+    .optional(),
+  maxTotalTimeInMinutes: z.coerce.number().int().min(0).optional(),
+  includeUnspecifiedTime: z
+    .enum(['true', 'false'])
     .optional()
     .transform((value) => {
       if (value === undefined) {
         return undefined
       }
 
-      return Array.isArray(value) ? value : [value]
-    })
-    .pipe(z.array(z.enum(DifficultyLevel))),
+      return value === 'true'
+    }),
   page: z.coerce.number().int().min(1).optional().default(DEFAULT_PAGE),
   perPage: z.coerce
     .number()
@@ -99,6 +102,8 @@ export class SearchRecipesController {
       tags,
       tagMatch,
       difficultyLevel,
+      maxTotalTimeInMinutes,
+      includeUnspecifiedTime,
       page,
       perPage,
     }: SearchRecipesQuerySchema,
@@ -115,6 +120,8 @@ export class SearchRecipesController {
       tags,
       tagMatch,
       difficultyLevel,
+      maxTotalTimeInMinutes,
+      includeUnspecifiedTime,
       page,
       perPage,
       actorId: user?.sub,

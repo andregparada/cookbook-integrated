@@ -74,25 +74,39 @@ export class PrismaRecipesRepository implements RecipesRepository {
   }
 
   async findMany(params: SearchRecipesParams) {
-    const where: Prisma.RecipeWhereInput = {
-      deletedAt: null,
-      ...(params.scope === RecipeSearchScope.GLOBAL
+    const whereFragments: Prisma.RecipeWhereInput[] = [
+      { deletedAt: null },
+      params.scope === RecipeSearchScope.GLOBAL
         ? { status: PrismaRecipeStatus.Published }
-        : { authorId: params.actorId }),
-      ...(params.query
-        ? {
-            OR: [
-              { name: { contains: params.query, mode: 'insensitive' } },
-              {
-                description: { contains: params.query, mode: 'insensitive' },
-              },
-            ],
-          }
-        : {}),
-      ...this.buildIngredientFiltersWhere(params),
-      ...this.buildTagFiltersWhere(params),
-      ...this.buildDifficultyLevelFiltersWhere(params),
+        : { authorId: params.actorId },
+    ]
+
+    if (params.query) {
+      whereFragments.push({
+        OR: [
+          { name: { contains: params.query, mode: 'insensitive' } },
+          {
+            description: { contains: params.query, mode: 'insensitive' },
+          },
+        ],
+      })
     }
+
+    this.appendWhereFragment(
+      whereFragments,
+      this.buildIngredientFiltersWhere(params),
+    )
+    this.appendWhereFragment(whereFragments, this.buildTagFiltersWhere(params))
+    this.appendWhereFragment(
+      whereFragments,
+      this.buildDifficultyLevelFiltersWhere(params),
+    )
+    this.appendWhereFragment(
+      whereFragments,
+      this.buildMaxTotalTimeFiltersWhere(params),
+    )
+
+    const where: Prisma.RecipeWhereInput = { AND: whereFragments }
 
     const skip = (params.page - 1) * params.perPage
 
@@ -368,5 +382,39 @@ export class PrismaRecipesRepository implements RecipesRepository {
         in: levels,
       },
     }
+  }
+
+  private buildMaxTotalTimeFiltersWhere(
+    params: SearchRecipesParams,
+  ): Prisma.RecipeWhereInput {
+    if (params.maxTotalTimeInMinutes === undefined) {
+      return {}
+    }
+
+    const maxTotalTimeInMinutes = params.maxTotalTimeInMinutes
+
+    if (params.includeUnspecifiedTime) {
+      return {
+        OR: [
+          { totalTimeMinutes: { lte: maxTotalTimeInMinutes } },
+          { totalTimeMinutes: null },
+        ],
+      }
+    }
+
+    return {
+      totalTimeMinutes: { lte: maxTotalTimeInMinutes },
+    }
+  }
+
+  private appendWhereFragment(
+    fragments: Prisma.RecipeWhereInput[],
+    fragment: Prisma.RecipeWhereInput,
+  ) {
+    if (Object.keys(fragment).length === 0) {
+      return
+    }
+
+    fragments.push(fragment)
   }
 }

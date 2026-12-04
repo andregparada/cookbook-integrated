@@ -460,7 +460,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ---
 
-##### Sugestão 12.h: Filtro por Tempo Total (`maxTotalTimeInMinutes`)
+##### Sugestão 12.h: Filtro por Tempo Total (`maxTotalTimeInMinutes`) ✅
 
 * **Contexto & Problema:** "O que consigo fazer em 30 minutos?" é intenção recorrente, mas `prepTimeInMinutes` e `cookTimeInMinutes` são anuláveis (Sugestão 7). Tratar `null` como `0` faria receitas sem tempo declarado aparecerem indevidamente no topo de buscas por rapidez.
 * **Análise de Domínio:** A distinção `null` (não informado) vs. `0` (etapa realmente ausente) só tem valor se a busca a respeitar. O padrão conservador é omitir o que não pode ser afirmado, com escape explícito para o usuário que prefere ver resultados incompletos.
@@ -685,7 +685,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | `PaginationParams`                | ~~Existe, não usado~~ `page`/`perPage` em `GET /recipes`                                                                                        | Usar em busca e listagens                                                     | **MF-25** ✅ (base); restante em MF-14 derivados         |
 | Busca escopos (`global` / `mine`) | ~~Não existe~~ `GET /recipes` com `scope`                                                                                                       | Escopos 12.a + paginação base                                                 | **MF-25** ✅                                             |
 | Read models de listagem           | `RecipeSummary` ~~(transitório MF-25)~~ `RecipeCatalogCard` / `RecipeAuthorWorkspaceItem` / `RecipeSearchResultItem` (12.b)                     | Três VOs por contexto; `RecipeSearchResultItem` quando há filtros de catálogo | **MF-26** ✅                                             |
-| Busca filtros (12.c–12.l)         | ~~Não existe~~ `query` (12.c) + `ingredients[]`/`ingredientMatch` (12.d) + `excludeIngredients[]` (12.e) + `tags[]`/`tagMatch` (12.f) + `difficultyLevel` (12.g) em Prisma + in-memory + `GET /recipes` | Filtros 12.h–12.l restantes                                                   | **MF-27** ✅ (12.c); **MF-28** ✅ (12.d); **MF-30** ✅ (12.e); **MF-31** ✅ (12.f); **MF-32** ✅ (12.g); MF-14 derivados |
+| Busca filtros (12.c–12.l)         | ~~Não existe~~ `query` (12.c) + `ingredients[]`/`ingredientMatch` (12.d) + `excludeIngredients[]` (12.e) + `tags[]`/`tagMatch` (12.f) + `difficultyLevel` (12.g) + `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h) em Prisma + in-memory + `GET /recipes` | Filtros 12.i–12.l restantes                                                   | **MF-27** ✅ (12.c); **MF-28** ✅ (12.d); **MF-30** ✅ (12.e); **MF-31** ✅ (12.f); **MF-32** ✅ (12.g); **MF-33** ✅ (12.h); MF-14 derivados |
 | `Utensil` / associação na receita | Não existe                                                                                                                                      | Catálogo global + N:N (Sugestão 18); create/edit; filtro 12.m                 | Após conclusão dos filtros 12.g–12.l (MF derivados)     |
 | Perfil público                    | Não existe                                                                                                                                      | `GetChefProfileUseCase`                                                       | Novo MF ou plano derivado                               |
 | Autoria de receita                | `EditRecipe` usava `authorId` como ator; Prisma `save` reescrevia `authorId`                                                                    | `actorId` na edição; `authorId` omitido no update                             | **MF-18** ✅                                             |
@@ -700,7 +700,7 @@ Fundação (MF-01…MF-10), ciclo de vida da receita e a base da busca já estã
 
 | Ordem | Plano | Escopo |
 | :---: | :--- | :--- |
-| 1 | **MF-14 — Filtros restantes da busca** | 12.h `maxTotalTimeInMinutes`; 12.i `authorUserName`; 12.j `sortBy`; 12.l `minServings` |
+| 1 | **MF-14 — Filtros restantes da busca** | 12.i `authorUserName`; 12.j `sortBy`; 12.l `minServings` |
 | 2 | **Utensílio exigido** | Sugestão 18 (entidade `Utensil`, catálogo, create/edit, `RecipeDetails`); filtro 12.m `utensils[]` / `utensilMatch` |
 | 3 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
 | 4 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |

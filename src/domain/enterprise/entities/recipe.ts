@@ -82,6 +82,16 @@ export class Recipe extends AggregateRoot<RecipeProps> {
     return this.props.cookTimeInMinutes
   }
 
+  get totalTimeInMinutes(): number | null {
+    const { prepTimeInMinutes, cookTimeInMinutes } = this.props
+
+    if (prepTimeInMinutes === null && cookTimeInMinutes === null) {
+      return null
+    }
+
+    return (prepTimeInMinutes ?? 0) + (cookTimeInMinutes ?? 0)
+  }
+
   get servings() {
     return this.props.servings
   }

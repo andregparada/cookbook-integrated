@@ -152,6 +152,18 @@ export class InMemoryRecipesRepository implements RecipesRepository {
         }
       }
 
+      if (params.maxTotalTimeInMinutes !== undefined) {
+        const totalTimeInMinutes = recipe.totalTimeInMinutes
+
+        if (totalTimeInMinutes === null) {
+          if (!params.includeUnspecifiedTime) {
+            return false
+          }
+        } else if (totalTimeInMinutes > params.maxTotalTimeInMinutes) {
+          return false
+        }
+      }
+
       return true
     })
 

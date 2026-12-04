@@ -195,7 +195,7 @@ describe('Search recipes (E2E)', () => {
     })
 
     const response = await request(app.getHttpServer()).get(
-      '/recipes?excludeIngredients=frango',
+      `/recipes?query=${encodeURIComponent('Chicken Dish')}&excludeIngredients=frango`,
     )
 
     expect(response.statusCode).toBe(200)
@@ -260,7 +260,7 @@ describe('Search recipes (E2E)', () => {
     })
 
     const response = await request(app.getHttpServer()).get(
-      '/recipes?difficultyLevel=easy',
+      `/recipes?query=${encodeURIComponent('Hard Recipe')}&difficultyLevel=easy`,
     )
 
     expect(response.statusCode).toBe(200)
@@ -273,6 +273,45 @@ describe('Search recipes (E2E)', () => {
   test('[GET] /recipes?difficultyLevel= with invalid value returns 400', async () => {
     const response = await request(app.getHttpServer()).get(
       '/recipes?difficultyLevel=expert',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
+
+  test('[GET] /recipes?maxTotalTimeInMinutes= wires query param through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Long Recipe',
+      prepTimeInMinutes: 20,
+      cookTimeInMinutes: 20,
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      `/recipes?query=${encodeURIComponent('Long Recipe')}&maxTotalTimeInMinutes=30`,
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: [],
+      meta: expect.any(Object),
+    })
+  })
+
+  test('[GET] /recipes?maxTotalTimeInMinutes= with negative value returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?maxTotalTimeInMinutes=-1',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
+
+  test('[GET] /recipes?maxTotalTimeInMinutes= with non-integer returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?maxTotalTimeInMinutes=30.5',
     )
 
     expect(response.statusCode).toBe(400)

@@ -50,6 +50,14 @@ describe('SearchRecipesParams helpers', () => {
         hasCatalogFilters({ difficultyLevel: [DifficultyLevel.EASY] }),
       ).toBe(true)
     })
+
+    it('should return true when max total time is present', () => {
+      expect(hasCatalogFilters({ maxTotalTimeInMinutes: 30 })).toBe(true)
+    })
+
+    it('should not treat includeUnspecifiedTime alone as a catalog filter', () => {
+      expect(hasCatalogFilters({ includeUnspecifiedTime: true })).toBe(false)
+    })
   })
 
   describe('resolveRecipeListReadModel', () => {
