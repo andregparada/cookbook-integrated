@@ -46,8 +46,13 @@ Use the same coercion patterns as `ingredients` (string or array) when the filte
 
 ## 5. Tests
 
-- **Unit:** extend `search-recipes.spec.ts` and/or `search-recipes-params.spec.ts` for the branch you added.
-- **E2E:** wiring smoke in `search-recipes.controller.e2e-spec.ts` — one `GET /recipes?…` asserting status 200, response shape (`items`, `meta`), and that the query param reaches Prisma (minimal fixture; e.g. a single published recipe excluded → empty `items`). Regras 12.x (ALL/ANY, dedup, overlap, etc.) ficam só no unit. E2E negativo só quando pipe/guard (ex.: `ingredientMatch` inválido → 400).
+Harness compartilhado: `search-recipes-sut.ts` (`makeSearchRecipesSut`, `seedChef`, `seedPublishedRecipe`, `seedIngredient`, `seedTag`).
+
+- **Unit — família do filtro:** novo caso em `search-recipes-<família>.spec.ts` (crie o arquivo se a família ainda não existir). Use o harness. Famílias atuais: `search-recipes-query.spec.ts`, `search-recipes-ingredients.spec.ts`, `search-recipes-tags.spec.ts`, `search-recipes-difficulty.spec.ts`, `search-recipes-total-time.spec.ts`, `search-recipes-sort.spec.ts`.
+- **Unit — orquestração:** `search-recipes.spec.ts` só quando a regra é escopo, paginação, read model ou short-circuit do use case — não filtro de catálogo.
+- **Unit — params:** normalização e `hasCatalogFilters` continuam em `search-recipes-params.spec.ts`.
+- Por filtro novo: cubra os ramos da regra; um caso de composição AND com filtro já existente quando a regra combina filtros; um único caso de visibilidade (publicado permanece, rascunho e soft-delete saem) — sem duplicar o par copiado de escopo.
+- **E2E:** wiring smoke em `search-recipes.controller.e2e-spec.ts` — um `GET /recipes?…` com status 200, `items`/`meta`, e param chegando no Prisma (fixture mínima). Regras 12.x ficam só no unit. E2E negativo só quando pipe/guard (ex.: `ingredientMatch` inválido → 400). Nomes de fixture seguem `.cursor/rules/test-pyramid.mdc`.
 
 ## 6. Verify
 

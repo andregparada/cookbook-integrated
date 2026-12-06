@@ -428,10 +428,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
       case RecipeSearchSortBy.NAME_ASC:
         return [{ name: 'asc' }, tieBreak]
       case RecipeSearchSortBy.TOTAL_TIME_ASC:
-        return [
-          { totalTimeMinutes: { sort: 'asc', nulls: 'last' } },
-          tieBreak,
-        ]
+        return [{ totalTimeMinutes: { sort: 'asc', nulls: 'last' } }, tieBreak]
       case RecipeSearchSortBy.CREATED_AT_DESC:
       default:
         return [{ createdAt: 'desc' }, tieBreak]
