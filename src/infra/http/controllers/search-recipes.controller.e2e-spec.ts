@@ -362,4 +362,27 @@ describe('Search recipes (E2E)', () => {
 
     expect(response.statusCode).toBe(400)
   })
+
+  test('[GET] /recipes?authorUserName= wires query param through search', async () => {
+    const author = await chefFactory.makePrismaChef({
+      userName: 'ana-costa',
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: author.id,
+      name: 'Bolo da Ana',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?authorUserName=bia-lima',
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: [],
+      meta: expect.any(Object),
+    })
+  })
 })

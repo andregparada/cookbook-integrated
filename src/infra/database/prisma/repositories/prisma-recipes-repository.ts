@@ -106,6 +106,10 @@ export class PrismaRecipesRepository implements RecipesRepository {
       whereFragments,
       this.buildMaxTotalTimeFiltersWhere(params),
     )
+    this.appendWhereFragment(
+      whereFragments,
+      this.buildAuthorUserNameFiltersWhere(params),
+    )
 
     const where: Prisma.RecipeWhereInput = { AND: whereFragments }
 
@@ -405,6 +409,26 @@ export class PrismaRecipesRepository implements RecipesRepository {
 
     return {
       totalTimeMinutes: { lte: maxTotalTimeInMinutes },
+    }
+  }
+
+  private buildAuthorUserNameFiltersWhere(
+    params: SearchRecipesParams,
+  ): Prisma.RecipeWhereInput {
+    if (
+      params.scope !== RecipeSearchScope.GLOBAL ||
+      params.authorUserName === undefined
+    ) {
+      return {}
+    }
+
+    return {
+      author: {
+        userName: {
+          equals: params.authorUserName,
+          mode: 'insensitive',
+        },
+      },
     }
   }
 

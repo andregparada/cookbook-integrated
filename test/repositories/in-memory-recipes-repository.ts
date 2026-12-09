@@ -165,6 +165,19 @@ export class InMemoryRecipesRepository implements RecipesRepository {
         }
       }
 
+      if (
+        params.scope === RecipeSearchScope.GLOBAL &&
+        params.authorUserName !== undefined
+      ) {
+        const author = this.resolveAuthor(recipe)
+
+        if (
+          author.userName.toLowerCase() !== params.authorUserName.toLowerCase()
+        ) {
+          return false
+        }
+      }
+
       return true
     })
 

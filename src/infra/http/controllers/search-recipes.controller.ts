@@ -79,6 +79,7 @@ const searchRecipesQuerySchema = z.object({
       RecipeSearchSortBy.NAME_ASC,
     ])
     .optional(),
+  authorUserName: z.string().optional(),
   page: z.coerce.number().int().min(1).optional().default(DEFAULT_PAGE),
   perPage: z.coerce
     .number()
@@ -113,6 +114,7 @@ export class SearchRecipesController {
       maxTotalTimeInMinutes,
       includeUnspecifiedTime,
       sortBy,
+      authorUserName,
       page,
       perPage,
     }: SearchRecipesQuerySchema,
@@ -132,6 +134,7 @@ export class SearchRecipesController {
       maxTotalTimeInMinutes,
       includeUnspecifiedTime,
       sortBy,
+      authorUserName,
       page,
       perPage,
       actorId: user?.sub,

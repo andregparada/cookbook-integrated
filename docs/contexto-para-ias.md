@@ -159,11 +159,11 @@ Presenters na infra formatam a resposta (ex.: labels pt-BR de unidade em `src/in
 - Edição de ingredientes: payload é o **estado desejado completo** (MF-09): id existente atualiza; sem id cria; omitido remove. Omitir o campo `tags` no edit **preserva** as tags.
 - Busca: `GET /recipes` com paginação (`page` default 1, `perPage` default 20, máx. 50). Escopos: `global` (PUBLISHED, anônimo ok) e `mine` (JWT, inclui DRAFT). Filtros combinam por **AND**.
 - Read models de lista (não o agregado): `RecipeCatalogCard`, `RecipeAuthorWorkspaceItem`, `RecipeSearchResultItem` (união `RecipeListItem`). Detalhe de página: `RecipeDetails`.
-- Implementado na busca hoje: scopes, paginação, `query` (substring em name/description, case-insensitive), `ingredients[]` + `ingredientMatch` ALL/ANY, `excludeIngredients[]` (NOT ANY; precedência sobre inclusão quando o mesmo ingrediente aparece nas duas listas), `tags[]` + `tagMatch` ALL/ANY (default ANY), `difficultyLevel` (OR entre valores informados; inválido → 400), `maxTotalTimeInMinutes` + `includeUnspecifiedTime` (soma prep+cook; ambos `null` fora do resultado salvo escape explícito), `sortBy` (`createdAtDesc` padrão, `totalTimeAsc` com ambos os tempos `null` por último, `nameAsc`, desempate `id ASC`; valor fora do enum → 400; `sortBy` sozinho não muda o read model). O VO `SearchRecipesCatalogFilters` **já declara** filtros ainda não ligados no Prisma/in-memory (autor, servings, pantry).
+- Implementado na busca hoje: scopes, paginação, `query` (substring em name/description, case-insensitive), `ingredients[]` + `ingredientMatch` ALL/ANY, `excludeIngredients[]` (NOT ANY; precedência sobre inclusão quando o mesmo ingrediente aparece nas duas listas), `tags[]` + `tagMatch` ALL/ANY (default ANY), `difficultyLevel` (OR entre valores informados; inválido → 400), `maxTotalTimeInMinutes` + `includeUnspecifiedTime` (soma prep+cook; ambos `null` fora do resultado salvo escape explícito), `sortBy` (`createdAtDesc` padrão, `totalTimeAsc` com ambos os tempos `null` por último, `nameAsc`, desempate `id ASC`; valor fora do enum → 400; `sortBy` sozinho não muda o read model), `authorUserName` (case-insensitive; global só `PUBLISHED`; `scope=mine` ignora o parâmetro; chef inexistente → página vazia, sem 404). O VO `SearchRecipesCatalogFilters` **já declara** filtros ainda não ligados no Prisma/in-memory (servings, pantry).
 
 ## O que ainda falta (Fase 1)
 
-- Restante dos filtros de busca (12.i e 12.l nas regras): autor, minServings.
+- Restante dos filtros de busca (12.l nas regras): minServings.
 - Perfil público `GET /@:userName` e listagem por autor.
 - Modo despensa (`pantryIngredients[]`, cobertura, `missingIngredients[]`).
 - Storage de mídia (avatar/capa): `avatarId` é stub.

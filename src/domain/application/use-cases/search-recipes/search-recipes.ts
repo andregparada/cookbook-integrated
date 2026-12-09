@@ -51,7 +51,11 @@ export class SearchRecipesUseCase {
       await this.resolveCatalogFilters(catalogFilters)
 
     if (resolvedCatalogFilters.shouldShortCircuit) {
-      const listReadModel = resolveRecipeListReadModel(scope, catalogFilters)
+      const filtersForSearch = omitAuthorUserNameInMineScope(
+        scope,
+        catalogFilters,
+      )
+      const listReadModel = resolveRecipeListReadModel(scope, filtersForSearch)
 
       return right({
         listReadModel,
@@ -59,10 +63,11 @@ export class SearchRecipesUseCase {
       })
     }
 
-    const listReadModel = resolveRecipeListReadModel(
+    const filtersForSearch = omitAuthorUserNameInMineScope(
       scope,
       resolvedCatalogFilters.filters,
     )
+    const listReadModel = resolveRecipeListReadModel(scope, filtersForSearch)
 
     if (scope === RecipeSearchScope.MINE) {
       if (!request.actorId) {
@@ -75,7 +80,7 @@ export class SearchRecipesUseCase {
         page,
         perPage,
         listReadModel,
-        ...resolvedCatalogFilters.filters,
+        ...filtersForSearch,
       })
 
       return right({ listReadModel, result })
@@ -86,7 +91,7 @@ export class SearchRecipesUseCase {
       page,
       perPage,
       listReadModel,
-      ...resolvedCatalogFilters.filters,
+      ...filtersForSearch,
     })
 
     return right({ listReadModel, result })
@@ -217,4 +222,21 @@ export class SearchRecipesUseCase {
       },
     }
   }
+}
+
+function omitAuthorUserNameInMineScope(
+  scope: RecipeSearchScope,
+  filters: SearchRecipesCatalogFilters,
+): SearchRecipesCatalogFilters {
+  if (
+    scope !== RecipeSearchScope.MINE ||
+    filters.authorUserName === undefined
+  ) {
+    return filters
+  }
+
+  const withoutAuthorUserName = { ...filters }
+  delete withoutAuthorUserName.authorUserName
+
+  return withoutAuthorUserName
 }

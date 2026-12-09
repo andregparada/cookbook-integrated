@@ -186,6 +186,50 @@ describe('Search Recipes', () => {
     }
   })
 
+  it('should ignore authorUserName in mine scope and keep the author workspace read model', async () => {
+    const author = makeChef({ userName: 'author' })
+    const otherChef = makeChef({ userName: 'other-chef' })
+
+    inMemoryChefsRepository.items.push(author, otherChef)
+
+    await inMemoryRecipesRepository.create(
+      makeRecipe({
+        authorId: author.id,
+        name: 'My Draft',
+      }),
+    )
+
+    await inMemoryRecipesRepository.create(
+      makeRecipe({
+        authorId: author.id,
+        name: 'My Published',
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+      }),
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.MINE,
+      actorId: author.id.toString(),
+      authorUserName: otherChef.userName,
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.listReadModel).toBe(
+        RecipeListReadModel.AUTHOR_WORKSPACE_ITEM,
+      )
+      expect(result.value.result.items).toHaveLength(2)
+      expect(result.value.result.items[0]).toBeInstanceOf(
+        RecipeAuthorWorkspaceItem,
+      )
+      expect(result.value.result.items.map((item) => item.name)).toEqual(
+        expect.arrayContaining(['My Draft', 'My Published']),
+      )
+    }
+  })
+
   it('should return UnauthenticatedError when mine scope is requested without actorId', async () => {
     const result = await sut.execute({
       scope: RecipeSearchScope.MINE,
