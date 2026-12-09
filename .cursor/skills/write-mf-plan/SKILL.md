@@ -12,7 +12,19 @@ disable-model-invocation: true
 
 Plans live in `docs/plans/mf-XX-kebab-title.md`. Number from `docs/regras-de-negocio.md` §6 and existing files — do not reuse a completed ID. Write the body in Portuguese, same tone as a recent plan (short bullets, explicit **Não inclui**).
 
-`docs/plans/completed/plano-melhorias-fundacao.md` is a historical log. Do not edit it. Its “Ao concluir” (checkboxes in the foundation guide) is superseded by the steps below.
+`docs/plans/completed/plano-melhorias-fundacao.md` is a historical log. Do not edit it. Its “Ao concluir” is superseded by the steps below. Completed plans may still use `## Passos`; do not rewrite them. New plans use `## Fatias`.
+
+Plano com mais de uma fatia executa pela skill `execute-plan`.
+
+## Before writing
+
+0. Search use cases, controllers, and `SearchRecipesCatalogFilters` for a use case, route, or filter that already does the job. If one exists, name it and stop.
+1. Every behavior cites a Sugestão or a section of `docs/regras-de-negocio.md`. If it is not there, write `BLOCKED: decidir <X>` under **Problema** and stop. Do not invent the rule. Do not fill **Fatias**.
+
+## Anti-patterns
+
+- No slice that is only specs, only docs, or only "verificar". The spec proves the behavior in the same slice.
+- No slice whose **Receita** is outside `create-use-case`, `create-controller-e2e`, and `add-search-filter`.
 
 ## File template
 
@@ -21,8 +33,8 @@ Plans live in `docs/plans/mf-XX-kebab-title.md`. Number from `docs/regras-de-neg
 
 ## Contexto
 
-- Item: `docs/regras-de-negocio.md` → <sugestão / bloco>; roadmap §6 → MF-XX
-- Padrões: `.cursor/skills/create-use-case/SKILL.md`; HTTP: `.cursor/skills/create-controller-e2e/SKILL.md`
+- Item: `docs/regras-de-negocio.md` → <Sugestão ou seção>; roadmap §6 → MF-XX
+- Padrões: `.cursor/skills/create-use-case/SKILL.md`; HTTP: `.cursor/skills/create-controller-e2e/SKILL.md`; filtro de `GET /recipes`: `.cursor/skills/add-search-filter/SKILL.md`
 - Precedente: <MF-YY e o padrão a reusar>
 
 ## Problema
@@ -39,10 +51,17 @@ Plans live in `docs/plans/mf-XX-kebab-title.md`. Number from `docs/regras-de-neg
 
 - …
 
-## Passos
+## Fatias
 
-1. …
-2. …
+### Fatia 1 — <comportamento visível>
+
+- **Comportamento:** <o que o usuário ou o chamador passa a conseguir>
+- **Regra:** `docs/regras-de-negocio.md` → <Sugestão ou seção>
+- **Dados:** <migration, config ou "sem mudança de schema">
+- **Prova:** <unit da regra; e2e só do wiring, se houver HTTP>
+- **Receita:** `create-use-case` | `create-controller-e2e` | `add-search-filter`
+- **Passos:**
+  1. …
 
 ## Arquivos principais
 
@@ -55,13 +74,13 @@ Plans live in `docs/plans/mf-XX-kebab-title.md`. Number from `docs/regras-de-neg
 
 ## Verificação (obrigatória antes de concluir)
 
-pnpm lint && pnpm typecheck && pnpm build && pnpm test
+pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm check:docs
 # + pnpm test:e2e quando controller/pipe/guard/Prisma mudou (requer Postgres)
 
 ## Critério de pronto
 
 - …
-- lint / typecheck / build / unit / e2e verdes
+- lint / typecheck / build / unit / e2e / check:docs verdes
 
 ## Ao concluir
 
@@ -69,7 +88,7 @@ pnpm lint && pnpm typecheck && pnpm build && pnpm test
 2. Mover este plano para `docs/plans/completed/` (`git mv`).
 ````
 
-Canonical examples: `docs/plans/completed/mf-18-autoria-imutavel.md`, `docs/plans/completed/mf-26-read-models-listagem-busca.md`. `Passos`, `Arquivos principais` and `Testes` are expected on new plans. Older drafts may omit them; do not strip them from a new file.
+Tone reference (historical `## Passos`, not the template to copy): `docs/plans/completed/mf-35-filtro-autor.md`.
 
 ## Completing a plan
 
@@ -78,3 +97,4 @@ After the MF is implemented and verification is green:
 1. Update `docs/regras-de-negocio.md` §5 (backlog row) and §6 (roadmap).
 2. `git mv docs/plans/mf-XX-….md docs/plans/completed/`
 3. Do not rewrite the moved file as a living doc, and do not edit `docs/plans/completed/plano-melhorias-fundacao.md`.
+4. `pnpm check:docs` — `plan-not-moved` fails when §5 already shows `**MF-XX** ✅` and the file is still under `docs/plans/`.

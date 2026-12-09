@@ -20,12 +20,17 @@ pnpm typecheck     # tsc --noEmit
 pnpm build         # nest build
 pnpm test          # unit (vitest)
 pnpm test:e2e      # e2e (requires Postgres)
+pnpm check:docs    # plan registry vs docs/regras-de-negocio.md
 pnpm prisma migrate dev
 ```
 
 **Warnings:** `pnpm lint` and `pnpm format` both run `eslint --fix` and edit files — expect working-tree changes. Formatting lives in the ESLint `prettier/prettier` rule (`@rocketseat/eslint-config/node`); there is no `.prettierrc`, so `prettier --write` would reformat to the wrong style.
 
-**Verification:** On agent stop, the project hook runs ESLint (no `--fix`) and `vitest related` on edited `.ts` files only — fast feedback, not the full gate. Before finishing a change, run the full gate once: `pnpm lint && pnpm typecheck && pnpm build && pnpm test` (+ `pnpm test:e2e` when HTTP, guards, pipes, or Prisma adapters changed).
+**Verification:** On agent stop, the project hook runs ESLint (no `--fix`) and `vitest related` on edited `.ts` files only — fast feedback, not the full gate. It also runs `pnpm check:docs` when an edit is under `docs/plans/` or is `docs/regras-de-negocio.md`. Before finishing a change, run the full gate once: `pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm check:docs` (+ `pnpm test:e2e` when HTTP, guards, pipes, or Prisma adapters changed).
+
+**Before commit:** `pr-review` in the `pr-reviewer` subagent (working tree against `HEAD`, optional `--base <ref>`).
+
+**Multi-slice MF:** `execute-plan` — one slice at a time, gate and `pr-reviewer` per slice.
 
 ## Layout
 
@@ -43,6 +48,7 @@ src/infra/       # Nest modules, Prisma, JWT, HTTP controllers
 - **Ports and adapters:** `Chef`, `ChefsRepository`, `PrismaChefsRepository` (nest-clean style: `Student` + `PrismaStudentsRepository`); bind ports in `DatabaseModule` via `useClass`.
 - **Persistence:** Prisma model `User` / table `users` for identity and auth; mapper translates to `Chef`.
 - **Errors:** use `Either` for expected failure paths in use cases.
+- **Product rules:** behavior comes from `docs/regras-de-negocio.md`. If the rule is not there, stop and ask — do not invent it.
 
 ## References
 

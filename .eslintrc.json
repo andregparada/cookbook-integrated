@@ -1,8 +1,100 @@
 {
-    "extends": "@rocketseat/eslint-config/node",
-    "rules": {
-        "no-useless-constructor": "off",
-        "no-new": "off",
-        "@typescript-eslint/no-duplicate-enum-values": "off"
+  "extends": "@rocketseat/eslint-config/node",
+  "rules": {
+    "no-useless-constructor": "off",
+    "no-new": "off",
+    "@typescript-eslint/no-duplicate-enum-values": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/core/**/*.ts", "src/domain/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/infra", "@/infra/*", "**/infra/**"],
+                "message": "core and domain do not import from infra"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/core/**/*.ts", "src/domain/enterprise/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/infra", "@/infra/*", "**/infra/**"],
+                "message": "core and enterprise do not import from infra"
+              },
+              {
+                "group": [
+                  "@nestjs/*",
+                  "@prisma/*",
+                  "**/generated/prisma/**"
+                ],
+                "message": "core and enterprise do not import Nest or Prisma"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/application/**/*.ts"],
+      "excludedFiles": ["**/*.spec.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/infra", "@/infra/*", "**/infra/**"],
+                "message": "application does not import from infra"
+              },
+              {
+                "group": ["@prisma/*", "**/generated/prisma/**"],
+                "message": "application does not import Prisma"
+              }
+            ]
+          }
+        ],
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "ThrowStatement",
+            "message": "retorne `left`"
+          },
+          {
+            "selector": "ImportDeclaration[source.value='@nestjs/common'] > ImportSpecifier[imported.name!='Injectable']",
+            "message": "application imports only Injectable from @nestjs/common"
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.spec.ts", "**/*.e2e-spec.ts"],
+      // check-docs specs quote MF-XX; product specs stay covered
+      "excludedFiles": ["scripts/**"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "Literal[value=/MF-\\d+/]",
+            "message": "spec titles and fixtures do not use MF-XX ids (test-pyramid)"
+          },
+          {
+            "selector": "TemplateElement[value.cooked=/MF-\\d+/]",
+            "message": "spec titles and fixtures do not use MF-XX ids (test-pyramid)"
+          }
+        ]
+      }
     }
+  ]
 }

@@ -214,6 +214,7 @@ describe('Search Recipes — difficulty', () => {
       makeRecipe({
         authorId: author.id,
         name: 'Easy Chocolate Cake',
+        description: 'chocolate glaze',
         difficultyLevel: DifficultyLevel.EASY,
         status: RecipeStatus.PUBLISHED,
         publishedAt: new Date(),

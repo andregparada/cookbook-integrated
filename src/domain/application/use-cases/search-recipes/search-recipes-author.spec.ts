@@ -235,6 +235,7 @@ describe('Search Recipes — author', () => {
       makeRecipe({
         authorId: ana.id,
         name: 'Ana Carrot Cake',
+        description: 'cream cheese frosting',
         status: RecipeStatus.PUBLISHED,
         publishedAt: new Date(),
       }),
@@ -244,6 +245,7 @@ describe('Search Recipes — author', () => {
       makeRecipe({
         authorId: ana.id,
         name: 'Ana Chocolate Cake',
+        description: 'chocolate glaze',
         status: RecipeStatus.PUBLISHED,
         publishedAt: new Date(),
       }),
@@ -253,6 +255,7 @@ describe('Search Recipes — author', () => {
       makeRecipe({
         authorId: bia.id,
         name: 'Bia Carrot Cake',
+        description: 'cream cheese frosting',
         status: RecipeStatus.PUBLISHED,
         publishedAt: new Date(),
       }),

@@ -360,6 +360,7 @@ describe('Search Recipes — tags', () => {
     await inMemoryRecipesRepository.create(
       makeRecipeWithIngredients(author.id, [chicken.id], {
         name: 'Beef Lunch',
+        description: 'beef and rice',
         tagsIds: [lunch.id],
       }),
     )

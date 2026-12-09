@@ -309,6 +309,7 @@ describe('Search Recipes — total time', () => {
       makeRecipe({
         authorId: author.id,
         name: 'Quick Chocolate Cake',
+        description: 'chocolate glaze',
         prepTimeInMinutes: 10,
         cookTimeInMinutes: 10,
         status: RecipeStatus.PUBLISHED,

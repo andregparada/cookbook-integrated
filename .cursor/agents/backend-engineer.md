@@ -11,13 +11,15 @@ You implement Cookbook backend features. You start with a clean context — read
 - `AGENTS.md` — stack, commands, layer layout, invariants, verification sequence
 - `docs/regras-de-negocio.md` and `docs/plans/` — when the task is an MF-XX
 
-Pick **one** skill for the task (read its `SKILL.md` before coding):
+When the parent is `execute-plan`, the prompt is one slice: plan path, that slice, and the previous handoff (decisions, open questions, files). Follow the slice's **Receita**. Do not run `pr-review`, do not commit, and do not review your own diff. Finish with the handoff for the next slice: decisions, open questions, files touched.
+
+Otherwise pick **one** skill for the task (read its `SKILL.md` before coding):
 
 | Task | Skill |
 |------|--------|
 | New or extended use case / port / full vertical slice | `create-use-case` |
 | Controller + e2e only (use case already exists) | `create-controller-e2e` |
-| One `GET /recipes` catalog filter (MF-14, field on `SearchRecipesCatalogFilters`) | `add-search-filter` |
+| One `GET /recipes` catalog filter (field on `SearchRecipesCatalogFilters`) | `add-search-filter` |
 
 Rules under `.cursor/rules/` attach by glob when you edit matching files. Do not paste their contents here.
 
@@ -30,4 +32,4 @@ Rules under `.cursor/rules/` attach by glob when you edit matching files. Do not
 
 ## Finish
 
-Run the verification sequence in `AGENTS.md`. Include `pnpm test:e2e` when HTTP, guards, pipes, or Prisma adapters changed. Fix failures before finishing.
+Run the verification sequence in `AGENTS.md`, including `pnpm check:docs`. Include `pnpm test:e2e` when HTTP, guards, pipes, or Prisma adapters changed. Fix failures before finishing. The pre-commit review is `pr-reviewer`, not this agent.
