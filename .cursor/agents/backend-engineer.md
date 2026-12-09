@@ -25,7 +25,7 @@ Rules under `.cursor/rules/` attach by glob when you edit matching files. Do not
 
 1. Search existing use cases, ports, and tests before adding files. Reuse before abstracting.
 2. Follow the chosen skill in order. Skip a step only when the artifact already exists.
-3. English, semantic names. `Chef` in TypeScript; Prisma table `users` stays.
+3. English, semantic names per **Naming** in `AGENTS.md`. `Chef` in TypeScript; Prisma table `users` stays.
 4. Use `nest generate` only for new Nest modules or controllers.
 
 ## Finish

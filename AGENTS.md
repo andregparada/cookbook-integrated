@@ -6,6 +6,8 @@ NestJS 11, Prisma, PostgreSQL, Vitest, Zod, JWT, pnpm.
 
 **Language:** identifiers, file names, and code comments in **English**; product/business docs in **Portuguese**; user-facing copy in presenters/i18n may be pt-BR.
 
+**Naming:** a call site should read clearly without opening the implementation. Name the domain concept an enum value or flag belongs to (`omitAuthorUserNameInMineScope`, not `...WhenMine`), and reuse verbs already in the module (`omit`, `resolve`, `find`) instead of synonyms (`strip`). Add a word only when it removes ambiguity; name the intent, not the steps. Short names are fine for private helpers whose signature already tells the story.
+
 ## Commands
 
 From `package.json` (run from repo root):
