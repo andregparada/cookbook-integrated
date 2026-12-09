@@ -20,6 +20,7 @@ Plano com mais de uma fatia executa pela skill `execute-plan`.
 
 0. Search use cases, controllers, and `SearchRecipesCatalogFilters` for a use case, route, or filter that already does the job. If one exists, name it and stop.
 1. Every behavior cites a Sugestão or a section of `docs/regras-de-negocio.md`. If it is not there, write `BLOCKED: decidir <X>` under **Problema** and stop. Do not invent the rule. Do not fill **Fatias**.
+2. List the decisions that the rule, the precedent, and the code leave open: actor and scope, empty or invalid input, composition with existing filters, error-to-status mapping. If none are open, write the file. Otherwise ask them in one AskQuestion form and write the file only after the answers. A product answer becomes a numbered rule under the Sugestão's **Regras de Negócio Formalizadas** in `docs/regras-de-negocio.md`, and the slice's **Regra** cites it. A technical answer goes into the plan.
 
 ## Anti-patterns
 

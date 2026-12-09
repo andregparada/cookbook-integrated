@@ -49,7 +49,9 @@ Exemplo real: MF-14, filtro `difficultyLevel` (item 12.g das regras de negócio)
 /write-mf-plan MF-14 — filtro difficultyLevel (item 12.g). Precedente: MF-28 (ingredients[]).
 ```
 
-`write-mf-plan` é manual (`disable-model-invocation: true`), então precisa do `/`. Revise o plano antes de implementar — corrigir escopo em Markdown é mais rápido que reverter código.
+`write-mf-plan` é manual (`disable-model-invocation: true`), então precisa do `/`. Antes de gravar, a skill lista o que a regra, o precedente e o código deixam em aberto e pergunta tudo num formulário só. Resposta de produto vira regra numerada na Sugestão, em `docs/regras-de-negocio.md`; resposta técnica entra no plano. Por isso o MF não passa pelo Plan mode: lá as respostas de produto ficariam num plano descartável no home, e executar pelo botão do Plan mode pula o `execute-plan`.
+
+Revise o plano antes de implementar — corrigir escopo em Markdown é mais rápido que reverter código.
 
 **Passo 3 — implementar.** Agent mode, prompt curto, apontando o plano:
 
@@ -569,7 +571,7 @@ Todas `alwaysApply: false`.
 | `add-search-filter` | sim | Liga um filtro já em `SearchRecipesCatalogFilters`: Prisma `where`, in-memory, Zod em `GET /recipes`, specs. Um filtro por tarefa. |
 | `create-use-case` | sim | Caminho ordenado: port → use case `Either` → in-memory → spec (`new UseCase`, sem Nest) → Prisma → `DatabaseModule` → HTTP/e2e (delega à outra skill) → verificação. Canonical: `delete-recipe`. |
 | `create-controller-e2e` | sim | `Test.createTestingModule`, JWT via `ChefFactory`, fixture com Prisma factories (nunca `POST` em outra rota), `makeXxxHttpBody`, assert de status **e** linha no banco. |
-| `write-mf-plan` | **não** (`disable-model-invocation: true`) | Template dos planos MF-XX em **Fatias** (Comportamento, Regra, Dados, Prova, Receita, Passos) e a convenção `git mv` para `completed/`. Passo 0 procura use case/rota/filtro existente; regra ausente vira `BLOCKED`. Você dispara com `/write-mf-plan`. |
+| `write-mf-plan` | **não** (`disable-model-invocation: true`) | Template dos planos MF-XX em **Fatias** (Comportamento, Regra, Dados, Prova, Receita, Passos) e a convenção `git mv` para `completed/`. Passo 0 procura use case/rota/filtro existente; regra ausente vira `BLOCKED`; detalhe em aberto vira pergunta, num formulário só, antes de gravar. Você dispara com `/write-mf-plan`. |
 | `execute-plan` | sim | Implementa um plano em `docs/plans/`: valida o template, um `backend-engineer` por fatia, gate + `pr-reviewer`, commit só com o seu ok, fechamento + `check:docs` + review final. |
 | `pr-review` | sim | Auditoria fechada antes do commit. O subagent `pr-reviewer` é quem roda; a skill não edita. |
 
