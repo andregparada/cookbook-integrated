@@ -55,7 +55,7 @@ A receita não declara equipamento exigido. `POST /recipes` e `PUT /recipes/:id`
 
 ### Fatia 2 — Preservar ou substituir utensílios na edição
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** no `PUT /recipes/:id`, omitir `utensils` mantém o conjunto; enviar nomes substitui; `[]` remove todos. Nome inválido ou mais de 10 responde 400. O ator continua o autor da receita.
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 18, regra 6 (e Sugestão 11, regra 7)
 - **Dados:** sem mudança de schema

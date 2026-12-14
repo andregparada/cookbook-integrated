@@ -9,6 +9,7 @@ import {
   editRecipeIngredientBodySchema,
   recipeDifficultyLevelSchema,
   recipeTagsSchema,
+  recipeUtensilsSchema,
 } from '@/infra/http/schemas/recipe-request.schemas'
 
 const editRecipeBodySchema = z.object({
@@ -20,6 +21,7 @@ const editRecipeBodySchema = z.object({
   servings: z.number().int().min(1).nullish(),
   difficultyLevel: recipeDifficultyLevelSchema,
   tags: recipeTagsSchema,
+  utensils: recipeUtensilsSchema,
   recipeIngredients: z.array(editRecipeIngredientBodySchema),
 })
 
@@ -47,6 +49,7 @@ export class EditRecipeController {
       servings,
       difficultyLevel,
       tags,
+      utensils,
       recipeIngredients,
     } = body
 
@@ -63,6 +66,7 @@ export class EditRecipeController {
       servings,
       difficultyLevel,
       tags,
+      utensils,
       recipeIngredients,
     })
 

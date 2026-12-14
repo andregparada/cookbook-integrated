@@ -25,8 +25,10 @@ import { validateRecipeContentForPersist } from '../services/validate-recipe-con
 import { InvalidRecipeInstructionsError } from '@/domain/enterprise/errors/invalid-recipe-instructions-error'
 import { InvalidCatalogDisplayNameError } from '@/domain/enterprise/errors/invalid-catalog-display-name-error'
 import { InvalidRecipeTagsError } from '@/domain/enterprise/errors/invalid-recipe-tags-error'
+import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-recipe-utensils-error'
 import { RecipeInstructions } from '@/domain/enterprise/entities/value-objects/recipe-instructions'
 import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
+import { RecipeUtensilNames } from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
 
 export interface EditRecipeUseCaseRequest {
   recipeId: string
@@ -39,6 +41,7 @@ export interface EditRecipeUseCaseRequest {
   servings?: number | null
   difficultyLevel?: DifficultyLevel | null
   tags?: string[]
+  utensils?: string[]
   recipeIngredients: RecipeIngredientInput[]
 }
 
@@ -48,6 +51,7 @@ type EditRecipeUseCaseResponse = Either<
   | RecipeNotPublishableError
   | InvalidRecipeInstructionsError
   | InvalidRecipeTagsError
+  | InvalidRecipeUtensilsError
   | InvalidCatalogDisplayNameError
   | InvalidRecipeTimingOrServingsError
   | InvalidRecipeIngredientMeasurementError
@@ -76,6 +80,7 @@ export class EditRecipeUseCase {
     servings,
     difficultyLevel,
     tags,
+    utensils,
     recipeIngredients,
   }: EditRecipeUseCaseRequest): Promise<EditRecipeUseCaseResponse> {
     const recipe = await this.recipesRepository.findById(recipeId)
@@ -147,6 +152,20 @@ export class EditRecipeUseCase {
       )
     }
 
+    let resolvedUtensilIds: UniqueEntityID[] | undefined
+
+    if (utensils !== undefined) {
+      const utensilNamesResult = RecipeUtensilNames.create(utensils)
+
+      if (utensilNamesResult.isLeft()) {
+        return left(utensilNamesResult.value)
+      }
+
+      resolvedUtensilIds = await this.catalogResolver.resolveUtensilIds(
+        utensilNamesResult.value,
+      )
+    }
+
     recipe.updateContent({
       name,
       description,
@@ -156,6 +175,7 @@ export class EditRecipeUseCase {
       servings,
       difficultyLevel,
       tagsIds: resolvedTagsIds,
+      utensilIds: resolvedUtensilIds,
       ingredients: recipeIngredientList,
     })
 

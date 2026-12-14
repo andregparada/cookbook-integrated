@@ -13,6 +13,7 @@ import { InMemoryChefsRepository } from 'test/repositories/in-memory-chefs-repos
 import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
 import { ResourceNotFoundError } from '@/core/errors/errors/resource-not-found-error'
 import { makeTag } from 'test/factories/make-tag'
+import { makeUtensil } from 'test/factories/make-utensil'
 import { makeIngredient } from 'test/factories/make-ingredient'
 import { makeRecipeIngredient } from 'test/factories/make-recipe-ingredient'
 import { MeasurementUnit } from '@/domain/enterprise/entities/recipe-ingredient'
@@ -24,6 +25,7 @@ import { InvalidRecipeIngredientMeasurementError } from '@/domain/enterprise/err
 import { UnknownRecipeIngredientError } from '@/domain/enterprise/errors/unknown-recipe-ingredient-error'
 import { InvalidRecipeInstructionsError } from '@/domain/enterprise/errors/invalid-recipe-instructions-error'
 import { InvalidRecipeTagsError } from '@/domain/enterprise/errors/invalid-recipe-tags-error'
+import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-recipe-utensils-error'
 import { RecipeInstructions } from '@/domain/enterprise/entities/value-objects/recipe-instructions'
 import {
   DifficultyLevel,
@@ -33,6 +35,7 @@ import {
 let inMemoryChefsRepository: InMemoryChefsRepository
 let inMemoryIngredientsRepository: InMemoryIngredientsRepository
 let inMemoryTagsRepository: InMemoryTagsRepository
+let inMemoryUtensilsRepository: InMemoryUtensilsRepository
 let inMemoryRecipeIngredientsRepository: InMemoryRecipeIngredientsRepository
 let inMemoryRecipesRepository: InMemoryRecipesRepository
 let catalogResolver: RecipeCatalogResolver
@@ -43,18 +46,19 @@ describe('Edit Recipe', () => {
     inMemoryChefsRepository = new InMemoryChefsRepository()
     inMemoryIngredientsRepository = new InMemoryIngredientsRepository()
     inMemoryTagsRepository = new InMemoryTagsRepository()
+    inMemoryUtensilsRepository = new InMemoryUtensilsRepository()
     inMemoryRecipeIngredientsRepository =
       new InMemoryRecipeIngredientsRepository()
     inMemoryRecipesRepository = new InMemoryRecipesRepository(
       inMemoryChefsRepository,
       inMemoryTagsRepository,
       inMemoryRecipeIngredientsRepository,
-      new InMemoryUtensilsRepository(),
+      inMemoryUtensilsRepository,
     )
     catalogResolver = new RecipeCatalogResolver(
       inMemoryTagsRepository,
       inMemoryIngredientsRepository,
-      new InMemoryUtensilsRepository(),
+      inMemoryUtensilsRepository,
     )
     sut = new EditRecipeUseCase(
       inMemoryRecipesRepository,
@@ -225,6 +229,128 @@ describe('Edit Recipe', () => {
     expect(result.isLeft()).toBe(true)
     expect(result.value).toBeInstanceOf(InvalidRecipeTagsError)
     expect(inMemoryRecipesRepository.items[0].tagsIds).toEqual([tag.id])
+  })
+
+  it('should replace utensils when a list of names is sent', async () => {
+    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    await inMemoryUtensilsRepository.create(pressureCooker)
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        utensilIds: [pressureCooker.id],
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        utensils: ['Faca'],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryUtensilsRepository.items).toHaveLength(2)
+    expect(inMemoryRecipesRepository.items[0].utensilIds).toEqual([
+      inMemoryUtensilsRepository.items[1].id,
+    ])
+    expect(inMemoryRecipesRepository.items[0].authorId.toString()).toBe(
+      'author-1',
+    )
+  })
+
+  it('should clear utensils when an empty array is sent', async () => {
+    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    await inMemoryUtensilsRepository.create(pressureCooker)
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        utensilIds: [pressureCooker.id],
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        utensils: [],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryRecipesRepository.items[0].utensilIds).toHaveLength(0)
+    expect(inMemoryUtensilsRepository.items).toHaveLength(1)
+  })
+
+  it('should preserve utensils when they are omitted from the request', async () => {
+    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    await inMemoryUtensilsRepository.create(pressureCooker)
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        utensilIds: [pressureCooker.id],
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        name: 'Updated Name',
+        utensils: undefined,
+        recipeIngredients: [
+          { name: 'Salt', amount: 1, unit: MeasurementUnit.TEASPOON },
+        ],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryRecipesRepository.items[0].utensilIds).toEqual([
+      pressureCooker.id,
+    ])
+    expect(inMemoryRecipesRepository.items[0].name).toBe('Updated Name')
+    expect(inMemoryUtensilsRepository.items).toHaveLength(1)
+  })
+
+  it('should not allow invalid utensil names', async () => {
+    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    await inMemoryUtensilsRepository.create(pressureCooker)
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        utensilIds: [pressureCooker.id],
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        utensils: [''],
+      }),
+    )
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(InvalidRecipeUtensilsError)
+    expect(inMemoryRecipesRepository.items[0].utensilIds).toEqual([
+      pressureCooker.id,
+    ])
   })
 
   it('should update amount and unit for the same ingredient without duplicating rows', async () => {

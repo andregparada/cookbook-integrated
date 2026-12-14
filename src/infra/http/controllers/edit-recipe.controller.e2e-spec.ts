@@ -9,6 +9,7 @@ import request from 'supertest'
 import { ChefFactory } from 'test/factories/make-chef'
 import { IngredientFactory } from 'test/factories/make-ingredient'
 import { TagFactory } from 'test/factories/make-tag'
+import { UtensilFactory } from 'test/factories/make-utensil'
 import {
   makeEditRecipeHttpBody,
   RecipeFactory,
@@ -18,19 +19,27 @@ describe('Edit recipe (E2E)', () => {
   let app: INestApplication
   let chefFactory: ChefFactory
   let recipeFactory: RecipeFactory
+  let utensilFactory: UtensilFactory
   let prisma: PrismaService
   let jwt: JwtService
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, DatabaseModule],
-      providers: [ChefFactory, TagFactory, IngredientFactory, RecipeFactory],
+      providers: [
+        ChefFactory,
+        TagFactory,
+        IngredientFactory,
+        UtensilFactory,
+        RecipeFactory,
+      ],
     }).compile()
 
     app = moduleRef.createNestApplication()
 
     chefFactory = moduleRef.get(ChefFactory)
     recipeFactory = moduleRef.get(RecipeFactory)
+    utensilFactory = moduleRef.get(UtensilFactory)
     prisma = moduleRef.get(PrismaService)
     jwt = moduleRef.get(JwtService)
 
@@ -42,8 +51,13 @@ describe('Edit recipe (E2E)', () => {
 
     const accessToken = jwt.sign({ sub: user.id.toString() })
 
+    const utensil = await utensilFactory.makePrismaUtensil({
+      name: 'Panela de pressão',
+    })
+
     const recipe = await recipeFactory.makePrismaRecipe({
       authorId: user.id,
+      utensilIds: [utensil.id],
     })
 
     const recipeId = recipe.id.toString()
@@ -66,6 +80,7 @@ describe('Edit recipe (E2E)', () => {
       include: {
         tags: true,
         ingredients: true,
+        utensils: true,
       },
     })
 
@@ -77,6 +92,11 @@ describe('Edit recipe (E2E)', () => {
     expect(recipeOnDatabase?.ingredients).toHaveLength(
       editRecipeBody.recipeIngredients.length,
     )
+    expect(recipeOnDatabase?.utensils).toEqual([
+      expect.objectContaining({
+        id: utensil.id.toString(),
+      }),
+    ])
   })
 
   test('[PUT] /recipes/:id with body missing recipeIngredients returns 400', async () => {
