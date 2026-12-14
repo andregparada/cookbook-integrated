@@ -59,7 +59,7 @@ Revise o plano antes de implementar — corrigir escopo em Markdown é mais ráp
 implementa o @docs/plans/mf-14-filtro-difficulty-level.md
 ```
 
-Essa frase dispara `execute-plan`: valida o template de fatias, manda cada fatia a um `backend-engineer` novo, roda o gate e o `pr-reviewer` na fatia, e só então propõe o commit — você aprova a mensagem. Não cole convenções no prompt. Elas já chegam: `AGENTS.md` está sempre no contexto, a **Receita** da fatia escolhe `create-use-case`, `create-controller-e2e` ou `add-search-filter`, e `domain-layer` / `infra-layer` / `test-pyramid` anexam por glob quando ele abre os arquivos. Repetir cria uma segunda fonte que vai divergir.
+Essa frase dispara `execute-plan` neste chat para uma fatia: valida o template, manda essa fatia a um `backend-engineer` novo, roda o gate e o `pr-reviewer`, e propõe o commit — você aprova a mensagem. Antes do commit, o plano marca essa fatia com **Estado:** `feita`. O corpo do commit leva, em poucas linhas, a decisão que o código não mostra. O chat para aí. A fatia seguinte é um chat novo, com a mesma frase: ele lê o **Estado** e pega a primeira fatia que não está `feita`. Não cole convenções no prompt. Elas já chegam: `AGENTS.md` está sempre no contexto, a **Receita** da fatia escolhe `create-use-case`, `create-controller-e2e` ou `add-search-filter`, e `domain-layer` / `infra-layer` / `test-pyramid` anexam por glob quando ele abre os arquivos. Repetir cria uma segunda fonte que vai divergir.
 
 **Passo 4 — revisar com outro agente.** O `pr-reviewer` é `readonly`, roda a skill `pr-review` (gate sem `--fix`, checklist, veredito) e cola o relatório:
 
@@ -69,13 +69,13 @@ verifica o que foi implementado
 
 Quem escreveu o código tem viés de confirmação. Não pergunte “está tudo verde?” para o implementador — ele já disse que sim. O veredito que importa é `Pronto para commit: sim`.
 
-**Passo 5 — fechar.** No fim da última fatia o `execute-plan` faz o *Completing a plan* do `write-mf-plan`: atualizar `docs/regras-de-negocio.md` §5 e §6, e mover o plano:
+**Passo 5 — fechar.** Chat novo, depois do commit da última fatia. A mesma frase dispara o `execute-plan`, que vê toda fatia com **Estado:** `feita` e faz o *Completing a plan* do `write-mf-plan`: atualizar `docs/regras-de-negocio.md` §5 e §6, e mover o plano:
 
 ```bash
 git mv docs/plans/mf-14-*.md docs/plans/completed/
 ```
 
-`pnpm check:docs` falha se a §5 já mostra `**MF-XX** ✅` e o arquivo ainda está em `docs/plans/` (`plan-not-moved`), ou se o plano foi para `completed/` sem o MF nas regras (`plan-not-in-backlog`). O hook de `stop` roda esse check quando o turno editou `docs/plans/` ou `docs/regras-de-negocio.md`.
+`pnpm check:docs` falha se a §5 já mostra `**MF-XX** ✅` e o arquivo ainda está em `docs/plans/` (`plan-not-moved`), se o plano foi para `completed/` sem `**MF-XX** ✅` na §5 (`plan-not-in-backlog`), ou se a §6 ainda lista esse MF (`roadmap-still-open`). O hook de `stop` roda esse check quando o turno editou `docs/plans/` ou `docs/regras-de-negocio.md`.
 
 ### 1.2 Planejar uma refatoração
 
@@ -179,7 +179,7 @@ O `stop` hook roda ESLint (sem `--fix`) e `vitest related` nos `.ts` que o agent
 - **“Implementa o MF-14 inteiro”** — 7 filtros num turno. MF-27 e MF-28 foram um filtro por plano, por isso deram certo. Fatie.
 - **Análise arquitetural em Agent mode.** Vira refatoração não pedida.
 - **Citar a skill no prompt sempre** (“usa a skill create-use-case”). Se você precisa citar, a `description` está ruim. Conserte a description (§4), não o prompt.
-- **Confiar no ✅ do backlog sem `check:docs`.** `plan-not-moved` e `plan-not-in-backlog` existem porque o registro já atrasou em relação ao código.
+- **Confiar no ✅ do backlog sem `check:docs`.** `plan-not-moved`, `plan-not-in-backlog` e `roadmap-still-open` existem porque o registro já atrasou em relação ao código.
 - **Pedir código para regra que não existe nas regras de negócio.** Você recebe uma invenção coerente, que é o pior tipo de erro.
 
 ---
@@ -386,7 +386,7 @@ Itens já implementados saíram desta lista (`add-search-filter`, `prisma-schema
 
 **Skill — `add-prisma-migration`**. Toda mudança de schema repete: editar `prisma/schema.prisma`, `pnpm prisma migrate dev` com nome descritivo, atualizar mapper e `enum-mappers.ts`, atualizar factory. Precedentes: `add_recipe_deleted_at`, `add_measurement_unit_enum`, `add_recipe_ingredient_position_and_note`. A rule `prisma-schema.mdc` cobre convenções; a skill cobre o passo a passo.
 
-**Resolvido — `complete-mf` e `backlog-auditor`.** O atraso do registro (plano com `**MF-XX** ✅` na §5 ainda em `docs/plans/`, ou plano em `completed/` sem o MF nas regras) é `pnpm check:docs` (`plan-not-moved`, `plan-not-in-backlog`; `plan-untracked` só avisa). O item `mf-close` do `pr-review` cobre os passos de *Ao concluir*. O fechamento de um MF com várias fatias fica no `execute-plan`, que chama *Completing a plan* do `write-mf-plan`. Não criar skill nem subagent para o mesmo fato.
+**Resolvido — `complete-mf` e `backlog-auditor`.** O atraso do registro (plano com `**MF-XX** ✅` na §5 ainda em `docs/plans/`, plano em `completed/` sem `**MF-XX** ✅` na §5, ou plano em `completed/` que a §6 ainda lista) é `pnpm check:docs` (`plan-not-moved`, `plan-not-in-backlog`, `roadmap-still-open`; `plan-untracked` só avisa). O item `mf-close` do `pr-review` cobre os passos de *Ao concluir*. O fechamento de um MF com várias fatias fica no `execute-plan`, que chama *Completing a plan* do `write-mf-plan`. Não criar skill nem subagent para o mesmo fato.
 
 **Rejeitado — `eslint --fix` ou `prisma format` no `afterFileEdit`**. Reescrever o arquivo enquanto o agente ainda edita dessincroniza o buffer com o disco (mesmo problema que o ventus-api corrigiu com `track-edit.sh`). Formatar schema: `pnpm prisma format` manualmente ou na skill de migration; formatação TS: gate `pnpm lint`.
 
@@ -459,7 +459,7 @@ Depois, sempre:
 - **Instrução sem enforcement** — “rode lint e typecheck” em Markdown é pedido, não garantia. O `stop` hook garante eslint (sem fix) + vitest related nos arquivos editados, e `check:docs` quando o turno mexe no registro de planos; typecheck e suite completa ficam no gate do `AGENTS.md` e no `pr-reviewer`.
 - **Conteúdo de agente no README** — o agente não abre o README por orientação (nenhum arquivo de `.cursor/` manda lê-lo). Convenção no README é convenção invisível.
 - **Planos em `docs/plans/completed/`** ainda citam `.cursor/skills/cookbook-engineering/SKILL.md` e a rule monolítica. São log histórico; não atualize para “consertar” o passado. O template vigente está na skill `write-mf-plan`.
-- **Registro atrasado em relação ao código** — `pnpm check:docs` falha em `plan-not-moved` e `plan-not-in-backlog`. `plan-untracked` só avisa.
+- **Registro atrasado em relação ao código** — `pnpm check:docs` falha em `plan-not-moved`, `plan-not-in-backlog` e `roadmap-still-open`. `plan-untracked` só avisa.
 
 ---
 
@@ -490,7 +490,7 @@ Checklist de auditoria:
 1. `rg -l . .cursor/rules --glob '*.md'` — tem que ser vazio (só `.mdc`).
 2. Abrir um `.spec.ts` no Agent e conferir em Customize → Rules se `test-pyramid` anexou; abrir um `.env` e confirmar que nenhuma rule de camada anexou.
 3. Pedir “cria o use case de arquivar receita” sem citar a skill — deve carregar `create-use-case`. Pedir “liga o filtro difficultyLevel na busca” — deve carregar `add-search-filter`.
-4. Pedir “implementa o @docs/plans/…” — deve abrir `execute-plan`, que delega cada fatia ao `backend-engineer`.
+4. Pedir “implementa o @docs/plans/…” — deve abrir `execute-plan`, que delega a fatia ainda não commitada ao `backend-engineer` e para depois do commit.
 5. `write-mf-plan` **não** deve entrar sozinha (tem `disable-model-invocation`). Dispare com `/write-mf-plan`.
 6. Pedir “verifica o que foi implementado” sem citar o utilitário — deve abrir o `pr-reviewer`.
 7. Introduzir um erro de lint de propósito num `.ts` editado e tentar encerrar o turno — o `stop` hook devolve `followup_message` com eslint ou vitest related (até `loop_limit: 3`). Marcar um MF como ✅ na §5 sem `git mv` deve devolver `check:docs`.
@@ -572,10 +572,10 @@ Todas `alwaysApply: false`.
 | `create-use-case` | sim | Caminho ordenado: port → use case `Either` → in-memory → spec (`new UseCase`, sem Nest) → Prisma → `DatabaseModule` → HTTP/e2e (delega à outra skill) → verificação. Canonical: `delete-recipe`. |
 | `create-controller-e2e` | sim | `Test.createTestingModule`, JWT via `ChefFactory`, fixture com Prisma factories (nunca `POST` em outra rota), `makeXxxHttpBody`, assert de status **e** linha no banco. |
 | `write-mf-plan` | **não** (`disable-model-invocation: true`) | Template dos planos MF-XX em **Fatias** (Comportamento, Regra, Dados, Prova, Receita, Passos) e a convenção `git mv` para `completed/`. Passo 0 procura use case/rota/filtro existente; regra ausente vira `BLOCKED`; detalhe em aberto vira pergunta, num formulário só, antes de gravar. Você dispara com `/write-mf-plan`. |
-| `execute-plan` | sim | Implementa um plano em `docs/plans/`: valida o template, um `backend-engineer` por fatia, gate + `pr-reviewer`, commit só com o seu ok, fechamento + `check:docs` + review final. |
+| `execute-plan` | sim | Uma fatia por chat em `docs/plans/`: `backend-engineer`, gate + `pr-reviewer`, marca **Estado:** `feita` no commit, e para. O chat seguinte pega a primeira fatia que não está `feita`. O fechamento é outro chat, quando todas estão `feita`. |
 | `pr-review` | sim | Auditoria fechada antes do commit. O subagent `pr-reviewer` é quem roda; a skill não edita. |
 
-`pnpm check:docs` (`scripts/check-docs/`) não é skill: `plan-not-moved` e `plan-not-in-backlog` falham o comando; `plan-untracked` só avisa. O spec entra no `pnpm test`.
+`pnpm check:docs` (`scripts/check-docs/`) não é skill: `plan-not-moved`, `plan-not-in-backlog` e `roadmap-still-open` falham o comando; `plan-untracked` só avisa. O spec entra no `pnpm test`.
 
 `create-use-case/references/factories.md` — tabela de helpers em `test/factories/` (`makeRecipe`, `makePublishableRecipe`, tags/ingredientes/chef, `makeCreateRecipeUseCaseRequest` / `makeEditRecipeUseCaseRequest` / `makePublishRecipeUseCaseRequest` / `makeUnpublishRecipeUseCaseRequest` / `makeDeleteRecipeUseCaseRequest` / `makeRegisterChefUseCaseRequest` / `makeEditChefUseCaseRequest`, e os HTTP bodies). Um fato, um arquivo.
 
@@ -585,7 +585,7 @@ Todas `alwaysApply: false`.
 
 | Arquivo | Frontmatter relevante | Por quê |
 |---------|----------------------|---------|
-| `backend-engineer.md` | `model: inherit`; description de delegação proativa para feature multi-arquivo em `src/domain` ou `src/infra` | Implementa; contexto limpo. Numa fatia, segue a **Receita** e devolve o handoff. Não se revisa e não commita. |
+| `backend-engineer.md` | `model: inherit`; description de delegação proativa para feature multi-arquivo em `src/domain` ou `src/infra` | Implementa; contexto limpo. Numa fatia, segue a **Receita** e devolve as decisões que o código não mostra, para o corpo do commit. Não grava repasse, não se revisa e não commita. |
 | `pr-reviewer.md` | `model: composer-2.5`; `readonly: true`; gatilhos *verifique / valida / confere / revisa / pronto para commit* | Roda a skill `pr-review` e cola o relatório. Gate sem `--fix`; e2e quando o diff toca HTTP, auth, database ou `prisma/`; sem Postgres, `e2e n.a.`. `pnpm build` escreve `dist/` (output de compile, não source) — isso é permitido. |
 
 O `pr-reviewer` existe porque revisão independente em contexto limpo não cabe numa skill: skill não isola a janela e não impede o mesmo agente de “corrigir” enquanto valida.

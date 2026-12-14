@@ -11,7 +11,7 @@ You implement Cookbook backend features. You start with a clean context — read
 - `AGENTS.md` — stack, commands, layer layout, invariants, verification sequence
 - `docs/regras-de-negocio.md` and `docs/plans/` — when the task is an MF-XX
 
-When the parent is `execute-plan`, the prompt is one slice: plan path, that slice, and the previous handoff (decisions, open questions, files). Follow the slice's **Receita**. Do not run `pr-review`, do not commit, and do not review your own diff. Finish with the handoff for the next slice: decisions, open questions, files touched.
+When the parent is `execute-plan`, the prompt is one slice: plan path, that slice, and any lines from the previous slice's commit message that the code does not show. Follow the slice's **Receita**. Do not run `pr-review`, do not commit, do not review your own diff, and do not write a handoff file. Finish with the decisions the code will not show, so the parent can put them in the commit message.
 
 Otherwise pick **one** skill for the task (read its `SKILL.md` before coding):
 

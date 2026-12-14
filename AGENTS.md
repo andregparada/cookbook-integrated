@@ -30,7 +30,7 @@ pnpm prisma migrate dev
 
 **Before commit:** `pr-review` in the `pr-reviewer` subagent (working tree against `HEAD`, optional `--base <ref>`).
 
-**Multi-slice MF:** `execute-plan` — one slice at a time, gate and `pr-reviewer` per slice.
+**Multi-slice MF:** `execute-plan` — one slice in this chat, then stop. The next chat reads **Estado** on the plan and takes the first slice that is not `feita`. The close is its own chat, when every slice is `feita`.
 
 ## Layout
 

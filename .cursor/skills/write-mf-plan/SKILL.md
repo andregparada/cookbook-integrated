@@ -56,6 +56,7 @@ Plano com mais de uma fatia executa pela skill `execute-plan`.
 
 ### Fatia 1 — <comportamento visível>
 
+- **Estado:** pendente
 - **Comportamento:** <o que o usuário ou o chamador passa a conseguir>
 - **Regra:** `docs/regras-de-negocio.md` → <Sugestão ou seção>
 - **Dados:** <migration, config ou "sem mudança de schema">
@@ -85,7 +86,7 @@ pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm check:docs
 
 ## Ao concluir
 
-1. Atualizar backlog §5 e roadmap §6 em `docs/regras-de-negocio.md`.
+1. Atualizar `docs/regras-de-negocio.md`: a linha da §5 mostra `**MF-XX** ✅` e a §6 deixa de listar este MF em **Ainda falta**.
 2. Mover este plano para `docs/plans/completed/` (`git mv`).
 ````
 
@@ -95,7 +96,10 @@ Tone reference (historical `## Passos`, not the template to copy): `docs/plans/c
 
 After the MF is implemented and verification is green:
 
-1. Update `docs/regras-de-negocio.md` §5 (backlog row) and §6 (roadmap).
+1. Update `docs/regras-de-negocio.md`: the §5 row shows `**MF-XX** ✅`, and §6 no longer lists that MF under **Ainda falta**. Follow the plan's **Ao concluir** for the Sugestão title, the vocabulary table, and any other doc it names.
 2. `git mv docs/plans/mf-XX-….md docs/plans/completed/`
 3. Do not rewrite the moved file as a living doc, and do not edit `docs/plans/completed/plano-melhorias-fundacao.md`.
-4. `pnpm check:docs` — `plan-not-moved` fails when §5 already shows `**MF-XX** ✅` and the file is still under `docs/plans/`.
+4. `pnpm check:docs`:
+   - `plan-not-moved` — §5 already shows `**MF-XX** ✅` and the file is still under `docs/plans/`
+   - `plan-not-in-backlog` — the file is in `docs/plans/completed/` and §5 does not show `**MF-XX** ✅`
+   - `roadmap-still-open` — the file is in `docs/plans/completed/` and §6 still lists `**MF-XX`

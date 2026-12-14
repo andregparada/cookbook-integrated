@@ -64,6 +64,76 @@ describe('auditPlanRegistry', () => {
     ])
   })
 
+  it('fails when a completed plan is mentioned without the backlog checkmark', () => {
+    const audit = auditPlanRegistry({
+      businessRules: `${rules}\nMF-12 aparece só no texto.`,
+      openPlanFiles: [],
+      completedPlanFiles: ['docs/plans/completed/mf-12-invariantes-de-chef.md'],
+    })
+    expect(audit.failures.map((finding) => finding.ruleId)).toEqual([
+      'plan-not-in-backlog',
+    ])
+  })
+
+  it('fails when a completed plan remains on the roadmap', () => {
+    const audit = auditPlanRegistry({
+      businessRules: `# Regras
+
+## 5. Backlog
+
+| Slug | **MF-20** ✅ |
+
+## 6. Próximos
+
+| 1 | **MF-20 — slug** | ainda listado |
+`,
+      openPlanFiles: [],
+      completedPlanFiles: ['docs/plans/completed/mf-20-slug-url-canonica.md'],
+    })
+    expect(audit.failures).toEqual([
+      expect.objectContaining({
+        ruleId: 'roadmap-still-open',
+        file: 'docs/plans/completed/mf-20-slug-url-canonica.md',
+      }),
+    ])
+  })
+
+  it('accepts a completed plan named in section 6 prose without the roadmap mark', () => {
+    const audit = auditPlanRegistry({
+      businessRules: `# Regras
+
+## 5. Backlog
+
+| Slug | **MF-20** ✅ |
+
+## 6. Próximos
+
+MF-20 já foi entregue.
+`,
+      openPlanFiles: [],
+      completedPlanFiles: ['docs/plans/completed/mf-20-slug-url-canonica.md'],
+    })
+    expect(audit).toEqual({ failures: [], warnings: [] })
+  })
+
+  it('does not treat an open plan on the roadmap as a failure', () => {
+    const audit = auditPlanRegistry({
+      businessRules: `# Regras
+
+## 5. Backlog
+
+| Perfil | MF-15 ainda aberto |
+
+## 6. Próximos
+
+| 1 | **MF-15 — perfil** | aberto |
+`,
+      openPlanFiles: ['docs/plans/mf-15-perfil-publico.md'],
+      completedPlanFiles: [],
+    })
+    expect(audit).toEqual({ failures: [], warnings: [] })
+  })
+
   it('warns without failing when an open plan has no MF in the business rules', () => {
     const audit = auditPlanRegistry({
       businessRules: rules,

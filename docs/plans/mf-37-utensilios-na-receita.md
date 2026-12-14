@@ -39,6 +39,7 @@ A receita não declara equipamento exigido. `POST /recipes` e `PUT /recipes/:id`
 
 ### Fatia 1 — Declarar utensílios ao criar a receita e vê-los no detalhe
 
+- **Estado:** feita
 - **Comportamento:** o autor envia `utensils` (nomes) no `POST /recipes`. O sistema cria ou reusa o catálogo e grava a associação. `GET /recipes/:id` devolve `{ id, name }` de cada utensílio. Lista omitida grava zero utensílios e a receita continua publicável. Nome inválido ou mais de 10 nomes (depois do dedup) responde 400. Publicar não apaga a associação. Soft delete da receita deixa a linha em `utensils`.
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 18, regras 1–5 e 7; regra 6 só no create (lista de nomes resolvida pelo catálogo); regra 3 na sobrevivência do catálogo
 - **Dados:** migration `utensils` (`id`, `name`, `normalized_name` único, `created_at`, `updated_at`) e N:N implícito com `Recipe`, no molde de `Tag`. Sem `position`.
@@ -54,6 +55,7 @@ A receita não declara equipamento exigido. `POST /recipes` e `PUT /recipes/:id`
 
 ### Fatia 2 — Preservar ou substituir utensílios na edição
 
+- **Estado:** pendente
 - **Comportamento:** no `PUT /recipes/:id`, omitir `utensils` mantém o conjunto; enviar nomes substitui; `[]` remove todos. Nome inválido ou mais de 10 responde 400. O ator continua o autor da receita.
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 18, regra 6 (e Sugestão 11, regra 7)
 - **Dados:** sem mudança de schema

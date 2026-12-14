@@ -57,7 +57,7 @@ Fail only when the hunk shows it:
 10. `e2e-scope` — New e2e asserts a use-case branch a unit spec already covers (business rule, dedup, ownership). Auth guard, HTTP error mapping, and pipe or middleware policy stay allowed. Read `.cursor/rules/test-pyramid.mdc`.
 11. `naming` — New identifier violates **Naming** in `AGENTS.md`: the call site does not say which domain concept a flag belongs to, or the name invents a synonym for a verb the module already uses.
 12. `third-copy` — Third copy of the same logic, with the new copy in the hunk. Name the two paths that already exist.
-13. `mf-close` — The diff finishes an MF and skips a step from that plan's **Ao concluir** or from `write-mf-plan` **Completing a plan** (§5, §6, `git mv` to `docs/plans/completed/`).
+13. `mf-close` — The diff finishes an MF and skips a step from that plan's **Ao concluir** or from `write-mf-plan` **Completing a plan** (§5 shows `**MF-XX** ✅`, §6 no longer lists that MF under **Ainda falta**, `git mv` to `docs/plans/completed/`).
 14. `docs` — `pnpm check:docs` reported a failure. Include the command message.
 
 ## Rerun

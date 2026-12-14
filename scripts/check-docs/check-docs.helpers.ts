@@ -1,6 +1,7 @@
 export type DocRuleId =
   | 'plan-not-moved'
   | 'plan-not-in-backlog'
+  | 'roadmap-still-open'
   | 'plan-untracked'
 
 export type DocFinding = {
@@ -23,6 +24,7 @@ export type DocAudit = {
 const MF_FILE = /^mf-(\d+)-.+\.md$/
 const COMPLETED_IN_SECTION_5 = /\*\*MF-(\d+)\*\*\s*✅/g
 const MENTIONED_MF = /\bMF-(\d+)\b/g
+const ROADMAP_MF = /\*\*MF-(\d+)/g
 
 export function mfIdFromPlanFile(file: string): string | null {
   const base = file.split('/').pop() ?? file
@@ -33,7 +35,15 @@ export function mfIdFromPlanFile(file: string): string | null {
 }
 
 export function extractSection5(markdown: string): string {
-  const start = markdown.search(/^## 5\./m)
+  return extractNumberedSection(markdown, 5)
+}
+
+export function extractSection6(markdown: string): string {
+  return extractNumberedSection(markdown, 6)
+}
+
+function extractNumberedSection(markdown: string, number: number): string {
+  const start = markdown.search(new RegExp(`^## ${number}\\.`, 'm'))
   if (start < 0) return ''
   const rest = markdown.slice(start)
   const next = rest.slice(1).search(/^## \d+\./m)
@@ -49,6 +59,10 @@ export function mentionedMfIds(markdown: string): Set<string> {
   return collectIds(markdown, MENTIONED_MF)
 }
 
+export function roadmapMfIds(section6: string): Set<string> {
+  return collectIds(section6, ROADMAP_MF)
+}
+
 function collectIds(text: string, pattern: RegExp): Set<string> {
   const ids = new Set<string>()
   for (const match of text.matchAll(pattern)) {
@@ -61,6 +75,7 @@ export function auditPlanRegistry(registry: PlanRegistry): DocAudit {
   const section5 = extractSection5(registry.businessRules)
   const completed = completedMfIds(section5)
   const mentioned = mentionedMfIds(registry.businessRules)
+  const roadmap = roadmapMfIds(extractSection6(registry.businessRules))
   const failures: DocFinding[] = []
   const warnings: DocFinding[] = []
 
@@ -87,11 +102,18 @@ export function auditPlanRegistry(registry: PlanRegistry): DocAudit {
   for (const file of registry.completedPlanFiles) {
     const id = mfIdFromPlanFile(file)
     if (!id) continue
-    if (!mentioned.has(id)) {
+    if (!completed.has(id)) {
       failures.push({
         file,
         ruleId: 'plan-not-in-backlog',
-        message: `MF-${id} está em docs/plans/completed/ e não aparece em docs/regras-de-negocio.md`,
+        message: `MF-${id} está em docs/plans/completed/ e a §5 não mostra **MF-${id}** ✅`,
+      })
+    }
+    if (roadmap.has(id)) {
+      failures.push({
+        file,
+        ruleId: 'roadmap-still-open',
+        message: `MF-${id} está em docs/plans/completed/ e continua nos próximos passos da §6`,
       })
     }
   }
