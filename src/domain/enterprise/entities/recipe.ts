@@ -31,6 +31,7 @@ export interface RecipeProps {
   publishedAt: Date | null
   deletedAt: Date | null
   tagsIds: UniqueEntityID[]
+  utensilIds: UniqueEntityID[]
   ingredients: RecipeIngredientList
   createdAt: Date
   updatedAt?: Date | null
@@ -45,6 +46,7 @@ export type UpdateRecipeContentProps = {
   servings?: number | null
   difficultyLevel?: DifficultyLevel | null
   tagsIds?: UniqueEntityID[]
+  utensilIds?: UniqueEntityID[]
   ingredients?: RecipeIngredientList
 }
 
@@ -114,6 +116,10 @@ export class Recipe extends AggregateRoot<RecipeProps> {
 
   get tagsIds() {
     return this.props.tagsIds
+  }
+
+  get utensilIds() {
+    return this.props.utensilIds
   }
 
   get ingredients() {
@@ -258,6 +264,11 @@ export class Recipe extends AggregateRoot<RecipeProps> {
       changed = true
     }
 
+    if (update.utensilIds !== undefined) {
+      this.props.utensilIds = update.utensilIds
+      changed = true
+    }
+
     if (update.ingredients !== undefined) {
       this.props.ingredients = update.ingredients
       changed = true
@@ -282,6 +293,7 @@ export class Recipe extends AggregateRoot<RecipeProps> {
       | 'slug'
       | 'createdAt'
       | 'tagsIds'
+      | 'utensilIds'
       | 'ingredients'
       | 'description'
       | 'prepTimeInMinutes'
@@ -299,6 +311,7 @@ export class Recipe extends AggregateRoot<RecipeProps> {
         ...props,
         slug: props.slug ?? Slug.createFromText(props.name),
         tagsIds: props.tagsIds ?? [],
+        utensilIds: props.utensilIds ?? [],
         ingredients: props.ingredients ?? new RecipeIngredientList(),
         description: props.description ?? null,
         prepTimeInMinutes: props.prepTimeInMinutes ?? null,

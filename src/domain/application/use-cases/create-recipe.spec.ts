@@ -2,10 +2,12 @@ import { CreateRecipeUseCase } from './create-recipe'
 import { InMemoryRecipeIngredientsRepository } from 'test/repositories/in-memory-recipe-ingredients-repository'
 import { InMemoryIngredientsRepository } from 'test/repositories/in-memory-ingredients-repository'
 import { InMemoryTagsRepository } from 'test/repositories/in-memory-tags-repository'
+import { InMemoryUtensilsRepository } from 'test/repositories/in-memory-utensils-repository'
 import { InMemoryRecipesRepository } from 'test/repositories/in-memory-recipes-repository'
 import { InMemoryChefsRepository } from 'test/repositories/in-memory-chefs-repository'
 import { makeCreateRecipeUseCaseRequest } from 'test/factories/make-recipe'
 import { makeTag } from 'test/factories/make-tag'
+import { makeUtensil } from 'test/factories/make-utensil'
 import { makeIngredient } from 'test/factories/make-ingredient'
 import { RecipeCatalogResolver } from '../services/recipe-catalog-resolver'
 import { RecipeStatus } from '@/domain/enterprise/entities/recipe'
@@ -14,12 +16,14 @@ import { InvalidRecipeTimingOrServingsError } from '@/domain/enterprise/errors/i
 import { InvalidRecipeIngredientMeasurementError } from '@/domain/enterprise/errors/invalid-recipe-ingredient-measurement-error'
 import { InvalidRecipeInstructionsError } from '@/domain/enterprise/errors/invalid-recipe-instructions-error'
 import { InvalidRecipeTagsError } from '@/domain/enterprise/errors/invalid-recipe-tags-error'
+import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-recipe-utensils-error'
 import { RecipeInstructions } from '@/domain/enterprise/entities/value-objects/recipe-instructions'
 
 let inMemoryChefsRepository: InMemoryChefsRepository
 let inMemoryRecipesRepository: InMemoryRecipesRepository
 let inMemoryIngredientsRepository: InMemoryIngredientsRepository
 let inMemoryTagsRepository: InMemoryTagsRepository
+let inMemoryUtensilsRepository: InMemoryUtensilsRepository
 let inMemoryRecipeIngredientsRepository: InMemoryRecipeIngredientsRepository
 let catalogResolver: RecipeCatalogResolver
 let sut: CreateRecipeUseCase
@@ -29,16 +33,19 @@ describe('Create Recipe', () => {
     inMemoryChefsRepository = new InMemoryChefsRepository()
     inMemoryIngredientsRepository = new InMemoryIngredientsRepository()
     inMemoryTagsRepository = new InMemoryTagsRepository()
+    inMemoryUtensilsRepository = new InMemoryUtensilsRepository()
     inMemoryRecipeIngredientsRepository =
       new InMemoryRecipeIngredientsRepository()
     inMemoryRecipesRepository = new InMemoryRecipesRepository(
       inMemoryChefsRepository,
       inMemoryTagsRepository,
       inMemoryRecipeIngredientsRepository,
+      inMemoryUtensilsRepository,
     )
     catalogResolver = new RecipeCatalogResolver(
       inMemoryTagsRepository,
       inMemoryIngredientsRepository,
+      inMemoryUtensilsRepository,
     )
     sut = new CreateRecipeUseCase(inMemoryRecipesRepository, catalogResolver)
   })
@@ -80,6 +87,82 @@ describe('Create Recipe', () => {
     }
 
     expect(inMemoryTagsRepository.items).toHaveLength(1)
+  })
+
+  it('should store zero utensil ids when the list is omitted', async () => {
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({ utensils: undefined }),
+    )
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.recipe.utensilIds).toHaveLength(0)
+    }
+
+    expect(inMemoryUtensilsRepository.items).toHaveLength(0)
+  })
+
+  it('should reuse an existing utensil and keep the name from the first registration', async () => {
+    await inMemoryUtensilsRepository.create(
+      makeUtensil({ name: 'Panela de pressão' }),
+    )
+
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({ utensils: ['panela de pressao'] }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryUtensilsRepository.items).toHaveLength(1)
+    expect(inMemoryUtensilsRepository.items[0].name).toBe('Panela de Pressão')
+
+    if (result.isRight()) {
+      expect(result.value.recipe.utensilIds).toEqual([
+        inMemoryUtensilsRepository.items[0].id,
+      ])
+    }
+  })
+
+  it('should persist one utensil and link a single utensil id when the request repeats a name', async () => {
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({
+        utensils: ['Panela de Pressão', 'panela de pressao'],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.recipe.utensilIds).toHaveLength(1)
+    }
+
+    expect(inMemoryUtensilsRepository.items).toHaveLength(1)
+    expect(inMemoryUtensilsRepository.items[0].name).toBe('Panela de Pressão')
+  })
+
+  it('should not allow more than the maximum number of utensils', async () => {
+    const utensils = Array.from(
+      { length: 11 },
+      (_, index) => `utensil-${index}`,
+    )
+
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({ utensils }),
+    )
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(InvalidRecipeUtensilsError)
+    expect(inMemoryRecipesRepository.items).toHaveLength(0)
+  })
+
+  it('should not allow empty utensil names', async () => {
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({ utensils: [''] }),
+    )
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(InvalidRecipeUtensilsError)
+    expect(inMemoryRecipesRepository.items).toHaveLength(0)
   })
 
   it('should not allow empty tag names', async () => {

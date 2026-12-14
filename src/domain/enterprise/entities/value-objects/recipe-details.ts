@@ -3,6 +3,7 @@ import { DifficultyLevel, RecipeStatus } from '../recipe'
 import { Slug } from './slug'
 import { ValueObject } from '@/core/entities/value-objects'
 import { Tag } from '../tag'
+import { Utensil } from '../utensil'
 import { RecipeIngredient } from '../recipe-ingredient'
 
 export interface RecipeDetailsProps {
@@ -20,6 +21,7 @@ export interface RecipeDetailsProps {
   status: RecipeStatus
   publishedAt: Date | null
   tags: Tag[]
+  utensils: Utensil[]
   recipeIngredients: RecipeIngredient[]
   createdAt: Date
   updatedAt?: Date | null
@@ -80,6 +82,10 @@ export class RecipeDetails extends ValueObject<RecipeDetailsProps> {
 
   get tags() {
     return this.props.tags
+  }
+
+  get utensils() {
+    return this.props.utensils
   }
 
   get recipeIngredients() {

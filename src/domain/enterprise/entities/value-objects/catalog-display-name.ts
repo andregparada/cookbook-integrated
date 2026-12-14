@@ -10,6 +10,7 @@ export type CatalogDisplayNameLimits = {
 export class CatalogDisplayName {
   static readonly MAX_LENGTH_INGREDIENT = 100
   static readonly MAX_LENGTH_TAG = 50
+  static readonly MAX_LENGTH_UTENSIL = 50
 
   public readonly value: string
   /** Trimmed input used to derive {@link NormalizedName} (before display formatting). */

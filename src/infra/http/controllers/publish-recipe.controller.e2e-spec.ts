@@ -7,24 +7,33 @@ import request from 'supertest'
 import { ChefFactory } from 'test/factories/make-chef'
 import { IngredientFactory } from 'test/factories/make-ingredient'
 import { TagFactory } from 'test/factories/make-tag'
+import { UtensilFactory } from 'test/factories/make-utensil'
 import { RecipeFactory } from 'test/factories/make-recipe'
 
 describe('Publish recipe (E2E)', () => {
   let app: INestApplication
   let chefFactory: ChefFactory
   let recipeFactory: RecipeFactory
+  let utensilFactory: UtensilFactory
   let jwt: JwtService
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, DatabaseModule],
-      providers: [ChefFactory, TagFactory, IngredientFactory, RecipeFactory],
+      providers: [
+        ChefFactory,
+        TagFactory,
+        IngredientFactory,
+        UtensilFactory,
+        RecipeFactory,
+      ],
     }).compile()
 
     app = moduleRef.createNestApplication()
 
     chefFactory = moduleRef.get(ChefFactory)
     recipeFactory = moduleRef.get(RecipeFactory)
+    utensilFactory = moduleRef.get(UtensilFactory)
     jwt = moduleRef.get(JwtService)
 
     await app.init()
@@ -45,5 +54,38 @@ describe('Publish recipe (E2E)', () => {
       .set('Authorization', `Bearer ${accessToken}`)
 
     expect(publishResponse.statusCode).toBe(204)
+  })
+
+  test('[POST] /recipes/:id/publish keeps the utensil on the recipe detail', async () => {
+    const user = await chefFactory.makePrismaChef()
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+    const utensil = await utensilFactory.makePrismaUtensil({
+      name: 'Panela de pressão',
+    })
+
+    const recipe = await recipeFactory.makePrismaPublishableRecipe({
+      authorId: user.id,
+      utensilIds: [utensil.id],
+    })
+
+    const recipeId = recipe.id.toString()
+
+    const publishResponse = await request(app.getHttpServer())
+      .post(`/recipes/${recipeId}/publish`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(publishResponse.statusCode).toBe(204)
+
+    const detailsResponse = await request(app.getHttpServer()).get(
+      `/recipes/${recipeId}`,
+    )
+
+    expect(detailsResponse.statusCode).toBe(200)
+    expect(detailsResponse.body.recipe.utensils).toEqual([
+      {
+        id: utensil.id.toString(),
+        name: 'Panela de Pressão',
+      },
+    ])
   })
 })

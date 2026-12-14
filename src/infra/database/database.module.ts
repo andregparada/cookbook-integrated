@@ -8,6 +8,8 @@ import { IngredientsRepository } from '@/domain/application/repositories/ingredi
 import { PrismaIngredientsRepository } from './prisma/repositories/prisma-ingredients-repository'
 import { TagsRepository } from '@/domain/application/repositories/tags-repository'
 import { PrismaTagsRepository } from './prisma/repositories/prisma-tags-repository'
+import { UtensilsRepository } from '@/domain/application/repositories/utensils-repository'
+import { PrismaUtensilsRepository } from './prisma/repositories/prisma-utensils-repository'
 import { PrismaRecipeIngredientsRepository } from './prisma/repositories/prisma-recipe-ingredients-repository'
 import { RecipeIngredientsRepository } from '@/domain/application/repositories/recipe-ingredients-repository'
 
@@ -18,6 +20,7 @@ import { RecipeIngredientsRepository } from '@/domain/application/repositories/r
     { provide: RecipesRepository, useClass: PrismaRecipesRepository },
     { provide: IngredientsRepository, useClass: PrismaIngredientsRepository },
     { provide: TagsRepository, useClass: PrismaTagsRepository },
+    { provide: UtensilsRepository, useClass: PrismaUtensilsRepository },
     {
       provide: RecipeIngredientsRepository,
       useClass: PrismaRecipeIngredientsRepository,
@@ -29,6 +32,7 @@ import { RecipeIngredientsRepository } from '@/domain/application/repositories/r
     RecipesRepository,
     IngredientsRepository,
     TagsRepository,
+    UtensilsRepository,
     RecipeIngredientsRepository,
   ],
 })

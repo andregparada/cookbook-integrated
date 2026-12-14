@@ -10,6 +10,7 @@ import { InMemoryIngredientsRepository } from 'test/repositories/in-memory-ingre
 import { InMemoryRecipeIngredientsRepository } from 'test/repositories/in-memory-recipe-ingredients-repository'
 import { InMemoryRecipesRepository } from 'test/repositories/in-memory-recipes-repository'
 import { InMemoryTagsRepository } from 'test/repositories/in-memory-tags-repository'
+import { InMemoryUtensilsRepository } from 'test/repositories/in-memory-utensils-repository'
 import { makeChef } from 'test/factories/make-chef'
 import { makeIngredient } from 'test/factories/make-ingredient'
 import { makeRecipe } from 'test/factories/make-recipe'
@@ -37,6 +38,7 @@ export function makeSearchRecipesSut(): SearchRecipesSut {
     inMemoryChefsRepository,
     inMemoryTagsRepository,
     inMemoryRecipeIngredientsRepository,
+    new InMemoryUtensilsRepository(),
   )
   const searchIngredientTermsResolver = new SearchIngredientTermsResolver(
     inMemoryIngredientsRepository,

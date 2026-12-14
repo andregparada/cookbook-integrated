@@ -9,12 +9,13 @@ import {
   mapRecipeStatusToPrisma,
 } from './enum-mappers'
 
-type PrismaRecipeWithTags = PrismaRecipe & {
+type PrismaRecipeWithCatalogIds = PrismaRecipe & {
   tags?: { id: string }[]
+  utensils?: { id: string }[]
 }
 
 export class PrismaRecipeMapper {
-  static toDomain(raw: PrismaRecipeWithTags): Recipe {
+  static toDomain(raw: PrismaRecipeWithCatalogIds): Recipe {
     return Recipe.create(
       {
         authorId: new UniqueEntityID(raw.authorId),
@@ -30,6 +31,8 @@ export class PrismaRecipeMapper {
         publishedAt: raw.publishedAt,
         deletedAt: raw.deletedAt,
         tagsIds: raw.tags?.map((tag) => new UniqueEntityID(tag.id)) ?? [],
+        utensilIds:
+          raw.utensils?.map((utensil) => new UniqueEntityID(utensil.id)) ?? [],
         createdAt: raw.createdAt,
         updatedAt: raw.updatedAt,
       },

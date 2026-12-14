@@ -7,12 +7,15 @@ import {
   MeasurementUnit,
 } from '@/domain/enterprise/entities/recipe-ingredient'
 import { Tag } from '@/domain/enterprise/entities/tag'
+import { Utensil } from '@/domain/enterprise/entities/utensil'
 import { InvalidCatalogDisplayNameError } from '@/domain/enterprise/errors/invalid-catalog-display-name-error'
 import { CatalogDisplayName } from '@/domain/enterprise/entities/value-objects/catalog-display-name'
 import { NormalizedName } from '@/domain/enterprise/entities/value-objects/normalized-name'
 import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
+import { RecipeUtensilNames } from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
 import { IngredientsRepository } from '../repositories/ingredients-repository'
 import { TagsRepository } from '../repositories/tags-repository'
+import { UtensilsRepository } from '../repositories/utensils-repository'
 
 export type RecipeIngredientInput = {
   id?: string
@@ -27,6 +30,7 @@ export class RecipeCatalogResolver {
   constructor(
     private tagsRepository: TagsRepository,
     private ingredientsRepository: IngredientsRepository,
+    private utensilsRepository: UtensilsRepository,
   ) {}
 
   async resolveTagsIds(tagNames: RecipeTagNames): Promise<UniqueEntityID[]> {
@@ -45,6 +49,26 @@ export class RecipeCatalogResolver {
     }
 
     return tagsIds
+  }
+
+  async resolveUtensilIds(
+    utensilNames: RecipeUtensilNames,
+  ): Promise<UniqueEntityID[]> {
+    const utensilIds: UniqueEntityID[] = []
+
+    for (const { name, normalizedName } of utensilNames.items) {
+      let utensilEntity =
+        await this.utensilsRepository.findByNormalizedName(normalizedName)
+
+      if (!utensilEntity) {
+        utensilEntity = Utensil.create({ name })
+        await this.utensilsRepository.create(utensilEntity)
+      }
+
+      utensilIds.push(utensilEntity.id)
+    }
+
+    return utensilIds
   }
 
   async resolveRecipeIngredients(

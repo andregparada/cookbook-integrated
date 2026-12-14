@@ -689,7 +689,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | Identidade do `Chef`              | ~~Unicidade só de `email` no register~~ `UserName` (formato, nomes reservados) e unicidade de `email`/`userName` no domínio                    | Invariantes da Sugestão 1                                                     | **MF-12** ✅                                             |
 | `Recipe.slug` / URL canônica      | ~~Sem URL `{id}-{slug}`~~ `Slug` imutável após o create; a rota resolve pelo UUID                                                              | Sugestão 6: slug estável e URL `{id}-{slug}`                                 | **MF-20** ✅                                             |
 | Nome de catálogo (`Ingredient`/`Tag`) | ~~`name` cru~~ `CatalogDisplayName` formata o `name` persistido; `normalizedName` segue a chave de dedup                                   | Sugestão 16: exibição canônica do catálogo                                   | **MF-29** ✅                                             |
-| `Utensil` / associação na receita | Não existe                                                                                                                                      | Catálogo global + N:N (Sugestão 18); create/edit; filtro 12.m                 | Após conclusão dos filtros 12.g–12.l (MF derivados)     |
+| `Utensil` / associação na receita | Não existe                                                                                                                                      | Catálogo global + N:N (Sugestão 18); create/edit; `RecipeDetails`             | **MF-37**; filtro 12.m em MF derivado                  |
 | Perfil público                    | Não existe                                                                                                                                      | `GetChefProfileUseCase`                                                       | Novo MF ou plano derivado                               |
 | Autoria de receita                | `EditRecipe` usava `authorId` como ator; Prisma `save` reescrevia `authorId`                                                                    | `actorId` na edição; `authorId` omitido no update                             | **MF-18** ✅                                             |
 
@@ -703,9 +703,10 @@ Fundação (MF-01…MF-10), ciclo de vida da receita e os filtros de busca já e
 
 | Ordem | Plano | Escopo |
 | :---: | :--- | :--- |
-| 1 | **Utensílio exigido** | Sugestão 18 (entidade `Utensil`, catálogo, create/edit, `RecipeDetails`); filtro 12.m `utensils[]` / `utensilMatch` |
-| 2 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
-| 3 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
+| 1 | **MF-37 — Utensílio na receita** | Sugestão 18: entidade `Utensil`, catálogo, create/edit, `RecipeDetails` |
+| 2 | **Filtro 12.m** | `utensils[]` / `utensilMatch` (após MF-37) |
+| 3 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
+| 4 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
 Verificar os class-validators e class-transformer e documentação de api (swagger ou openapi)
 
 Cada plano deve seguir o [template do guia de fundação](plans/completed/plano-melhorias-fundacao.md#template-para-planos-derivados): critério de pronto (unit para regras, e2e para wiring), sem duplicar branches de use case em e2e. Os filtros da busca continuam como MFs derivados (como MF-27 e MF-28).

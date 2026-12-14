@@ -6,6 +6,7 @@ import {
 import { Recipe, RecipeStatus } from '@/domain/enterprise/entities/recipe'
 import { InMemoryChefsRepository } from './in-memory-chefs-repository'
 import { InMemoryTagsRepository } from './in-memory-tags-repository'
+import { InMemoryUtensilsRepository } from './in-memory-utensils-repository'
 import { InMemoryRecipeIngredientsRepository } from './in-memory-recipe-ingredients-repository'
 import { RecipeDetails } from '@/domain/enterprise/entities/value-objects/recipe-details'
 import { buildPaginatedResult } from '@/core/repositories/paginated-result'
@@ -31,6 +32,7 @@ export class InMemoryRecipesRepository implements RecipesRepository {
     private chefsRepository: InMemoryChefsRepository,
     private tagsRepository: InMemoryTagsRepository,
     private recipeIngredientsRepository: InMemoryRecipeIngredientsRepository,
+    private utensilsRepository: InMemoryUtensilsRepository,
   ) {}
 
   async findById(id: string) {
@@ -56,6 +58,7 @@ export class InMemoryRecipesRepository implements RecipesRepository {
 
     const author = this.resolveAuthor(recipe)
     const tags = this.resolveTags(recipe)
+    const utensils = this.resolveUtensils(recipe)
     const recipeIngredients = recipe.ingredients.getItems()
 
     return RecipeDetails.create({
@@ -72,6 +75,7 @@ export class InMemoryRecipesRepository implements RecipesRepository {
       status: recipe.status,
       publishedAt: recipe.publishedAt,
       tags,
+      utensils,
       recipeIngredients,
       createdAt: recipe.createdAt,
       updatedAt: recipe.updatedAt,
@@ -292,6 +296,12 @@ export class InMemoryRecipesRepository implements RecipesRepository {
   private resolveTags(recipe: Recipe) {
     return this.tagsRepository.items.filter((tag) => {
       return recipe.tagsIds.some((tagId) => tagId.equals(tag.id))
+    })
+  }
+
+  private resolveUtensils(recipe: Recipe) {
+    return this.utensilsRepository.items.filter((utensil) => {
+      return recipe.utensilIds.some((utensilId) => utensilId.equals(utensil.id))
     })
   }
 

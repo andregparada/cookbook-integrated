@@ -9,9 +9,11 @@ import { InvalidRecipeIngredientMeasurementError } from '@/domain/enterprise/err
 import { InvalidRecipeInstructionsError } from '@/domain/enterprise/errors/invalid-recipe-instructions-error'
 import { InvalidCatalogDisplayNameError } from '@/domain/enterprise/errors/invalid-catalog-display-name-error'
 import { InvalidRecipeTagsError } from '@/domain/enterprise/errors/invalid-recipe-tags-error'
+import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-recipe-utensils-error'
 import { validateRecipeContentForPersist } from '../services/validate-recipe-content-for-persist'
 import { RecipeInstructions } from '@/domain/enterprise/entities/value-objects/recipe-instructions'
 import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
+import { RecipeUtensilNames } from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
 
 import { RecipesRepository } from '../repositories/recipes-repository'
 import {
@@ -29,12 +31,14 @@ export interface CreateRecipeUseCaseRequest {
   servings?: number | null
   difficultyLevel?: DifficultyLevel | null
   tags?: string[]
+  utensils?: string[]
   recipeIngredients?: RecipeIngredientInput[]
 }
 
 type CreateRecipeUseCaseResponse = Either<
   | InvalidRecipeInstructionsError
   | InvalidRecipeTagsError
+  | InvalidRecipeUtensilsError
   | InvalidCatalogDisplayNameError
   | InvalidRecipeTimingOrServingsError
   | InvalidRecipeIngredientMeasurementError,
@@ -60,6 +64,7 @@ export class CreateRecipeUseCase {
     servings,
     difficultyLevel,
     tags = [],
+    utensils = [],
     recipeIngredients = [],
   }: CreateRecipeUseCaseRequest): Promise<CreateRecipeUseCaseResponse> {
     const instructionsResult = RecipeInstructions.create(instructions)
@@ -74,10 +79,20 @@ export class CreateRecipeUseCase {
       return left(tagNamesResult.value)
     }
 
+    const utensilNamesResult = RecipeUtensilNames.create(utensils)
+
+    if (utensilNamesResult.isLeft()) {
+      return left(utensilNamesResult.value)
+    }
+
     const recipeId = new UniqueEntityID()
 
     const tagsIds = await this.catalogResolver.resolveTagsIds(
       tagNamesResult.value,
+    )
+
+    const utensilIds = await this.catalogResolver.resolveUtensilIds(
+      utensilNamesResult.value,
     )
 
     const recipeIngredientEntitiesResult =
@@ -103,6 +118,7 @@ export class CreateRecipeUseCase {
         servings,
         difficultyLevel,
         tagsIds,
+        utensilIds,
         ingredients: new RecipeIngredientList(recipeIngredientEntities),
       },
       recipeId,

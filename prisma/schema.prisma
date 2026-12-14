@@ -94,6 +94,7 @@ model Recipe {
 
   author      User               @relation(fields: [authorId], references: [id])
   tags        Tag[]
+  utensils    Utensil[]
   ingredients RecipeIngredient[]
 
   @@index([authorId])
@@ -108,6 +109,18 @@ model Tag {
   recipes Recipe[]
 
   @@map("tags")
+}
+
+model Utensil {
+  id             String    @id @default(uuid())
+  name           String
+  normalizedName String    @unique @map("normalized_name")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime? @updatedAt @map("updated_at")
+
+  recipes Recipe[]
+
+  @@map("utensils")
 }
 
 model Ingredient {

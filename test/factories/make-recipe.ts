@@ -18,15 +18,18 @@ import {
 import { PrismaRecipeMapper } from '@/infra/database/prisma/mappers/prisma-recipe-mapper'
 import { PrismaRecipeIngredientMapper } from '@/infra/database/prisma/mappers/prisma-recipe-ingredient-mapper'
 import { PrismaTagMapper } from '@/infra/database/prisma/mappers/prisma-tag-mapper'
+import { PrismaUtensilMapper } from '@/infra/database/prisma/mappers/prisma-utensil-mapper'
 import { PrismaIngredientMapper } from '@/infra/database/prisma/mappers/prisma-ingredient-mapper'
 import { PrismaService } from '@/infra/database/prisma/prisma.service'
 import { Tag } from '@/domain/enterprise/entities/tag'
+import { Utensil } from '@/domain/enterprise/entities/utensil'
 import { Ingredient } from '@/domain/enterprise/entities/ingredient'
 import { faker } from '@faker-js/faker'
 import { Injectable } from '@nestjs/common'
 import {
   makeCatalogDisplayNameForIngredient,
   makeCatalogDisplayNameForTag,
+  makeCatalogDisplayNameForUtensil,
 } from './make-catalog-display-name'
 import { makeIngredient, IngredientFactory } from './make-ingredient'
 import { makeRecipeIngredient } from './make-recipe-ingredient'
@@ -129,6 +132,7 @@ export function makeRecipe(
       authorId: new UniqueEntityID(),
       ...makeRecipeScalars(),
       tagsIds: [],
+      utensilIds: [],
       ingredients: new RecipeIngredientList(),
       ...override,
     },
@@ -310,12 +314,38 @@ export class RecipeFactory {
       }
     }
 
+    for (const utensilId of recipe.utensilIds) {
+      const existingUtensil = await this.prisma.utensil.findUnique({
+        where: { id: utensilId.toString() },
+      })
+
+      if (!existingUtensil) {
+        const utensil = Utensil.create(
+          {
+            name: makeCatalogDisplayNameForUtensil(
+              `utensil-${utensilId.toString()}`,
+            ),
+          },
+          utensilId,
+        )
+
+        await this.prisma.utensil.create({
+          data: PrismaUtensilMapper.toPrisma(utensil),
+        })
+      }
+    }
+
     await this.prisma.recipe.create({
       data: {
         ...PrismaRecipeMapper.toPrisma(recipe),
         tags: {
           connect: recipe.tagsIds.map((tagId) => ({
             id: tagId.toString(),
+          })),
+        },
+        utensils: {
+          connect: recipe.utensilIds.map((utensilId) => ({
+            id: utensilId.toString(),
           })),
         },
       },

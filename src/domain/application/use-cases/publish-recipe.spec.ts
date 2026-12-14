@@ -1,5 +1,6 @@
 import { InMemoryRecipeIngredientsRepository } from 'test/repositories/in-memory-recipe-ingredients-repository'
 import { InMemoryTagsRepository } from 'test/repositories/in-memory-tags-repository'
+import { InMemoryUtensilsRepository } from 'test/repositories/in-memory-utensils-repository'
 import { InMemoryRecipesRepository } from 'test/repositories/in-memory-recipes-repository'
 import {
   makePublishRecipeUseCaseRequest,
@@ -34,6 +35,7 @@ describe('Publish Recipe', () => {
       inMemoryChefsRepository,
       inMemoryTagsRepository,
       inMemoryRecipeIngredientsRepository,
+      new InMemoryUtensilsRepository(),
     )
     sut = new PublishRecipeUseCase(
       inMemoryRecipesRepository,

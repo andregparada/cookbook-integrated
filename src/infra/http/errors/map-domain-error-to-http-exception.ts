@@ -9,6 +9,7 @@ import { InvalidRecipeIngredientMeasurementError } from '@/domain/enterprise/err
 import { InvalidRecipeInstructionsError } from '@/domain/enterprise/errors/invalid-recipe-instructions-error'
 import { InvalidCatalogDisplayNameError } from '@/domain/enterprise/errors/invalid-catalog-display-name-error'
 import { InvalidRecipeTagsError } from '@/domain/enterprise/errors/invalid-recipe-tags-error'
+import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-recipe-utensils-error'
 import { UnknownRecipeIngredientError } from '@/domain/enterprise/errors/unknown-recipe-ingredient-error'
 import { RecipeNotPublishableError } from '@/domain/enterprise/errors/recipe-not-publishable-error'
 import {
@@ -54,6 +55,10 @@ export function mapDomainErrorToHttpException(error: unknown): HttpException {
   }
 
   if (error instanceof InvalidRecipeTagsError) {
+    return new BadRequestException(error.message)
+  }
+
+  if (error instanceof InvalidRecipeUtensilsError) {
     return new BadRequestException(error.message)
   }
 

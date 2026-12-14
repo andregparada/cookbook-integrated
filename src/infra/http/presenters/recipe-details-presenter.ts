@@ -20,6 +20,10 @@ export class RecipeDetailsPresenter {
         id: tag.id.toString(),
         name: tag.name,
       })),
+      utensils: recipeDetails.utensils.map((utensil) => ({
+        id: utensil.id.toString(),
+        name: utensil.name,
+      })),
       recipeIngredients: recipeDetails.recipeIngredients.map((item) => ({
         id: item.id.toString(),
         ingredientId: item.ingredientId.toString(),

@@ -8,6 +8,7 @@ import { RecipeNotPublishableError } from '@/domain/enterprise/errors/recipe-not
 import { InvalidRecipeInstructionsError } from '@/domain/enterprise/errors/invalid-recipe-instructions-error'
 import { InvalidCatalogDisplayNameError } from '@/domain/enterprise/errors/invalid-catalog-display-name-error'
 import { InvalidRecipeTagsError } from '@/domain/enterprise/errors/invalid-recipe-tags-error'
+import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-recipe-utensils-error'
 import {
   BadRequestException,
   ConflictException,
@@ -99,6 +100,15 @@ describe('mapDomainErrorToHttpException', () => {
   it('should map InvalidRecipeTagsError to 400', () => {
     const error = mapDomainErrorToHttpException(
       new InvalidRecipeTagsError(['tags[0]: must not be empty']),
+    )
+
+    expect(error).toBeInstanceOf(BadRequestException)
+    expect(error.getStatus()).toBe(400)
+  })
+
+  it('should map InvalidRecipeUtensilsError to 400', () => {
+    const error = mapDomainErrorToHttpException(
+      new InvalidRecipeUtensilsError(['utensils[0]: must not be empty']),
     )
 
     expect(error).toBeInstanceOf(BadRequestException)
