@@ -155,6 +155,7 @@ Presenters na infra formatam a resposta (ex.: labels pt-BR de unidade em `src/in
 - Tempos e porções: `null` = não informado; `0` em tempo = etapa realmente ausente; `servings` se informado ≥ 1.
 - `instructions`: texto livre, `\r\n`→`\n`, máx. 10.000 chars. Sem entidade `RecipeStep`.
 - Tags: opcionais, máx. 10, máx. 50 chars, dedup por `normalizedName`. Sem entidade `Category`.
+- Utensílios: opcionais, máx. 10, máx. 50 caracteres, dedup por `normalizedName`. Omitir `utensils` na edição preserva; o detalhe expõe `{ id, name }`.
 - Unidades: enum `MeasurementUnit`. Se `TO_TASTE`, `amount` deve ser `null`.
 - Edição de ingredientes: payload é o **estado desejado completo** (MF-09): id existente atualiza; sem id cria; omitido remove. Omitir o campo `tags` no edit **preserva** as tags.
 - Busca: `GET /recipes` com paginação (`page` default 1, `perPage` default 20, máx. 50). Escopos: `global` (PUBLISHED, anônimo ok) e `mine` (JWT, inclui DRAFT). Filtros combinam por **AND**.
