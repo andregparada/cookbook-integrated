@@ -317,6 +317,44 @@ describe('Search recipes (E2E)', () => {
     expect(response.statusCode).toBe(400)
   })
 
+  test('[GET] /recipes?minServings= wires query param through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Dinner for Two',
+      servings: 2,
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      `/recipes?query=${encodeURIComponent('Dinner for Two')}&minServings=4`,
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: [],
+      meta: expect.any(Object),
+    })
+  })
+
+  test('[GET] /recipes?minServings= with zero returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?minServings=0',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
+
+  test('[GET] /recipes?minServings= with non-integer returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?minServings=2.5',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
+
   test('[GET] /recipes?sortBy= wires nameAsc through search', async () => {
     const user = await chefFactory.makePrismaChef()
     const catalogNameQuery = 'Receita ordenada por nome'

@@ -501,7 +501,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ---
 
-##### Sugestão 12.l: Filtro por Porções (`minServings`)
+##### Sugestão 12.l: Filtro por Porções (`minServings`) ✅
 
 * **Contexto & Problema:** Usuários buscam receitas “para 6 pessoas” ou “que sirvam pelo menos 4”. `servings` é opcional e anulável (Sugestão 7), mas não há critério de busca equivalente ao de tempo total.
 * **Análise de Domínio:** Porções são atributo escalar da receita, combinável com os demais filtros por AND (12.b). Receitas sem `servings` declarado não devem aparecer em buscas por porções mínimas, salvo escape explícito futuro — análogo ao tempo não informado em 12.h.
@@ -685,7 +685,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | `PaginationParams`                | ~~Existe, não usado~~ `page`/`perPage` em `GET /recipes`                                                                                        | Usar em busca e listagens                                                     | **MF-25** ✅ (base); restante em MF-14 derivados         |
 | Busca escopos (`global` / `mine`) | ~~Não existe~~ `GET /recipes` com `scope`                                                                                                       | Escopos 12.a + paginação base                                                 | **MF-25** ✅                                             |
 | Read models de listagem           | `RecipeSummary` ~~(transitório MF-25)~~ `RecipeCatalogCard` / `RecipeAuthorWorkspaceItem` / `RecipeSearchResultItem` (12.b)                     | Três VOs por contexto; `RecipeSearchResultItem` quando há filtros de catálogo | **MF-26** ✅                                             |
-| Busca filtros (12.c–12.l)         | ~~Não existe~~ `query` (12.c) + `ingredients[]`/`ingredientMatch` (12.d) + `excludeIngredients[]` (12.e) + `tags[]`/`tagMatch` (12.f) + `difficultyLevel` (12.g) + `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h) + `sortBy` (12.j) + `authorUserName` (12.i) em Prisma + in-memory + `GET /recipes` | Filtro 12.l restante                                                          | **MF-27** ✅ (12.c); **MF-28** ✅ (12.d); **MF-30** ✅ (12.e); **MF-31** ✅ (12.f); **MF-32** ✅ (12.g); **MF-33** ✅ (12.h); **MF-34** ✅ (12.j); **MF-35** ✅ (12.i); MF-14 derivado (12.l) |
+| Busca filtros (12.c–12.l)         | ~~Não existe~~ `query` (12.c) + `ingredients[]`/`ingredientMatch` (12.d) + `excludeIngredients[]` (12.e) + `tags[]`/`tagMatch` (12.f) + `difficultyLevel` (12.g) + `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h) + `sortBy` (12.j) + `authorUserName` (12.i) + `minServings` (12.l) em Prisma + in-memory + `GET /recipes` | Filtros 12.c–12.l combinados por AND                                          | **MF-27** ✅ (12.c); **MF-28** ✅ (12.d); **MF-30** ✅ (12.e); **MF-31** ✅ (12.f); **MF-32** ✅ (12.g); **MF-33** ✅ (12.h); **MF-34** ✅ (12.j); **MF-35** ✅ (12.i); **MF-36** ✅ (12.l) |
 | Identidade do `Chef`              | ~~Unicidade só de `email` no register~~ `UserName` (formato, nomes reservados) e unicidade de `email`/`userName` no domínio                    | Invariantes da Sugestão 1                                                     | **MF-12** ✅                                             |
 | `Recipe.slug` / URL canônica      | ~~Sem URL `{id}-{slug}`~~ `Slug` imutável após o create; a rota resolve pelo UUID                                                              | Sugestão 6: slug estável e URL `{id}-{slug}`                                 | **MF-20** ✅                                             |
 | Nome de catálogo (`Ingredient`/`Tag`) | ~~`name` cru~~ `CatalogDisplayName` formata o `name` persistido; `normalizedName` segue a chave de dedup                                   | Sugestão 16: exibição canônica do catálogo                                   | **MF-29** ✅                                             |
@@ -697,16 +697,15 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ## 6. Veredito e Próximos Passos
 
-Fundação (MF-01…MF-10), ciclo de vida da receita e os filtros de busca já entregues estão no código: escopos (12.a), read models (12.b), `query` (12.c), `ingredients[]` (12.d), `excludeIngredients[]` (12.e), `tags[]`/`tagMatch` (12.f), `difficultyLevel` (12.g), `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h), `authorUserName` (12.i), `sortBy` (12.j) e paginação. O filtro 12.l segue na tabela acima. Planos concluídos ficam em [`docs/plans/completed/`](plans/completed/) e no backlog da [§5](#5-inconsistências-do-código-vs-regras-backlog).
+Fundação (MF-01…MF-10), ciclo de vida da receita e os filtros de busca já entregues estão no código: escopos (12.a), read models (12.b), `query` (12.c), `ingredients[]` (12.d), `excludeIngredients[]` (12.e), `tags[]`/`tagMatch` (12.f), `difficultyLevel` (12.g), `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h), `authorUserName` (12.i), `sortBy` (12.j), `minServings` (12.l) e paginação. Planos concluídos ficam em [`docs/plans/completed/`](plans/completed/) e no backlog da [§5](#5-inconsistências-do-código-vs-regras-backlog).
 
 **Ainda falta (Fase 1):**
 
 | Ordem | Plano | Escopo |
 | :---: | :--- | :--- |
-| 1 | **MF-14 — Filtros restantes da busca** | 12.l `minServings` |
-| 2 | **Utensílio exigido** | Sugestão 18 (entidade `Utensil`, catálogo, create/edit, `RecipeDetails`); filtro 12.m `utensils[]` / `utensilMatch` |
-| 3 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
-| 4 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
+| 1 | **Utensílio exigido** | Sugestão 18 (entidade `Utensil`, catálogo, create/edit, `RecipeDetails`); filtro 12.m `utensils[]` / `utensilMatch` |
+| 2 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
+| 3 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
 Verificar os class-validators e class-transformer e documentação de api (swagger ou openapi)
 
 Cada plano deve seguir o [template do guia de fundação](plans/completed/plano-melhorias-fundacao.md#template-para-planos-derivados): critério de pronto (unit para regras, e2e para wiring), sem duplicar branches de use case em e2e. Os filtros da busca continuam como MFs derivados (como MF-27 e MF-28).

@@ -165,6 +165,12 @@ export class InMemoryRecipesRepository implements RecipesRepository {
         }
       }
 
+      if (params.minServings !== undefined) {
+        if (recipe.servings === null || recipe.servings < params.minServings) {
+          return false
+        }
+      }
+
       if (
         params.scope === RecipeSearchScope.GLOBAL &&
         params.authorUserName !== undefined

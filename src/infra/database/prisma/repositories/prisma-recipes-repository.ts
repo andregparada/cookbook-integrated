@@ -108,6 +108,10 @@ export class PrismaRecipesRepository implements RecipesRepository {
     )
     this.appendWhereFragment(
       whereFragments,
+      this.buildMinServingsFiltersWhere(params),
+    )
+    this.appendWhereFragment(
+      whereFragments,
       this.buildAuthorUserNameFiltersWhere(params),
     )
 
@@ -409,6 +413,18 @@ export class PrismaRecipesRepository implements RecipesRepository {
 
     return {
       totalTimeMinutes: { lte: maxTotalTimeInMinutes },
+    }
+  }
+
+  private buildMinServingsFiltersWhere(
+    params: SearchRecipesParams,
+  ): Prisma.RecipeWhereInput {
+    if (params.minServings === undefined) {
+      return {}
+    }
+
+    return {
+      servings: { gte: params.minServings },
     }
   }
 

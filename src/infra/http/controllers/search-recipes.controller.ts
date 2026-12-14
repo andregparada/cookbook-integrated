@@ -72,6 +72,7 @@ const searchRecipesQuerySchema = z.object({
 
       return value === 'true'
     }),
+  minServings: z.coerce.number().int().min(1).optional(),
   sortBy: z
     .enum([
       RecipeSearchSortBy.CREATED_AT_DESC,
@@ -113,6 +114,7 @@ export class SearchRecipesController {
       difficultyLevel,
       maxTotalTimeInMinutes,
       includeUnspecifiedTime,
+      minServings,
       sortBy,
       authorUserName,
       page,
@@ -133,6 +135,7 @@ export class SearchRecipesController {
       difficultyLevel,
       maxTotalTimeInMinutes,
       includeUnspecifiedTime,
+      minServings,
       sortBy,
       authorUserName,
       page,
