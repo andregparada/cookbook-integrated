@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing'
 import { ChefFactory } from 'test/factories/make-chef'
 import { IngredientFactory } from 'test/factories/make-ingredient'
 import { TagFactory } from 'test/factories/make-tag'
+import { UtensilFactory } from 'test/factories/make-utensil'
 import { RecipeFactory } from 'test/factories/make-recipe'
 import { makeRecipeIngredient } from 'test/factories/make-recipe-ingredient'
 import request from 'supertest'
@@ -26,7 +27,13 @@ describe('Search recipes (E2E)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, DatabaseModule],
-      providers: [ChefFactory, TagFactory, IngredientFactory, RecipeFactory],
+      providers: [
+        ChefFactory,
+        TagFactory,
+        IngredientFactory,
+        RecipeFactory,
+        UtensilFactory,
+      ],
     }).compile()
 
     app = moduleRef.createNestApplication()
@@ -422,5 +429,60 @@ describe('Search recipes (E2E)', () => {
       items: [],
       meta: expect.any(Object),
     })
+  })
+
+  test('[GET] /recipes?utensils= wires query param through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+    const utensilFactory = app.get(UtensilFactory)
+
+    const pressureCooker = await utensilFactory.makePrismaUtensil({
+      name: 'Panela de pressão',
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Pressure Cooker Stew',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+      utensilIds: [pressureCooker.id],
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Skillet Steak',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?utensils=panela-de-pressao',
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body.items).toEqual([
+      expect.objectContaining({
+        name: 'Pressure Cooker Stew',
+      }),
+    ])
+    expect(response.body.meta).toEqual(expect.any(Object))
+  })
+
+  test('[GET] /recipes?utensilMatch= with invalid value returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?utensils=panela-de-pressao&utensilMatch=PARTIAL',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
+
+  test('[GET] /recipes?utensils= with more than 10 values returns 400', async () => {
+    const query = Array.from(
+      { length: 11 },
+      (_, index) => `utensils=utensil-${index + 1}`,
+    ).join('&')
+
+    const response = await request(app.getHttpServer()).get(`/recipes?${query}`)
+
+    expect(response.statusCode).toBe(400)
   })
 })

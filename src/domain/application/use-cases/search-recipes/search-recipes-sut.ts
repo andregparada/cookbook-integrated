@@ -15,8 +15,10 @@ import { makeChef } from 'test/factories/make-chef'
 import { makeIngredient } from 'test/factories/make-ingredient'
 import { makeRecipe } from 'test/factories/make-recipe'
 import { makeTag } from 'test/factories/make-tag'
+import { makeUtensil } from 'test/factories/make-utensil'
 import { SearchIngredientTermsResolver } from '../../services/search-ingredient-terms-resolver'
 import { SearchTagTermsResolver } from '../../services/search-tag-terms-resolver'
+import { SearchUtensilTermsResolver } from '../../services/search-utensil-terms-resolver'
 import { SearchRecipesUseCase } from './search-recipes'
 
 export type SearchRecipesSut = {
@@ -24,6 +26,7 @@ export type SearchRecipesSut = {
   inMemoryTagsRepository: InMemoryTagsRepository
   inMemoryRecipeIngredientsRepository: InMemoryRecipeIngredientsRepository
   inMemoryIngredientsRepository: InMemoryIngredientsRepository
+  inMemoryUtensilsRepository: InMemoryUtensilsRepository
   inMemoryRecipesRepository: InMemoryRecipesRepository
   sut: SearchRecipesUseCase
 }
@@ -34,11 +37,12 @@ export function makeSearchRecipesSut(): SearchRecipesSut {
   const inMemoryRecipeIngredientsRepository =
     new InMemoryRecipeIngredientsRepository()
   const inMemoryIngredientsRepository = new InMemoryIngredientsRepository()
+  const inMemoryUtensilsRepository = new InMemoryUtensilsRepository()
   const inMemoryRecipesRepository = new InMemoryRecipesRepository(
     inMemoryChefsRepository,
     inMemoryTagsRepository,
     inMemoryRecipeIngredientsRepository,
-    new InMemoryUtensilsRepository(),
+    inMemoryUtensilsRepository,
   )
   const searchIngredientTermsResolver = new SearchIngredientTermsResolver(
     inMemoryIngredientsRepository,
@@ -46,10 +50,14 @@ export function makeSearchRecipesSut(): SearchRecipesSut {
   const searchTagTermsResolver = new SearchTagTermsResolver(
     inMemoryTagsRepository,
   )
+  const searchUtensilTermsResolver = new SearchUtensilTermsResolver(
+    inMemoryUtensilsRepository,
+  )
   const sut = new SearchRecipesUseCase(
     inMemoryRecipesRepository,
     searchIngredientTermsResolver,
     searchTagTermsResolver,
+    searchUtensilTermsResolver,
   )
 
   return {
@@ -57,6 +65,7 @@ export function makeSearchRecipesSut(): SearchRecipesSut {
     inMemoryTagsRepository,
     inMemoryRecipeIngredientsRepository,
     inMemoryIngredientsRepository,
+    inMemoryUtensilsRepository,
     inMemoryRecipesRepository,
     sut,
   }
@@ -123,4 +132,18 @@ export async function seedTag(
   await inMemoryTagsRepository.create(tag)
 
   return tag
+}
+
+export async function seedUtensil(
+  {
+    inMemoryUtensilsRepository,
+  }: Pick<SearchRecipesSut, 'inMemoryUtensilsRepository'>,
+  name: string,
+  id?: UniqueEntityID,
+) {
+  const utensil = makeUtensil({ name }, id)
+
+  await inMemoryUtensilsRepository.create(utensil)
+
+  return utensil
 }

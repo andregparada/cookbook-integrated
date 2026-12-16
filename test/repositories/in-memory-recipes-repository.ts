@@ -15,6 +15,7 @@ import {
   IngredientMatchMode,
   RecipeSearchSortBy,
   TagMatchMode,
+  UtensilMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
 import { RecipeCatalogCard } from '@/domain/enterprise/entities/value-objects/recipe-catalog-card'
 import { RecipeAuthorWorkspaceItem } from '@/domain/enterprise/entities/value-objects/recipe-author-workspace-item'
@@ -24,6 +25,7 @@ import { recipeMatchesTextQuery } from '@/domain/application/use-cases/search-re
 import { recipeMatchesRequiredIngredients } from '@/domain/application/use-cases/search-recipes/recipe-required-ingredients-match'
 import { recipeMatchesExcludedIngredients } from '@/domain/application/use-cases/search-recipes/recipe-excluded-ingredients-match'
 import { recipeMatchesRequiredTags } from '@/domain/application/use-cases/search-recipes/recipe-required-tags-match'
+import { recipeMatchesRequiredUtensils } from '@/domain/application/use-cases/search-recipes/recipe-required-utensils-match'
 
 export class InMemoryRecipesRepository implements RecipesRepository {
   public items: Recipe[] = []
@@ -144,6 +146,24 @@ export class InMemoryRecipesRepository implements RecipesRepository {
         const tagMatch = params.tagMatch ?? TagMatchMode.ANY
 
         if (!recipeMatchesRequiredTags(recipeTagIds, params.tags, tagMatch)) {
+          return false
+        }
+      }
+
+      if (params.utensils && params.utensils.length > 0) {
+        const recipeUtensilIds = recipe.utensilIds.map((utensilId) =>
+          utensilId.toString(),
+        )
+
+        const utensilMatch = params.utensilMatch ?? UtensilMatchMode.ANY
+
+        if (
+          !recipeMatchesRequiredUtensils(
+            recipeUtensilIds,
+            params.utensils,
+            utensilMatch,
+          )
+        ) {
           return false
         }
       }

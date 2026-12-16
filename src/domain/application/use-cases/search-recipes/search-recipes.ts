@@ -13,6 +13,7 @@ import { RecipeListItem } from '@/domain/enterprise/entities/value-objects/recip
 import {
   IngredientMatchMode,
   TagMatchMode,
+  UtensilMatchMode,
   normalizeCatalogFilters,
   RecipeListReadModel,
   RecipeSearchScope,
@@ -23,6 +24,7 @@ import {
 import { RecipesRepository } from '../../repositories/recipes-repository'
 import { SearchIngredientTermsResolver } from '../../services/search-ingredient-terms-resolver'
 import { SearchTagTermsResolver } from '../../services/search-tag-terms-resolver'
+import { SearchUtensilTermsResolver } from '../../services/search-utensil-terms-resolver'
 
 type SearchRecipesUseCaseResponse = Either<
   UnauthenticatedError,
@@ -38,6 +40,7 @@ export class SearchRecipesUseCase {
     private recipesRepository: RecipesRepository,
     private searchIngredientTermsResolver: SearchIngredientTermsResolver,
     private searchTagTermsResolver: SearchTagTermsResolver,
+    private searchUtensilTermsResolver: SearchUtensilTermsResolver,
   ) {}
 
   async execute(
@@ -110,7 +113,15 @@ export class SearchRecipesUseCase {
       return { shouldShortCircuit: true }
     }
 
-    return this.resolveTagFilters(ingredientResolution.filters)
+    const tagResolution = await this.resolveTagFilters(
+      ingredientResolution.filters,
+    )
+
+    if (tagResolution.shouldShortCircuit) {
+      return { shouldShortCircuit: true }
+    }
+
+    return this.resolveUtensilFilters(tagResolution.filters)
   }
 
   private async resolveIngredientFilters(
@@ -219,6 +230,49 @@ export class SearchRecipesUseCase {
         ...catalogFilters,
         tags: resolvedIds,
         tagMatch,
+      },
+    }
+  }
+
+  private async resolveUtensilFilters(
+    catalogFilters: SearchRecipesCatalogFilters,
+  ): Promise<
+    | { shouldShortCircuit: true }
+    | { shouldShortCircuit: false; filters: SearchRecipesCatalogFilters }
+  > {
+    if (!catalogFilters.utensils) {
+      return {
+        shouldShortCircuit: false,
+        filters: catalogFilters,
+      }
+    }
+
+    const utensilMatch = catalogFilters.utensilMatch ?? UtensilMatchMode.ANY
+
+    const { resolvedIds, hasUnresolved } =
+      await this.searchUtensilTermsResolver.resolve(catalogFilters.utensils)
+
+    if (utensilMatch === UtensilMatchMode.ALL) {
+      if (hasUnresolved || resolvedIds.length === 0) {
+        return { shouldShortCircuit: true }
+      }
+    } else if (resolvedIds.length === 0) {
+      const filters = { ...catalogFilters }
+      delete filters.utensils
+      delete filters.utensilMatch
+
+      return {
+        shouldShortCircuit: false,
+        filters,
+      }
+    }
+
+    return {
+      shouldShortCircuit: false,
+      filters: {
+        ...catalogFilters,
+        utensils: resolvedIds,
+        utensilMatch,
       },
     }
   }

@@ -5,6 +5,16 @@ import { NormalizedName } from '@/domain/enterprise/entities/value-objects/norma
 export class InMemoryUtensilsRepository implements UtensilsRepository {
   public items: Utensil[] = []
 
+  async findById(id: string) {
+    const utensil = this.items.find((item) => item.id.toString() === id)
+
+    if (!utensil) {
+      return null
+    }
+
+    return utensil
+  }
+
   async findByNormalizedName(normalizedName: NormalizedName) {
     const utensil = this.items.find(
       (item) => item.normalizedName.value === normalizedName.value,

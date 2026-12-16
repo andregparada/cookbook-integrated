@@ -9,6 +9,20 @@ import { PrismaUtensilMapper } from '../mappers/prisma-utensil-mapper'
 export class PrismaUtensilsRepository implements UtensilsRepository {
   constructor(private prisma: PrismaService) {}
 
+  async findById(id: string) {
+    const utensil = await this.prisma.utensil.findUnique({
+      where: {
+        id,
+      },
+    })
+
+    if (!utensil) {
+      return null
+    }
+
+    return PrismaUtensilMapper.toDomain(utensil)
+  }
+
   async findByNormalizedName(normalizedName: NormalizedName) {
     const utensil = await this.prisma.utensil.findUnique({
       where: {

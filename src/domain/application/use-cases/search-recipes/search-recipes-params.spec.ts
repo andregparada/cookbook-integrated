@@ -2,6 +2,7 @@ import {
   RecipeSearchScope,
   hasCatalogFilters,
   IngredientMatchMode,
+  UtensilMatchMode,
   normalizeCatalogFilters,
   RecipeListReadModel,
   RecipeSearchSortBy,
@@ -25,6 +26,14 @@ describe('SearchRecipesParams helpers', () => {
       })
 
       expect(filters.ingredients).toBeUndefined()
+    })
+
+    it('should treat empty utensil list as omitted', () => {
+      const filters = normalizeCatalogFilters({
+        utensils: [],
+      })
+
+      expect(filters.utensils).toBeUndefined()
     })
 
     it('should trim non-empty query', () => {
@@ -53,6 +62,10 @@ describe('SearchRecipesParams helpers', () => {
 
     it('should return true when max total time is present', () => {
       expect(hasCatalogFilters({ maxTotalTimeInMinutes: 30 })).toBe(true)
+    })
+
+    it('should return true when utensils are present', () => {
+      expect(hasCatalogFilters({ utensils: ['panela'] })).toBe(true)
     })
 
     it('should not treat includeUnspecifiedTime alone as a catalog filter', () => {
@@ -97,6 +110,12 @@ describe('SearchRecipesParams helpers', () => {
       expect(
         hasCatalogFilters({ ingredientMatch: IngredientMatchMode.ALL }),
       ).toBe(false)
+    })
+
+    it('should not treat utensilMatch alone as a catalog filter', () => {
+      expect(hasCatalogFilters({ utensilMatch: UtensilMatchMode.ANY })).toBe(
+        false,
+      )
     })
   })
 })

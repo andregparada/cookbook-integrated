@@ -17,9 +17,11 @@ import {
   IngredientMatchMode,
   RecipeSearchSortBy,
   TagMatchMode,
+  UtensilMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
 import { DifficultyLevel } from '@/domain/enterprise/entities/recipe'
 import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
+import { RecipeUtensilNames } from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
 
 const stringOrStringArraySchema = z.union([z.string(), z.array(z.string())])
 
@@ -55,6 +57,13 @@ const searchRecipesQuerySchema = z.object({
     .pipe(z.array(z.string()).max(RecipeTagNames.MAX_TAGS))
     .optional(),
   tagMatch: z.enum([TagMatchMode.ALL, TagMatchMode.ANY]).optional(),
+  utensils: stringOrStringArraySchema
+    .transform((value) => {
+      return Array.isArray(value) ? value : [value]
+    })
+    .pipe(z.array(z.string()).max(RecipeUtensilNames.MAX_UTENSILS))
+    .optional(),
+  utensilMatch: z.enum([UtensilMatchMode.ALL, UtensilMatchMode.ANY]).optional(),
   difficultyLevel: stringOrStringArraySchema
     .transform((value) => {
       return Array.isArray(value) ? value : [value]
@@ -111,6 +120,8 @@ export class SearchRecipesController {
       ingredientMatch,
       tags,
       tagMatch,
+      utensils,
+      utensilMatch,
       difficultyLevel,
       maxTotalTimeInMinutes,
       includeUnspecifiedTime,
@@ -132,6 +143,8 @@ export class SearchRecipesController {
       ingredientMatch,
       tags,
       tagMatch,
+      utensils,
+      utensilMatch,
       difficultyLevel,
       maxTotalTimeInMinutes,
       includeUnspecifiedTime,

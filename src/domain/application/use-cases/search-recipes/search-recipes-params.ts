@@ -16,6 +16,11 @@ export enum TagMatchMode {
   ANY = 'ANY',
 }
 
+export enum UtensilMatchMode {
+  ALL = 'ALL',
+  ANY = 'ANY',
+}
+
 export enum RecipeSearchSortBy {
   CREATED_AT_DESC = 'createdAtDesc',
   TOTAL_TIME_ASC = 'totalTimeAsc',
@@ -35,6 +40,8 @@ export interface SearchRecipesCatalogFilters {
   excludeIngredients?: string[]
   tags?: string[]
   tagMatch?: TagMatchMode
+  utensils?: string[]
+  utensilMatch?: UtensilMatchMode
   difficultyLevel?: DifficultyLevel[]
   maxTotalTimeInMinutes?: number
   includeUnspecifiedTime?: boolean
@@ -88,6 +95,8 @@ export function normalizeCatalogFilters(
     excludeIngredients: omitEmptyArray(input.excludeIngredients),
     tags: omitEmptyArray(input.tags),
     tagMatch: input.tagMatch,
+    utensils: omitEmptyArray(input.utensils),
+    utensilMatch: input.utensilMatch,
     difficultyLevel: omitEmptyArray(input.difficultyLevel),
     maxTotalTimeInMinutes: input.maxTotalTimeInMinutes,
     includeUnspecifiedTime: input.includeUnspecifiedTime,
@@ -107,6 +116,7 @@ export function hasCatalogFilters(
     params.ingredients !== undefined ||
     params.excludeIngredients !== undefined ||
     params.tags !== undefined ||
+    params.utensils !== undefined ||
     params.difficultyLevel !== undefined ||
     params.maxTotalTimeInMinutes !== undefined ||
     params.authorUserName !== undefined ||

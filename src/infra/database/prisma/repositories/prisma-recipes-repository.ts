@@ -22,6 +22,7 @@ import {
   IngredientMatchMode,
   RecipeSearchSortBy,
   TagMatchMode,
+  UtensilMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
 
 @Injectable()
@@ -104,6 +105,10 @@ export class PrismaRecipesRepository implements RecipesRepository {
       this.buildIngredientFiltersWhere(params),
     )
     this.appendWhereFragment(whereFragments, this.buildTagFiltersWhere(params))
+    this.appendWhereFragment(
+      whereFragments,
+      this.buildUtensilFiltersWhere(params),
+    )
     this.appendWhereFragment(
       whereFragments,
       this.buildDifficultyLevelFiltersWhere(params),
@@ -402,6 +407,38 @@ export class PrismaRecipesRepository implements RecipesRepository {
         tags: {
           some: {
             id: tagId,
+          },
+        },
+      })),
+    }
+  }
+
+  private buildUtensilFiltersWhere(
+    params: SearchRecipesParams,
+  ): Prisma.RecipeWhereInput {
+    if (!params.utensils || params.utensils.length === 0) {
+      return {}
+    }
+
+    const utensilMatch = params.utensilMatch ?? UtensilMatchMode.ANY
+
+    if (utensilMatch === UtensilMatchMode.ANY) {
+      return {
+        utensils: {
+          some: {
+            id: {
+              in: params.utensils,
+            },
+          },
+        },
+      }
+    }
+
+    return {
+      AND: params.utensils.map((utensilId) => ({
+        utensils: {
+          some: {
+            id: utensilId,
           },
         },
       })),
