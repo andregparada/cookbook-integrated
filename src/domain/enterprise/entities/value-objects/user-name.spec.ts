@@ -27,7 +27,7 @@ describe('UserName', () => {
   })
 
   it('should reject user names with invalid characters', () => {
-    for (const invalid of ['john doe', 'john.doe', 'josé', 'user@name']) {
+    for (const invalid of ['john doe', 'john.doe', 'café', 'user@name']) {
       const result = UserName.create(invalid)
 
       expect(result.isLeft()).toBe(true)

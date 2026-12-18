@@ -67,7 +67,7 @@ describe('Publish recipe (E2E)', () => {
     const user = await chefFactory.makePrismaChef()
     const accessToken = jwt.sign({ sub: user.id.toString() })
     const utensil = await utensilFactory.makePrismaUtensil({
-      name: 'Panela de pressão',
+      name: 'Pressure cooker',
     })
 
     const recipe = await recipeFactory.makePrismaPublishableRecipe({
@@ -91,7 +91,7 @@ describe('Publish recipe (E2E)', () => {
     expect(detailsResponse.body.recipe.utensils).toEqual([
       {
         id: utensil.id.toString(),
-        name: 'Panela de Pressão',
+        name: 'Pressure Cooker',
         optional: false,
       },
     ])

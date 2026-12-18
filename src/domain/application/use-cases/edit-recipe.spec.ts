@@ -102,7 +102,7 @@ describe('Edit Recipe', () => {
     const newRecipe = makeRecipe(
       {
         authorId: new UniqueEntityID('author-1'),
-        name: 'Bolo de Cenoura',
+        name: 'Carrot Cake',
       },
       new UniqueEntityID('recipe-1'),
     )
@@ -115,13 +115,13 @@ describe('Edit Recipe', () => {
       makeEditRecipeUseCaseRequest({
         recipeId: newRecipe.id.toValue(),
         actorId: 'author-1',
-        name: 'Bolo de Chocolate',
+        name: 'Chocolate Cake',
       }),
     )
 
     expect(result.isRight()).toBe(true)
     expect(inMemoryRecipesRepository.items[0].slug.value).toBe(originalSlug)
-    expect(inMemoryRecipesRepository.items[0].name).toBe('Bolo de Chocolate')
+    expect(inMemoryRecipesRepository.items[0].name).toBe('Chocolate Cake')
   })
 
   it('should clear tags and recipe ingredients when empty arrays are sent', async () => {
@@ -232,7 +232,7 @@ describe('Edit Recipe', () => {
   })
 
   it('should replace utensils when a list of names is sent', async () => {
-    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    const pressureCooker = makeUtensil({ name: 'Pressure cooker' })
     await inMemoryUtensilsRepository.create(pressureCooker)
 
     const newRecipe = makeRecipe(
@@ -249,7 +249,7 @@ describe('Edit Recipe', () => {
       makeEditRecipeUseCaseRequest({
         recipeId: newRecipe.id.toValue(),
         actorId: 'author-1',
-        utensils: ['Faca'],
+        utensils: ['Knife'],
       }),
     )
 
@@ -267,7 +267,7 @@ describe('Edit Recipe', () => {
   })
 
   it('should replace utensil links and their optional flags when a list is sent', async () => {
-    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    const pressureCooker = makeUtensil({ name: 'Pressure cooker' })
     await inMemoryUtensilsRepository.create(pressureCooker)
 
     const newRecipe = makeRecipe(
@@ -284,7 +284,7 @@ describe('Edit Recipe', () => {
       makeEditRecipeUseCaseRequest({
         recipeId: newRecipe.id.toValue(),
         actorId: 'author-1',
-        utensils: [{ name: 'Faca', optional: true }],
+        utensils: [{ name: 'Knife', optional: true }],
       }),
     )
 
@@ -302,7 +302,7 @@ describe('Edit Recipe', () => {
   })
 
   it('should clear utensils when an empty array is sent', async () => {
-    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    const pressureCooker = makeUtensil({ name: 'Pressure cooker' })
     await inMemoryUtensilsRepository.create(pressureCooker)
 
     const newRecipe = makeRecipe(
@@ -329,7 +329,7 @@ describe('Edit Recipe', () => {
   })
 
   it('should preserve utensil links and optional flags when utensils are omitted', async () => {
-    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    const pressureCooker = makeUtensil({ name: 'Pressure cooker' })
     await inMemoryUtensilsRepository.create(pressureCooker)
 
     const newRecipe = makeRecipe(
@@ -363,7 +363,7 @@ describe('Edit Recipe', () => {
   })
 
   it('should not allow invalid utensil names', async () => {
-    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    const pressureCooker = makeUtensil({ name: 'Pressure cooker' })
     await inMemoryUtensilsRepository.create(pressureCooker)
 
     const newRecipe = makeRecipe(
@@ -622,7 +622,7 @@ describe('Edit Recipe', () => {
   })
 
   it('should persist instructions produced by the value object', async () => {
-    const instructions = '  Bata os ovos.\r\nLeve ao forno.  '
+    const instructions = '  Beat the eggs.\r\nBake in the oven.  '
     const instructionsResult = RecipeInstructions.create(instructions)
 
     expect(instructionsResult.isRight()).toBe(true)

@@ -4,23 +4,23 @@ import { RecipeInstructions } from './recipe-instructions'
 describe('RecipeInstructions', () => {
   it('should normalize line breaks to line feed', () => {
     const result = RecipeInstructions.create(
-      'Bata os ovos.\r\nAdicione a farinha.\rLeve ao forno.',
+      'Beat the eggs.\r\nAdd the flour.\rBake in the oven.',
     )
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
       expect(result.value.value).toBe(
-        'Bata os ovos.\nAdicione a farinha.\nLeve ao forno.',
+        'Beat the eggs.\nAdd the flour.\nBake in the oven.',
       )
     }
   })
 
   it('should trim surrounding whitespace', () => {
-    const result = RecipeInstructions.create('\n  Misture tudo.  \n\n')
+    const result = RecipeInstructions.create('\n  Mix everything.  \n\n')
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
-      expect(result.value.value).toBe('Misture tudo.')
+      expect(result.value.value).toBe('Mix everything.')
     }
   })
 

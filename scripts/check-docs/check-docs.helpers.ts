@@ -86,7 +86,7 @@ export function auditPlanRegistry(registry: PlanRegistry): DocAudit {
       failures.push({
         file,
         ruleId: 'plan-not-moved',
-        message: `MF-${id} está ✅ na §5 e o plano continua em docs/plans/`,
+        message: `MF-${id} is ✅ in §5 and the plan is still in docs/plans/`,
       })
       continue
     }
@@ -94,7 +94,7 @@ export function auditPlanRegistry(registry: PlanRegistry): DocAudit {
       warnings.push({
         file,
         ruleId: 'plan-untracked',
-        message: `MF-${id} não aparece em docs/regras-de-negocio.md`,
+        message: `MF-${id} does not appear in docs/regras-de-negocio.md`,
       })
     }
   }
@@ -106,14 +106,14 @@ export function auditPlanRegistry(registry: PlanRegistry): DocAudit {
       failures.push({
         file,
         ruleId: 'plan-not-in-backlog',
-        message: `MF-${id} está em docs/plans/completed/ e a §5 não mostra **MF-${id}** ✅`,
+        message: `MF-${id} is in docs/plans/completed/ and §5 does not show **MF-${id}** ✅`,
       })
     }
     if (roadmap.has(id)) {
       failures.push({
         file,
         ruleId: 'roadmap-still-open',
-        message: `MF-${id} está em docs/plans/completed/ e continua nos próximos passos da §6`,
+        message: `MF-${id} is in docs/plans/completed/ and is still listed in the §6 next steps`,
       })
     }
   }

@@ -68,7 +68,7 @@ describe('Create recipe (E2E)', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .send(
         makeCreateRecipeHttpBody({
-          utensils: ['Panela de pressão'],
+          utensils: ['Pressure cooker'],
         }),
       )
 
@@ -91,7 +91,7 @@ describe('Create recipe (E2E)', () => {
       expect.objectContaining({
         optional: false,
         utensil: expect.objectContaining({
-          name: 'Panela de Pressão',
+          name: 'Pressure Cooker',
         }),
       }),
     ])
@@ -104,7 +104,7 @@ describe('Create recipe (E2E)', () => {
     expect(detailsResponse.body.recipe.utensils).toEqual([
       {
         id: recipeOnDatabase?.recipeUtensils[0].utensil.id,
-        name: 'Panela de Pressão',
+        name: 'Pressure Cooker',
         optional: false,
       },
     ])
@@ -120,10 +120,10 @@ describe('Create recipe (E2E)', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .send(
         makeCreateRecipeHttpBody({
-          utensils: [{ name: 'Panela de pressão', optional: true }],
+          utensils: [{ name: 'Pressure cooker', optional: true }],
           recipeIngredients: [
             {
-              name: 'Manjericão',
+              name: 'Jalapeño',
               amount: 1,
               unit: MeasurementUnit.SPRIG,
               optional: true,
@@ -152,7 +152,7 @@ describe('Create recipe (E2E)', () => {
       expect.objectContaining({
         optional: true,
         utensil: expect.objectContaining({
-          name: 'Panela de Pressão',
+          name: 'Pressure Cooker',
         }),
       }),
     ])
@@ -170,7 +170,7 @@ describe('Create recipe (E2E)', () => {
     expect(detailsResponse.body.recipe.utensils).toEqual([
       {
         id: recipeOnDatabase?.recipeUtensils[0].utensil.id,
-        name: 'Panela de Pressão',
+        name: 'Pressure Cooker',
         optional: true,
       },
     ])
@@ -193,7 +193,7 @@ describe('Create recipe (E2E)', () => {
         ...makeCreateRecipeHttpBody(),
         recipeIngredients: [
           {
-            name: 'Manjericão',
+            name: 'Jalapeño',
             amount: 1,
             unit: MeasurementUnit.SPRIG,
             optional: 'yes',
@@ -226,16 +226,16 @@ describe('Create recipe (E2E)', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .send(
         makeCreateRecipeHttpBody({
-          utensils: [{ name: 'Panela de pressão', optional: true }],
+          utensils: [{ name: 'Pressure cooker', optional: true }],
           recipeIngredients: [
             {
-              name: 'Tomate',
+              name: 'Tomato',
               amount: 2,
               unit: MeasurementUnit.UNIT,
               optional: true,
             },
             {
-              name: 'Sal',
+              name: 'Salt',
               amount: 1,
               unit: MeasurementUnit.TEASPOON,
             },
@@ -264,7 +264,7 @@ describe('Create recipe (E2E)', () => {
     expect(detailsResponse.statusCode).toBe(200)
     expect(detailsResponse.body.recipe.utensils).toEqual([
       expect.objectContaining({
-        name: 'Panela de Pressão',
+        name: 'Pressure Cooker',
         optional: true,
       }),
     ])

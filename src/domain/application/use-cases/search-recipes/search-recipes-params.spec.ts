@@ -38,10 +38,10 @@ describe('SearchRecipesParams helpers', () => {
 
     it('should trim non-empty query', () => {
       const filters = normalizeCatalogFilters({
-        query: '  bolo  ',
+        query: '  cake  ',
       })
 
-      expect(filters.query).toBe('bolo')
+      expect(filters.query).toBe('cake')
     })
   })
 
@@ -51,7 +51,7 @@ describe('SearchRecipesParams helpers', () => {
     })
 
     it('should return true when query is present', () => {
-      expect(hasCatalogFilters({ query: 'bolo' })).toBe(true)
+      expect(hasCatalogFilters({ query: 'cake' })).toBe(true)
     })
 
     it('should return true when difficulty levels are present', () => {
@@ -65,7 +65,7 @@ describe('SearchRecipesParams helpers', () => {
     })
 
     it('should return true when utensils are present', () => {
-      expect(hasCatalogFilters({ utensils: ['panela'] })).toBe(true)
+      expect(hasCatalogFilters({ utensils: ['skillet'] })).toBe(true)
     })
 
     it('should not treat includeUnspecifiedTime alone as a catalog filter', () => {
@@ -89,13 +89,13 @@ describe('SearchRecipesParams helpers', () => {
     it('should return search result item when catalog filters are present', () => {
       expect(
         resolveRecipeListReadModel(RecipeSearchScope.GLOBAL, {
-          query: 'bolo',
+          query: 'cake',
         }),
       ).toBe(RecipeListReadModel.SEARCH_RESULT_ITEM)
 
       expect(
         resolveRecipeListReadModel(RecipeSearchScope.MINE, {
-          ingredients: ['tomilho'],
+          ingredients: ['thyme'],
         }),
       ).toBe(RecipeListReadModel.SEARCH_RESULT_ITEM)
     })

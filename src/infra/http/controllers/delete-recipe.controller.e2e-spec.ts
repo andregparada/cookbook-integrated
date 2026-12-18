@@ -63,7 +63,7 @@ describe('Delete recipe (E2E)', () => {
     const user = await chefFactory.makePrismaChef()
     const accessToken = jwt.sign({ sub: user.id.toString() })
     const utensil = await utensilFactory.makePrismaUtensil({
-      name: 'Fuê',
+      name: 'Whisk',
     })
 
     const recipe = await recipeFactory.makePrismaRecipe({

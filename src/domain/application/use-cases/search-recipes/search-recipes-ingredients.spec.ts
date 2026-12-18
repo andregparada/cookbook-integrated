@@ -62,9 +62,9 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
-    const potato = await seedIngredient('Batata')
-    const onion = await seedIngredient('Cebola')
+    const chicken = await seedIngredient('Chicken')
+    const potato = await seedIngredient('Potato')
+    const onion = await seedIngredient('Onion')
 
     const matchingRecipe = makeRecipeWithIngredients(
       author.id,
@@ -86,7 +86,7 @@ describe('Search Recipes — ingredients', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      ingredients: ['frango', 'batata'],
+      ingredients: ['chicken', 'potato'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -102,8 +102,8 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
-    const potato = await seedIngredient('Batata')
+    const chicken = await seedIngredient('Chicken')
+    const potato = await seedIngredient('Potato')
 
     const chickenRecipe = makeRecipeWithIngredients(author.id, [chicken.id], {
       name: 'Chicken Dish',
@@ -118,7 +118,7 @@ describe('Search Recipes — ingredients', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      ingredients: ['frango', 'batata'],
+      ingredients: ['chicken', 'potato'],
       ingredientMatch: IngredientMatchMode.ANY,
     })
 
@@ -137,14 +137,14 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
+    const chicken = await seedIngredient('Chicken')
     const recipe = makeRecipeWithIngredients(author.id, [chicken.id])
 
     await inMemoryRecipesRepository.create(recipe)
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      ingredients: ['frango', 'unknown-ingredient'],
+      ingredients: ['chicken', 'unknown-ingredient'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -160,7 +160,7 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
+    const chicken = await seedIngredient('Chicken')
     const recipe = makeRecipeWithIngredients(author.id, [chicken.id], {
       name: 'Chicken Dish',
     })
@@ -169,7 +169,7 @@ describe('Search Recipes — ingredients', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      ingredients: ['frango', 'unknown-ingredient'],
+      ingredients: ['chicken', 'unknown-ingredient'],
       ingredientMatch: IngredientMatchMode.ANY,
     })
 
@@ -186,7 +186,7 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
+    const chicken = await seedIngredient('Chicken')
     const recipe = makeRecipeWithIngredients(author.id, [chicken.id], {
       name: 'Chicken Dish',
     })
@@ -195,7 +195,7 @@ describe('Search Recipes — ingredients', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      ingredients: ['Frango', 'frango', 'FRANGO'],
+      ingredients: ['Chicken', 'chicken', 'CHICKEN'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -211,7 +211,7 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
+    const chicken = await seedIngredient('Chicken')
     const recipe = makeRecipeWithIngredients(author.id, [chicken.id], {
       name: 'Chicken Dish',
     })
@@ -236,8 +236,8 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
-    const onion = await seedIngredient('Cebola')
+    const chicken = await seedIngredient('Chicken')
+    const onion = await seedIngredient('Onion')
 
     const chickenRecipe = makeRecipeWithIngredients(author.id, [chicken.id], {
       name: 'Chicken Dish',
@@ -256,7 +256,7 @@ describe('Search Recipes — ingredients', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      excludeIngredients: ['frango'],
+      excludeIngredients: ['chicken'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -275,7 +275,7 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
+    const chicken = await seedIngredient('Chicken')
 
     const chickenRecipe = makeRecipeWithIngredients(author.id, [chicken.id], {
       name: 'Chicken Dish',
@@ -303,7 +303,7 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
+    const chicken = await seedIngredient('Chicken')
 
     const chickenRecipe = makeRecipeWithIngredients(author.id, [chicken.id], {
       name: 'Chicken Dish',
@@ -315,7 +315,7 @@ describe('Search Recipes — ingredients', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      excludeIngredients: ['Frango', 'frango', 'FRANGO'],
+      excludeIngredients: ['Chicken', 'chicken', 'CHICKEN'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -330,8 +330,8 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
-    const onion = await seedIngredient('Cebola')
+    const chicken = await seedIngredient('Chicken')
+    const onion = await seedIngredient('Onion')
 
     await inMemoryRecipesRepository.create(
       makeRecipeWithIngredients(author.id, [chicken.id], {
@@ -367,7 +367,7 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
+    const chicken = await seedIngredient('Chicken')
 
     await inMemoryRecipesRepository.create(
       makeRecipeWithIngredients(author.id, [chicken.id], {
@@ -379,8 +379,8 @@ describe('Search Recipes — ingredients', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      ingredients: ['frango'],
-      excludeIngredients: ['frango'],
+      ingredients: ['chicken'],
+      excludeIngredients: ['chicken'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -396,9 +396,9 @@ describe('Search Recipes — ingredients', () => {
 
     inMemoryChefsRepository.items.push(author)
 
-    const chicken = await seedIngredient('Frango')
-    const potato = await seedIngredient('Batata')
-    const onion = await seedIngredient('Cebola')
+    const chicken = await seedIngredient('Chicken')
+    const potato = await seedIngredient('Potato')
+    const onion = await seedIngredient('Onion')
 
     await inMemoryRecipesRepository.create(
       makeRecipeWithIngredients(author.id, [chicken.id, potato.id], {
@@ -442,8 +442,8 @@ describe('Search Recipes — ingredients', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      ingredients: ['frango'],
-      excludeIngredients: ['cebola'],
+      ingredients: ['chicken'],
+      excludeIngredients: ['onion'],
     })
 
     expect(result.isRight()).toBe(true)

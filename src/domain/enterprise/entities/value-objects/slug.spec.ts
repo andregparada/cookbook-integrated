@@ -8,7 +8,7 @@ it('should be able to create a new slug from text', () => {
 })
 
 it('should be able to create a slug from text with accents', () => {
-  const slug = Slug.createFromText('Bolo de Cenoura')
+  const slug = Slug.createFromText('Soufflé Dish')
 
-  expect(slug.value).toEqual('bolo-de-cenoura')
+  expect(slug.value).toEqual('souffle-dish')
 })

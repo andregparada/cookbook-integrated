@@ -10,10 +10,8 @@ it('should extract id when route param is uuid only', () => {
 })
 
 it('should extract id when route param is uuid with slug suffix (slug is ignored)', () => {
-  expect(parseRecipeIdFromRouteParam(`${recipeId}-bolo-de-cenoura`)).toBe(
-    recipeId,
-  )
-  expect(parseRecipeIdFromRouteParam(`${recipeId}-slug-errado`)).toBe(recipeId)
+  expect(parseRecipeIdFromRouteParam(`${recipeId}-carrot-cake`)).toBe(recipeId)
+  expect(parseRecipeIdFromRouteParam(`${recipeId}-wrong-slug`)).toBe(recipeId)
 })
 
 it('should return original value when route param is not a uuid', () => {

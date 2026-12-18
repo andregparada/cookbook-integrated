@@ -38,7 +38,7 @@ describe('Get recipe by id (E2E)', () => {
 
     const recipe = await recipeFactory.makePrismaRecipe({
       authorId: user.id,
-      name: 'Receita 01',
+      name: 'Recipe 01',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
     })
@@ -50,7 +50,7 @@ describe('Get recipe by id (E2E)', () => {
     expect(response.statusCode).toBe(200)
     expect(response.body).toEqual({
       recipe: expect.objectContaining({
-        name: 'Receita 01',
+        name: 'Recipe 01',
       }),
     })
   })
@@ -60,7 +60,7 @@ describe('Get recipe by id (E2E)', () => {
 
     const recipe = await recipeFactory.makePrismaRecipe({
       authorId: user.id,
-      name: 'Bolo de Cenoura',
+      name: 'Carrot Cake',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
     })
@@ -72,7 +72,7 @@ describe('Get recipe by id (E2E)', () => {
     expect(response.statusCode).toBe(200)
     expect(response.body).toEqual({
       recipe: expect.objectContaining({
-        name: 'Bolo de Cenoura',
+        name: 'Carrot Cake',
       }),
     })
   })

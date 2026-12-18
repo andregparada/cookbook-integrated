@@ -49,8 +49,8 @@ describe('Search Recipes — utensils', () => {
   })
 
   it('should return recipes that have any required utensil by default', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
-    const skillet = await seedUtensil('Frigideira')
+    const pressureCooker = await seedUtensil('Pressure cooker')
+    const skillet = await seedUtensil('Skillet')
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
@@ -63,7 +63,7 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: ['panela-de-pressao', 'frigideira'],
+      utensils: ['pressure-cooker', 'skillet'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -85,7 +85,7 @@ describe('Search Recipes — utensils', () => {
   })
 
   it('should resolve a utensil name by normalizedName', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
+    const pressureCooker = await seedUtensil('Pressure cooker')
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
@@ -94,7 +94,7 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: ['panela de pressao'],
+      utensils: ['pressure cooker'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -106,11 +106,11 @@ describe('Search Recipes — utensils', () => {
   })
 
   it('should return recipes that have every required utensil when utensilMatch is ALL', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
-    const skillet = await seedUtensil('Frigideira')
+    const pressureCooker = await seedUtensil('Pressure cooker')
+    const skillet = await seedUtensil('Skillet')
 
     await seedPublishedRecipe(ctx, {
-      name: 'Complete Feijoada',
+      name: 'Complete Bean Stew',
       utensilLinks: [
         { utensilId: pressureCooker.id, optional: false },
         { utensilId: skillet.id, optional: false },
@@ -123,7 +123,7 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: ['panela-de-pressao', 'frigideira'],
+      utensils: ['pressure-cooker', 'skillet'],
       utensilMatch: UtensilMatchMode.ALL,
     })
 
@@ -131,12 +131,12 @@ describe('Search Recipes — utensils', () => {
 
     if (result.isRight()) {
       expect(result.value.result.items).toHaveLength(1)
-      expect(result.value.result.items[0].name).toBe('Complete Feijoada')
+      expect(result.value.result.items[0].name).toBe('Complete Bean Stew')
     }
   })
 
   it('should filter utensils by catalog id', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
+    const pressureCooker = await seedUtensil('Pressure cooker')
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
@@ -160,7 +160,7 @@ describe('Search Recipes — utensils', () => {
   })
 
   it('should exclude recipes without utensils while the filter remains', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
+    const pressureCooker = await seedUtensil('Pressure cooker')
 
     await seedPublishedRecipe(ctx, { name: 'Simple Rice' })
     await seedPublishedRecipe(ctx, {
@@ -170,7 +170,7 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: ['panela-de-pressao'],
+      utensils: ['pressure-cooker'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -182,7 +182,7 @@ describe('Search Recipes — utensils', () => {
   })
 
   it('should ignore an unknown utensil name in ANY mode when another term resolves', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
+    const pressureCooker = await seedUtensil('Pressure cooker')
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
@@ -191,7 +191,7 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: ['panela-de-pressao', 'unknown-utensil'],
+      utensils: ['pressure-cooker', 'unknown-utensil'],
       utensilMatch: UtensilMatchMode.ANY,
     })
 
@@ -204,7 +204,7 @@ describe('Search Recipes — utensils', () => {
   })
 
   it('should return an empty search result when an unknown utensil name is required in ALL mode', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
+    const pressureCooker = await seedUtensil('Pressure cooker')
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
@@ -213,7 +213,7 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: ['panela-de-pressao', 'unknown-utensil'],
+      utensils: ['pressure-cooker', 'unknown-utensil'],
       utensilMatch: UtensilMatchMode.ALL,
     })
 
@@ -228,7 +228,7 @@ describe('Search Recipes — utensils', () => {
   })
 
   it('should return an empty search result when an unknown utensil id is required in ALL mode', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
+    const pressureCooker = await seedUtensil('Pressure cooker')
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
@@ -273,7 +273,7 @@ describe('Search Recipes — utensils', () => {
   })
 
   it('should not require two associations when the same utensil is repeated by id and by name in ALL mode', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
+    const pressureCooker = await seedUtensil('Pressure cooker')
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
@@ -282,7 +282,7 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: [pressureCooker.id.toString(), 'Panela de pressão'],
+      utensils: [pressureCooker.id.toString(), 'Pressure cooker'],
       utensilMatch: UtensilMatchMode.ALL,
     })
 
@@ -297,13 +297,13 @@ describe('Search Recipes — utensils', () => {
   it('should apply the utensil filter in mine scope, including the actor draft', async () => {
     const actor = seedChef(ctx, { userName: 'actor' })
     const otherChef = seedChef(ctx, { userName: 'other' })
-    const pressureCooker = await seedUtensil('Panela de pressão')
-    const skillet = await seedUtensil('Frigideira')
+    const pressureCooker = await seedUtensil('Pressure cooker')
+    const skillet = await seedUtensil('Skillet')
 
     await inMemoryRecipesRepository.create(
       makeRecipe({
         authorId: actor.id,
-        name: 'Draft Feijoada',
+        name: 'Draft Bean Stew',
         utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       }),
     )
@@ -323,7 +323,7 @@ describe('Search Recipes — utensils', () => {
     await inMemoryRecipesRepository.create(
       makeRecipe({
         authorId: otherChef.id,
-        name: 'Other Feijoada',
+        name: 'Other Bean Stew',
         utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
         status: RecipeStatus.PUBLISHED,
         publishedAt: new Date(),
@@ -333,20 +333,20 @@ describe('Search Recipes — utensils', () => {
     const result = await sut.execute({
       scope: RecipeSearchScope.MINE,
       actorId: actor.id.toString(),
-      utensils: ['panela-de-pressao'],
+      utensils: ['pressure-cooker'],
     })
 
     expect(result.isRight()).toBe(true)
 
     if (result.isRight()) {
       expect(result.value.result.items).toHaveLength(1)
-      expect(result.value.result.items[0].name).toBe('Draft Feijoada')
+      expect(result.value.result.items[0].name).toBe('Draft Bean Stew')
     }
   })
 
   it('should combine the utensil filter with tags by AND', async () => {
-    const pressureCooker = await seedUtensil('Panela de pressão')
-    const lunch = await seedTag('Almoço')
+    const pressureCooker = await seedUtensil('Pressure cooker')
+    const lunch = await seedTag('Lunch')
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Lunch',
@@ -364,8 +364,8 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: ['panela-de-pressao'],
-      tags: ['almoco'],
+      utensils: ['pressure-cooker'],
+      tags: ['lunch'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -378,12 +378,12 @@ describe('Search Recipes — utensils', () => {
 
   it('should keep the published recipe that requires the utensil while hiding draft and soft-deleted in global scope', async () => {
     const author = seedChef(ctx, { userName: 'author' })
-    const pressureCooker = await seedUtensil('Panela de pressão')
+    const pressureCooker = await seedUtensil('Pressure cooker')
 
     await inMemoryRecipesRepository.create(
       makeRecipe({
         authorId: author.id,
-        name: 'Published Feijoada',
+        name: 'Published Bean Stew',
         utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
         status: RecipeStatus.PUBLISHED,
         publishedAt: new Date(),
@@ -392,14 +392,14 @@ describe('Search Recipes — utensils', () => {
     await inMemoryRecipesRepository.create(
       makeRecipe({
         authorId: author.id,
-        name: 'Draft Feijoada',
+        name: 'Draft Bean Stew',
         utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       }),
     )
 
     const deleted = makeRecipe({
       authorId: author.id,
-      name: 'Deleted Feijoada',
+      name: 'Deleted Bean Stew',
       utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
@@ -412,14 +412,14 @@ describe('Search Recipes — utensils', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      utensils: ['panela-de-pressao'],
+      utensils: ['pressure-cooker'],
     })
 
     expect(result.isRight()).toBe(true)
 
     if (result.isRight()) {
       expect(result.value.result.items).toHaveLength(1)
-      expect(result.value.result.items[0].name).toBe('Published Feijoada')
+      expect(result.value.result.items[0].name).toBe('Published Bean Stew')
     }
   })
 })

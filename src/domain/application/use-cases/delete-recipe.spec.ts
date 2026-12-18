@@ -62,10 +62,10 @@ describe('Delete Recipe', () => {
   })
 
   it('should keep global ingredients and tags when soft deleting a recipe', async () => {
-    const tag = makeTag({ name: 'Jantar' })
+    const tag = makeTag({ name: 'Dinner' })
     await inMemoryTagsRepository.create(tag)
 
-    const ingredient = makeIngredient({ name: 'Tomate' })
+    const ingredient = makeIngredient({ name: 'Tomato' })
     await inMemoryIngredientsRepository.create(ingredient)
 
     const recipeIngredient = makeRecipeIngredient({

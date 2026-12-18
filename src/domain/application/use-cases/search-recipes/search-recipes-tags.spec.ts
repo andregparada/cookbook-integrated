@@ -62,8 +62,8 @@ describe('Search Recipes — tags', () => {
 
   it('should return recipes that contain any required tag by default', async () => {
     const author = makeChef({ userName: 'author' })
-    const lunch = await seedTag('Almoço')
-    const dinner = await seedTag('Jantar')
+    const lunch = await seedTag('Lunch')
+    const dinner = await seedTag('Dinner')
 
     inMemoryChefsRepository.items.push(author)
 
@@ -89,7 +89,7 @@ describe('Search Recipes — tags', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      tags: ['almoco', 'unknown-tag'],
+      tags: ['lunch', 'unknown-tag'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -105,8 +105,8 @@ describe('Search Recipes — tags', () => {
 
   it('should return recipes that contain all required tags when tagMatch is ALL', async () => {
     const author = makeChef({ userName: 'author' })
-    const lunch = await seedTag('Almoço')
-    const quick = await seedTag('Rápido')
+    const lunch = await seedTag('Lunch')
+    const quick = await seedTag('Quick')
 
     inMemoryChefsRepository.items.push(author)
 
@@ -132,7 +132,7 @@ describe('Search Recipes — tags', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      tags: ['almoco', 'rapido'],
+      tags: ['lunch', 'quick'],
       tagMatch: TagMatchMode.ALL,
     })
 
@@ -146,7 +146,7 @@ describe('Search Recipes — tags', () => {
 
   it('should return empty results when unknown tag is required in ALL mode', async () => {
     const author = makeChef({ userName: 'author' })
-    const lunch = await seedTag('Almoço')
+    const lunch = await seedTag('Lunch')
 
     inMemoryChefsRepository.items.push(author)
 
@@ -162,7 +162,7 @@ describe('Search Recipes — tags', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      tags: ['almoco', 'unknown-tag'],
+      tags: ['lunch', 'unknown-tag'],
       tagMatch: TagMatchMode.ALL,
     })
 
@@ -175,7 +175,7 @@ describe('Search Recipes — tags', () => {
 
   it('should ignore unknown tags in ANY mode when at least one term resolves', async () => {
     const author = makeChef({ userName: 'author' })
-    const lunch = await seedTag('Almoço')
+    const lunch = await seedTag('Lunch')
 
     inMemoryChefsRepository.items.push(author)
 
@@ -191,7 +191,7 @@ describe('Search Recipes — tags', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      tags: ['almoco', 'unknown-tag'],
+      tags: ['lunch', 'unknown-tag'],
       tagMatch: TagMatchMode.ANY,
     })
 
@@ -232,8 +232,8 @@ describe('Search Recipes — tags', () => {
 
   it('should deduplicate repeated tag terms without affecting ALL mode', async () => {
     const author = makeChef({ userName: 'author' })
-    const lunch = await seedTag('Almoço')
-    const quick = await seedTag('Rápido')
+    const lunch = await seedTag('Lunch')
+    const quick = await seedTag('Quick')
 
     inMemoryChefsRepository.items.push(author)
 
@@ -249,7 +249,7 @@ describe('Search Recipes — tags', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      tags: ['Almoço', 'almoco', 'ALMOCO', 'rapido'],
+      tags: ['Lunch', 'lunch', 'LUNCH', 'quick'],
       tagMatch: TagMatchMode.ALL,
     })
 
@@ -262,7 +262,7 @@ describe('Search Recipes — tags', () => {
 
   it('should filter tags by catalog id', async () => {
     const author = makeChef({ userName: 'author' })
-    const lunch = await seedTag('Almoço')
+    const lunch = await seedTag('Lunch')
 
     inMemoryChefsRepository.items.push(author)
 
@@ -300,7 +300,7 @@ describe('Search Recipes — tags', () => {
 
   it('should exclude recipes without tags when tag filter is informed', async () => {
     const author = makeChef({ userName: 'author' })
-    const lunch = await seedTag('Almoço')
+    const lunch = await seedTag('Lunch')
 
     inMemoryChefsRepository.items.push(author)
 
@@ -325,7 +325,7 @@ describe('Search Recipes — tags', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      tags: ['almoco'],
+      tags: ['lunch'],
     })
 
     expect(result.isRight()).toBe(true)
@@ -338,9 +338,9 @@ describe('Search Recipes — tags', () => {
 
   it('should combine tag filter with query and ingredients by AND', async () => {
     const author = makeChef({ userName: 'author' })
-    const lunch = await seedTag('Almoço')
-    const chicken = await seedIngredient('Frango')
-    const potato = await seedIngredient('Batata')
+    const lunch = await seedTag('Lunch')
+    const chicken = await seedIngredient('Chicken')
+    const potato = await seedIngredient('Potato')
 
     inMemoryChefsRepository.items.push(author)
 
@@ -375,8 +375,8 @@ describe('Search Recipes — tags', () => {
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
       query: 'chicken',
-      ingredients: ['frango'],
-      tags: ['almoco'],
+      ingredients: ['chicken'],
+      tags: ['lunch'],
     })
 
     expect(result.isRight()).toBe(true)

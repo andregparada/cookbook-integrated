@@ -7,33 +7,33 @@ import {
 describe('RecipeUtensilNames', () => {
   it('should treat a string as a mandatory utensil and trim the name', () => {
     const result = RecipeUtensilNames.create(
-      toRecipeUtensilNameInputs(['  panela de pressão  ']),
+      toRecipeUtensilNameInputs(['  pressure cooker  ']),
     )
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
       expect(result.value.items).toHaveLength(1)
-      expect(result.value.items[0].name.value).toBe('Panela de Pressão')
+      expect(result.value.items[0].name.value).toBe('Pressure Cooker')
       expect(result.value.items[0].optional).toBe(false)
     }
   })
 
   it('should treat an object with omitted optional as mandatory', () => {
     const result = RecipeUtensilNames.create(
-      toRecipeUtensilNameInputs([{ name: '  faca  ' }]),
+      toRecipeUtensilNameInputs([{ name: '  knife  ' }]),
     )
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
       expect(result.value.items).toHaveLength(1)
-      expect(result.value.items[0].name.value).toBe('Faca')
+      expect(result.value.items[0].name.value).toBe('Knife')
       expect(result.value.items[0].optional).toBe(false)
     }
   })
 
   it('should keep optional when the object sets it', () => {
     const result = RecipeUtensilNames.create(
-      toRecipeUtensilNameInputs([{ name: 'Faca', optional: true }]),
+      toRecipeUtensilNameInputs([{ name: 'Knife', optional: true }]),
     )
 
     expect(result.isRight()).toBe(true)
@@ -86,38 +86,36 @@ describe('RecipeUtensilNames', () => {
 
   it('should deduplicate utensils by normalized name keeping the first occurrence', () => {
     const result = RecipeUtensilNames.create(
-      toRecipeUtensilNameInputs(['Panela de Pressão', 'panela de pressao']),
+      toRecipeUtensilNameInputs(['Pressure Cooker', 'pressure cooker']),
     )
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
       expect(result.value.items).toHaveLength(1)
-      expect(result.value.items[0].name.value).toBe('Panela de Pressão')
-      expect(result.value.items[0].normalizedName.value).toBe(
-        'panela-de-pressao',
-      )
+      expect(result.value.items[0].name.value).toBe('Pressure Cooker')
+      expect(result.value.items[0].normalizedName.value).toBe('pressure-cooker')
       expect(result.value.items[0].optional).toBe(false)
     }
   })
 
   it('should make the link mandatory when any repeated name is mandatory', () => {
     const result = RecipeUtensilNames.create([
-      { name: 'Panela de Pressão', optional: true },
-      { name: 'panela de pressao', optional: false },
+      { name: 'Pressure Cooker', optional: true },
+      { name: 'pressure cooker', optional: false },
     ])
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
       expect(result.value.items).toHaveLength(1)
-      expect(result.value.items[0].name.value).toBe('Panela de Pressão')
+      expect(result.value.items[0].name.value).toBe('Pressure Cooker')
       expect(result.value.items[0].optional).toBe(false)
     }
   })
 
   it('should keep the link mandatory when a later repeat is optional', () => {
     const result = RecipeUtensilNames.create([
-      { name: 'Faca', optional: false },
-      { name: 'faca', optional: true },
+      { name: 'Knife', optional: false },
+      { name: 'knife', optional: true },
     ])
 
     expect(result.isRight()).toBe(true)
@@ -129,14 +127,14 @@ describe('RecipeUtensilNames', () => {
 
   it('should keep the link optional when every occurrence is optional', () => {
     const result = RecipeUtensilNames.create([
-      { name: 'Faca', optional: true },
-      { name: 'faca', optional: true },
+      { name: 'Knife', optional: true },
+      { name: 'knife', optional: true },
     ])
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
       expect(result.value.items).toHaveLength(1)
-      expect(result.value.items[0].name.value).toBe('Faca')
+      expect(result.value.items[0].name.value).toBe('Knife')
       expect(result.value.items[0].optional).toBe(true)
     }
   })

@@ -107,19 +107,19 @@ describe('Search recipes (E2E)', () => {
 
     await recipeFactory.makePrismaRecipe({
       authorId: user.id,
-      name: 'Bolo de Cenoura',
+      name: 'Carrot Cake',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
     })
 
     const response = await request(app.getHttpServer()).get(
-      '/recipes?query=cenoura',
+      '/recipes?query=carrot',
     )
 
     expect(response.statusCode).toBe(200)
     expect(response.body.items[0]).toEqual(
       expect.objectContaining({
-        name: 'Bolo de Cenoura',
+        name: 'Carrot Cake',
       }),
     )
   })
@@ -138,10 +138,10 @@ describe('Search recipes (E2E)', () => {
     const user = await chefFactory.makePrismaChef()
 
     const chicken = await ingredientFactory.makePrismaIngredient({
-      name: 'Frango',
+      name: 'Chicken',
     })
     const potato = await ingredientFactory.makePrismaIngredient({
-      name: 'Batata',
+      name: 'Potato',
     })
 
     await recipeFactory.makePrismaRecipe({
@@ -162,7 +162,7 @@ describe('Search recipes (E2E)', () => {
     })
 
     const response = await request(app.getHttpServer()).get(
-      '/recipes?ingredients=frango&ingredients=batata',
+      '/recipes?ingredients=chicken&ingredients=potato',
     )
 
     expect(response.statusCode).toBe(200)
@@ -175,7 +175,7 @@ describe('Search recipes (E2E)', () => {
 
   test('[GET] /recipes?ingredientMatch= with invalid value returns 400', async () => {
     const response = await request(app.getHttpServer()).get(
-      '/recipes?ingredients=frango&ingredientMatch=PARTIAL',
+      '/recipes?ingredients=chicken&ingredientMatch=PARTIAL',
     )
 
     expect(response.statusCode).toBe(400)
@@ -185,7 +185,7 @@ describe('Search recipes (E2E)', () => {
     const user = await chefFactory.makePrismaChef()
 
     const chicken = await ingredientFactory.makePrismaIngredient({
-      name: 'Frango',
+      name: 'Chicken',
     })
 
     await recipeFactory.makePrismaRecipe({
@@ -202,7 +202,7 @@ describe('Search recipes (E2E)', () => {
     })
 
     const response = await request(app.getHttpServer()).get(
-      `/recipes?query=${encodeURIComponent('Chicken Dish')}&excludeIngredients=frango`,
+      `/recipes?query=${encodeURIComponent('Chicken Dish')}&excludeIngredients=chicken`,
     )
 
     expect(response.statusCode).toBe(200)
@@ -216,7 +216,7 @@ describe('Search recipes (E2E)', () => {
     const user = await chefFactory.makePrismaChef()
     const tagFactory = app.get(TagFactory)
 
-    const lunchTag = await tagFactory.makePrismaTag({ name: 'Almoço' })
+    const lunchTag = await tagFactory.makePrismaTag({ name: 'Lunch' })
 
     await recipeFactory.makePrismaRecipe({
       authorId: user.id,
@@ -234,7 +234,7 @@ describe('Search recipes (E2E)', () => {
     })
 
     const response = await request(app.getHttpServer()).get(
-      '/recipes?tags=almoco',
+      '/recipes?tags=lunch',
     )
 
     expect(response.statusCode).toBe(200)
@@ -249,7 +249,7 @@ describe('Search recipes (E2E)', () => {
 
   test('[GET] /recipes?tagMatch= with invalid value returns 400', async () => {
     const response = await request(app.getHttpServer()).get(
-      '/recipes?tags=almoco&tagMatch=PARTIAL',
+      '/recipes?tags=lunch&tagMatch=PARTIAL',
     )
 
     expect(response.statusCode).toBe(400)
@@ -364,7 +364,7 @@ describe('Search recipes (E2E)', () => {
 
   test('[GET] /recipes?sortBy= wires nameAsc through search', async () => {
     const user = await chefFactory.makePrismaChef()
-    const catalogNameQuery = 'Receita ordenada por nome'
+    const catalogNameQuery = 'Recipe sorted by name'
 
     await recipeFactory.makePrismaRecipe({
       authorId: user.id,
@@ -410,18 +410,18 @@ describe('Search recipes (E2E)', () => {
 
   test('[GET] /recipes?authorUserName= wires query param through search', async () => {
     const author = await chefFactory.makePrismaChef({
-      userName: 'ana-costa',
+      userName: 'jane-doe',
     })
 
     await recipeFactory.makePrismaRecipe({
       authorId: author.id,
-      name: 'Bolo da Ana',
+      name: 'Ann Cake',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
     })
 
     const response = await request(app.getHttpServer()).get(
-      '/recipes?authorUserName=bia-lima',
+      '/recipes?authorUserName=john-smith',
     )
 
     expect(response.statusCode).toBe(200)
@@ -436,7 +436,7 @@ describe('Search recipes (E2E)', () => {
     const utensilFactory = app.get(UtensilFactory)
 
     const pressureCooker = await utensilFactory.makePrismaUtensil({
-      name: 'Panela de pressão',
+      name: 'Pressure cooker',
     })
 
     await recipeFactory.makePrismaRecipe({
@@ -455,7 +455,7 @@ describe('Search recipes (E2E)', () => {
     })
 
     const response = await request(app.getHttpServer()).get(
-      '/recipes?utensils=panela-de-pressao',
+      '/recipes?utensils=pressure-cooker',
     )
 
     expect(response.statusCode).toBe(200)
@@ -469,7 +469,7 @@ describe('Search recipes (E2E)', () => {
 
   test('[GET] /recipes?utensilMatch= with invalid value returns 400', async () => {
     const response = await request(app.getHttpServer()).get(
-      '/recipes?utensils=panela-de-pressao&utensilMatch=PARTIAL',
+      '/recipes?utensils=pressure-cooker&utensilMatch=PARTIAL',
     )
 
     expect(response.statusCode).toBe(400)

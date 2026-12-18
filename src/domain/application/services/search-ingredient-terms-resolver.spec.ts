@@ -13,11 +13,11 @@ describe('SearchIngredientTermsResolver', () => {
   })
 
   it('should resolve ingredient by normalized name', async () => {
-    const chicken = makeIngredient({ name: 'Frango' }, new UniqueEntityID())
+    const chicken = makeIngredient({ name: 'Chicken' }, new UniqueEntityID())
 
     await inMemoryIngredientsRepository.create(chicken)
 
-    const result = await sut.resolve(['frango'])
+    const result = await sut.resolve(['chicken'])
 
     expect(result).toEqual({
       resolvedIds: [chicken.id.toString()],
@@ -26,7 +26,7 @@ describe('SearchIngredientTermsResolver', () => {
   })
 
   it('should resolve ingredient by id', async () => {
-    const potato = makeIngredient({ name: 'Batata' }, new UniqueEntityID())
+    const potato = makeIngredient({ name: 'Potato' }, new UniqueEntityID())
 
     await inMemoryIngredientsRepository.create(potato)
 
@@ -39,11 +39,11 @@ describe('SearchIngredientTermsResolver', () => {
   })
 
   it('should deduplicate repeated terms by normalized name', async () => {
-    const chicken = makeIngredient({ name: 'Frango' }, new UniqueEntityID())
+    const chicken = makeIngredient({ name: 'Chicken' }, new UniqueEntityID())
 
     await inMemoryIngredientsRepository.create(chicken)
 
-    const result = await sut.resolve(['Frango', 'frango', 'FRANGO'])
+    const result = await sut.resolve(['Chicken', 'chicken', 'CHICKEN'])
 
     expect(result).toEqual({
       resolvedIds: [chicken.id.toString()],
@@ -52,7 +52,7 @@ describe('SearchIngredientTermsResolver', () => {
   })
 
   it('should deduplicate repeated terms by id', async () => {
-    const chicken = makeIngredient({ name: 'Frango' }, new UniqueEntityID())
+    const chicken = makeIngredient({ name: 'Chicken' }, new UniqueEntityID())
 
     await inMemoryIngredientsRepository.create(chicken)
 
@@ -88,11 +88,11 @@ describe('SearchIngredientTermsResolver', () => {
   })
 
   it('should resolve mixed known and unknown terms', async () => {
-    const chicken = makeIngredient({ name: 'Frango' }, new UniqueEntityID())
+    const chicken = makeIngredient({ name: 'Chicken' }, new UniqueEntityID())
 
     await inMemoryIngredientsRepository.create(chicken)
 
-    const result = await sut.resolve(['frango', 'unknown'])
+    const result = await sut.resolve(['chicken', 'unknown'])
 
     expect(result).toEqual({
       resolvedIds: [chicken.id.toString()],

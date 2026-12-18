@@ -3,12 +3,12 @@ import { RecipeTagNames } from './recipe-tag-names'
 
 describe('RecipeTagNames', () => {
   it('should trim tag names', () => {
-    const result = RecipeTagNames.create(['  vegetariana  '])
+    const result = RecipeTagNames.create(['  vegetarian  '])
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
       expect(result.value.items).toHaveLength(1)
-      expect(result.value.items[0].name.value).toBe('Vegetariana')
+      expect(result.value.items[0].name.value).toBe('Vegetarian')
     }
   })
 
@@ -51,13 +51,13 @@ describe('RecipeTagNames', () => {
   })
 
   it('should deduplicate tags by normalized name keeping the first occurrence', () => {
-    const result = RecipeTagNames.create(['Café da Manhã', 'cafe da manha'])
+    const result = RecipeTagNames.create(['Crème de Menthe', 'creme de menthe'])
 
     expect(result.isRight()).toBe(true)
     if (result.isRight()) {
       expect(result.value.items).toHaveLength(1)
-      expect(result.value.items[0].name.value).toBe('Café da Manhã')
-      expect(result.value.items[0].normalizedName.value).toBe('cafe-da-manha')
+      expect(result.value.items[0].name.value).toBe('Crème de Menthe')
+      expect(result.value.items[0].normalizedName.value).toBe('creme-de-menthe')
     }
   })
 

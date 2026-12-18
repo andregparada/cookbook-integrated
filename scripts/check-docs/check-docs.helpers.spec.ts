@@ -137,7 +137,7 @@ MF-20 já foi entregue.
   it('warns without failing when an open plan has no MF in the business rules', () => {
     const audit = auditPlanRegistry({
       businessRules: rules,
-      openPlanFiles: ['docs/plans/mf-40-utensilio.md'],
+      openPlanFiles: ['docs/plans/mf-40-utensil.md'],
       completedPlanFiles: ['docs/plans/completed/plano-melhorias-fundacao.md'],
     })
     expect(audit.failures).toEqual([])

@@ -65,18 +65,18 @@ describe('Create Recipe', () => {
   })
 
   it('should reuse an existing tag when only casing differs', async () => {
-    await inMemoryTagsRepository.create(makeTag({ name: 'Ovo' }))
+    await inMemoryTagsRepository.create(makeTag({ name: 'Egg' }))
 
-    await sut.execute(makeCreateRecipeUseCaseRequest({ tags: ['ovo'] }))
+    await sut.execute(makeCreateRecipeUseCaseRequest({ tags: ['egg'] }))
 
     expect(inMemoryTagsRepository.items).toHaveLength(1)
-    expect(inMemoryTagsRepository.items[0].name).toBe('Ovo')
+    expect(inMemoryTagsRepository.items[0].name).toBe('Egg')
   })
 
   it('should persist one tag and link a single tags id when the request repeats a tag', async () => {
     const result = await sut.execute(
       makeCreateRecipeUseCaseRequest({
-        tags: ['Café da Manhã', 'cafe da manha'],
+        tags: ['Crème de Menthe', 'creme de menthe'],
       }),
     )
 
@@ -105,16 +105,16 @@ describe('Create Recipe', () => {
 
   it('should reuse an existing utensil and keep the name from the first registration', async () => {
     await inMemoryUtensilsRepository.create(
-      makeUtensil({ name: 'Panela de pressão' }),
+      makeUtensil({ name: 'Pressure cooker' }),
     )
 
     const result = await sut.execute(
-      makeCreateRecipeUseCaseRequest({ utensils: ['panela de pressao'] }),
+      makeCreateRecipeUseCaseRequest({ utensils: ['pressure cooker'] }),
     )
 
     expect(result.isRight()).toBe(true)
     expect(inMemoryUtensilsRepository.items).toHaveLength(1)
-    expect(inMemoryUtensilsRepository.items[0].name).toBe('Panela de Pressão')
+    expect(inMemoryUtensilsRepository.items[0].name).toBe('Pressure Cooker')
 
     if (result.isRight()) {
       expect(result.value.recipe.utensilLinks).toEqual([
@@ -129,7 +129,7 @@ describe('Create Recipe', () => {
   it('should persist one utensil and link a single utensil id when the request repeats a name', async () => {
     const result = await sut.execute(
       makeCreateRecipeUseCaseRequest({
-        utensils: ['Panela de Pressão', 'panela de pressao'],
+        utensils: ['Pressure Cooker', 'pressure cooker'],
       }),
     )
 
@@ -141,7 +141,7 @@ describe('Create Recipe', () => {
     }
 
     expect(inMemoryUtensilsRepository.items).toHaveLength(1)
-    expect(inMemoryUtensilsRepository.items[0].name).toBe('Panela de Pressão')
+    expect(inMemoryUtensilsRepository.items[0].name).toBe('Pressure Cooker')
   })
 
   it('should not allow more than the maximum number of utensils', async () => {
@@ -184,7 +184,7 @@ describe('Create Recipe', () => {
       makeCreateRecipeUseCaseRequest({
         recipeIngredients: [
           {
-            name: '  açúcar de confeiteiro ',
+            name: '  crème de menthe ',
             amount: 1,
             unit: MeasurementUnit.KILOGRAM,
           },
@@ -194,26 +194,24 @@ describe('Create Recipe', () => {
 
     expect(result.isRight()).toBe(true)
     expect(inMemoryIngredientsRepository.items).toHaveLength(1)
-    expect(inMemoryIngredientsRepository.items[0].name).toBe(
-      'Açúcar de Confeiteiro',
-    )
+    expect(inMemoryIngredientsRepository.items[0].name).toBe('Crème de Menthe')
   })
 
   it('should reuse an existing ingredient when only casing differs', async () => {
     await inMemoryIngredientsRepository.create(
-      makeIngredient({ name: 'Tomate' }),
+      makeIngredient({ name: 'Tomato' }),
     )
 
     await sut.execute(
       makeCreateRecipeUseCaseRequest({
         recipeIngredients: [
-          { name: 'tomate', amount: 3, unit: MeasurementUnit.UNIT },
+          { name: 'tomato', amount: 3, unit: MeasurementUnit.UNIT },
         ],
       }),
     )
 
     expect(inMemoryIngredientsRepository.items).toHaveLength(1)
-    expect(inMemoryIngredientsRepository.items[0].name).toBe('Tomate')
+    expect(inMemoryIngredientsRepository.items[0].name).toBe('Tomato')
   })
 
   it('should be able to create an incomplete draft recipe', async () => {
@@ -291,7 +289,7 @@ describe('Create Recipe', () => {
     const result = await sut.execute(
       makeCreateRecipeUseCaseRequest({
         recipeIngredients: [
-          { name: 'Tomate', amount: 2, unit: MeasurementUnit.UNIT },
+          { name: 'Tomato', amount: 2, unit: MeasurementUnit.UNIT },
         ],
       }),
     )
@@ -308,7 +306,7 @@ describe('Create Recipe', () => {
       makeCreateRecipeUseCaseRequest({
         recipeIngredients: [
           {
-            name: 'Manjericão',
+            name: 'Jalapeño',
             amount: 1,
             unit: MeasurementUnit.SPRIG,
             optional: true,
@@ -331,13 +329,13 @@ describe('Create Recipe', () => {
       makeCreateRecipeUseCaseRequest({
         recipeIngredients: [
           {
-            name: 'Manjericão',
+            name: 'Jalapeño',
             amount: 1,
             unit: MeasurementUnit.SPRIG,
             optional: false,
           },
           {
-            name: 'manjericao',
+            name: 'jalapeno',
             amount: 2,
             unit: MeasurementUnit.SPRIG,
             optional: true,
@@ -425,7 +423,7 @@ describe('Create Recipe', () => {
   })
 
   it('should persist instructions produced by the value object', async () => {
-    const instructions = '  Bata os ovos.\r\nLeve ao forno.  '
+    const instructions = '  Beat the eggs.\r\nBake in the oven.  '
     const instructionsResult = RecipeInstructions.create(instructions)
 
     expect(instructionsResult.isRight()).toBe(true)

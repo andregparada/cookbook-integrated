@@ -13,11 +13,11 @@ describe('SearchTagTermsResolver', () => {
   })
 
   it('should resolve tag by normalized name', async () => {
-    const breakfast = makeTag({ name: 'Café da Manhã' }, new UniqueEntityID())
+    const breakfast = makeTag({ name: 'Crème de Menthe' }, new UniqueEntityID())
 
     await inMemoryTagsRepository.create(breakfast)
 
-    const result = await sut.resolve(['cafe da manha'])
+    const result = await sut.resolve(['creme de menthe'])
 
     expect(result).toEqual({
       resolvedIds: [breakfast.id.toString()],
@@ -26,7 +26,7 @@ describe('SearchTagTermsResolver', () => {
   })
 
   it('should resolve tag by id', async () => {
-    const dinner = makeTag({ name: 'Jantar' }, new UniqueEntityID())
+    const dinner = makeTag({ name: 'Dinner' }, new UniqueEntityID())
 
     await inMemoryTagsRepository.create(dinner)
 
@@ -39,11 +39,11 @@ describe('SearchTagTermsResolver', () => {
   })
 
   it('should deduplicate repeated terms by normalized name', async () => {
-    const lunch = makeTag({ name: 'Almoço' }, new UniqueEntityID())
+    const lunch = makeTag({ name: 'Lunch' }, new UniqueEntityID())
 
     await inMemoryTagsRepository.create(lunch)
 
-    const result = await sut.resolve(['Almoço', 'almoco', 'ALMOCO'])
+    const result = await sut.resolve(['Lunch', 'lunch', 'LUNCH'])
 
     expect(result).toEqual({
       resolvedIds: [lunch.id.toString()],
@@ -52,7 +52,7 @@ describe('SearchTagTermsResolver', () => {
   })
 
   it('should deduplicate repeated terms by id', async () => {
-    const lunch = makeTag({ name: 'Almoço' }, new UniqueEntityID())
+    const lunch = makeTag({ name: 'Lunch' }, new UniqueEntityID())
 
     await inMemoryTagsRepository.create(lunch)
 
@@ -85,11 +85,11 @@ describe('SearchTagTermsResolver', () => {
   })
 
   it('should resolve mixed known and unknown terms', async () => {
-    const lunch = makeTag({ name: 'Almoço' }, new UniqueEntityID())
+    const lunch = makeTag({ name: 'Lunch' }, new UniqueEntityID())
 
     await inMemoryTagsRepository.create(lunch)
 
-    const result = await sut.resolve(['almoco', 'unknown'])
+    const result = await sut.resolve(['lunch', 'unknown'])
 
     expect(result).toEqual({
       resolvedIds: [lunch.id.toString()],

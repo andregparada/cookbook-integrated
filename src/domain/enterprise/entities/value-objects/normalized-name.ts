@@ -2,7 +2,7 @@ import { normalizeText } from '@/domain/utils/normalize-text'
 
 /**
  * Canonical key for catalog entities (Tag, Ingredient).
- * Used for deduplication and future query filters (e.g. ?ingredients=ovo).
+ * Used for deduplication and future query filters (e.g. ?ingredients=egg).
  */
 export class NormalizedName {
   public readonly value: string

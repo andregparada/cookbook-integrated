@@ -25,7 +25,7 @@ describe('Search Recipes — query', () => {
 
     const recipe = makeRecipe({
       authorId: author.id,
-      name: 'Bolo de Cenoura',
+      name: 'Carrot Cake',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
     })
@@ -34,7 +34,7 @@ describe('Search Recipes — query', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      query: 'BOLO',
+      query: 'CAKE',
     })
 
     expect(result.isRight()).toBe(true)
@@ -47,7 +47,7 @@ describe('Search Recipes — query', () => {
       expect(result.value.result.items[0]).toBeInstanceOf(
         RecipeSearchResultItem,
       )
-      expect(result.value.result.items[0].name).toBe('Bolo de Cenoura')
+      expect(result.value.result.items[0].name).toBe('Carrot Cake')
     }
   })
 
@@ -58,8 +58,8 @@ describe('Search Recipes — query', () => {
 
     const recipe = makeRecipe({
       authorId: author.id,
-      name: 'Receita Especial',
-      description: 'Delicioso bolo de cenoura com cobertura',
+      name: 'Special Recipe',
+      description: 'Delicious carrot cake with frosting',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
     })
@@ -68,14 +68,14 @@ describe('Search Recipes — query', () => {
 
     const result = await sut.execute({
       scope: RecipeSearchScope.GLOBAL,
-      query: 'cenoura',
+      query: 'carrot',
     })
 
     expect(result.isRight()).toBe(true)
 
     if (result.isRight()) {
       expect(result.value.result.items).toHaveLength(1)
-      expect(result.value.result.items[0].name).toBe('Receita Especial')
+      expect(result.value.result.items[0].name).toBe('Special Recipe')
     }
   })
 
@@ -86,9 +86,9 @@ describe('Search Recipes — query', () => {
 
     const recipe = makeRecipe({
       authorId: author.id,
-      name: 'Receita Sem Match',
-      description: 'Um prato simples',
-      instructions: 'Adicione chocolate ao preparo',
+      name: 'Unmatched Recipe',
+      description: 'A simple dish',
+      instructions: 'Add chocolate to the method',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
     })

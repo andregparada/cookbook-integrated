@@ -32,19 +32,19 @@ describe('domain events', () => {
   it('should be able to dispatch and listen to events', async () => {
     const callbackSpy = vi.fn()
 
-    // Subscriber cadastrado (ouvindo o evento de "resposta criada")
+    // Subscriber registered (listening for the "aggregate created" event)
     DomainEvents.register(callbackSpy, CustomAggregateCreated.name)
 
-    // Estou criando uma resposta porém SEM salvar no banco
+    // Creating an aggregate without saving it
     const aggregate = CustomAggregate.create()
 
-    // Estou assegurando que o evento foi criado porém NÃO foi disparado
+    // The event was created but has not been dispatched
     expect(aggregate.domainEvents).toHaveLength(1)
 
-    // Estou salvando a resposta no banco de dados e assim disparando o evento
+    // Saving the aggregate dispatches the event
     DomainEvents.dispatchEventsForAggregate(aggregate.id)
 
-    // O subscriber ouve o evento e faz o que precisa ser feito com o dado
+    // The subscriber receives the event and handles the data
     expect(callbackSpy).toHaveBeenCalled()
 
     expect(aggregate.domainEvents).toHaveLength(0)

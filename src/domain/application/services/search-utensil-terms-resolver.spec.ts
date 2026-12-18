@@ -14,13 +14,13 @@ describe('SearchUtensilTermsResolver', () => {
 
   it('should resolve a utensil by normalized name', async () => {
     const pressureCooker = makeUtensil(
-      { name: 'Panela de pressão' },
+      { name: 'Pressure cooker' },
       new UniqueEntityID(),
     )
 
     await inMemoryUtensilsRepository.create(pressureCooker)
 
-    const result = await sut.resolve(['panela de pressao'])
+    const result = await sut.resolve(['pressure cooker'])
 
     expect(result).toEqual({
       resolvedIds: [pressureCooker.id.toString()],
@@ -29,7 +29,7 @@ describe('SearchUtensilTermsResolver', () => {
   })
 
   it('should resolve a utensil by id', async () => {
-    const skillet = makeUtensil({ name: 'Frigideira' }, new UniqueEntityID())
+    const skillet = makeUtensil({ name: 'Skillet' }, new UniqueEntityID())
 
     await inMemoryUtensilsRepository.create(skillet)
 
@@ -43,16 +43,16 @@ describe('SearchUtensilTermsResolver', () => {
 
   it('should deduplicate repeated terms by normalized name', async () => {
     const pressureCooker = makeUtensil(
-      { name: 'Panela de pressão' },
+      { name: 'Pressure cooker' },
       new UniqueEntityID(),
     )
 
     await inMemoryUtensilsRepository.create(pressureCooker)
 
     const result = await sut.resolve([
-      'Panela de pressão',
-      'panela de pressao',
-      'PANELA DE PRESSAO',
+      'Pressure cooker',
+      'pressure cooker',
+      'PRESSURE COOKER',
     ])
 
     expect(result).toEqual({
@@ -63,7 +63,7 @@ describe('SearchUtensilTermsResolver', () => {
 
   it('should deduplicate repeated terms by id', async () => {
     const pressureCooker = makeUtensil(
-      { name: 'Panela de pressão' },
+      { name: 'Pressure cooker' },
       new UniqueEntityID(),
     )
 
@@ -82,7 +82,7 @@ describe('SearchUtensilTermsResolver', () => {
 
   it('should deduplicate the same utensil informed by id and by name', async () => {
     const pressureCooker = makeUtensil(
-      { name: 'Panela de pressão' },
+      { name: 'Pressure cooker' },
       new UniqueEntityID(),
     )
 
@@ -90,7 +90,7 @@ describe('SearchUtensilTermsResolver', () => {
 
     const result = await sut.resolve([
       pressureCooker.id.toString(),
-      'panela de pressao',
+      'pressure cooker',
     ])
 
     expect(result).toEqual({
@@ -139,13 +139,13 @@ describe('SearchUtensilTermsResolver', () => {
 
   it('should resolve mixed known and unknown terms', async () => {
     const pressureCooker = makeUtensil(
-      { name: 'Panela de pressão' },
+      { name: 'Pressure cooker' },
       new UniqueEntityID(),
     )
 
     await inMemoryUtensilsRepository.create(pressureCooker)
 
-    const result = await sut.resolve(['panela de pressao', 'unknown'])
+    const result = await sut.resolve(['pressure cooker', 'unknown'])
 
     expect(result).toEqual({
       resolvedIds: [pressureCooker.id.toString()],

@@ -52,7 +52,7 @@ describe('Edit recipe (E2E)', () => {
     const accessToken = jwt.sign({ sub: user.id.toString() })
 
     const utensil = await utensilFactory.makePrismaUtensil({
-      name: 'Panela de pressão',
+      name: 'Pressure cooker',
     })
 
     const recipe = await recipeFactory.makePrismaRecipe({
