@@ -59,7 +59,7 @@ Toda linha de `RecipeIngredient` e todo vínculo em `_RecipeToUtensil` contam co
 
 ### Fatia 2 — Preservar ou substituir o flag na edição
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** no `PUT /recipes/:id`, omitir `utensils` mantém vínculos e flags; enviar a lista substitui os dois; `[]` remove todos. A lista de ingredientes continua o estado desejado completo: a mesma linha muda de flag. O ator continua o autor.
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 19, regras 6 e 7
 - **Dados:** sem mudança de schema

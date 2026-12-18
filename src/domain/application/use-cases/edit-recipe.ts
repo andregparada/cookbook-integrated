@@ -30,6 +30,7 @@ import { RecipeInstructions } from '@/domain/enterprise/entities/value-objects/r
 import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
 import {
   RecipeUtensilNames,
+  RecipeUtensilPayload,
   toRecipeUtensilNameInputs,
 } from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
 
@@ -44,7 +45,7 @@ export interface EditRecipeUseCaseRequest {
   servings?: number | null
   difficultyLevel?: DifficultyLevel | null
   tags?: string[]
-  utensils?: string[]
+  utensils?: RecipeUtensilPayload[]
   recipeIngredients: RecipeIngredientInput[]
 }
 

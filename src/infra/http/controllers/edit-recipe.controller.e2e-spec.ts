@@ -57,7 +57,7 @@ describe('Edit recipe (E2E)', () => {
 
     const recipe = await recipeFactory.makePrismaRecipe({
       authorId: user.id,
-      utensilLinks: [{ utensilId: utensil.id, optional: false }],
+      utensilLinks: [{ utensilId: utensil.id, optional: true }],
     })
 
     const recipeId = recipe.id.toString()
@@ -95,7 +95,21 @@ describe('Edit recipe (E2E)', () => {
     expect(recipeOnDatabase?.recipeUtensils).toEqual([
       expect.objectContaining({
         utensilId: utensil.id.toString(),
+        optional: true,
       }),
+    ])
+
+    const detailsResponse = await request(app.getHttpServer())
+      .get(`/recipes/${recipeId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(detailsResponse.statusCode).toBe(200)
+    expect(detailsResponse.body.recipe.utensils).toEqual([
+      {
+        id: utensil.id.toString(),
+        name: utensil.name,
+        optional: true,
+      },
     ])
   })
 

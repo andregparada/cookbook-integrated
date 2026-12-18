@@ -321,6 +321,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
           unit: mapMeasurementUnitToPrisma(item.unit),
           position: item.position,
           note: item.note,
+          optional: item.optional,
         },
       })
     }

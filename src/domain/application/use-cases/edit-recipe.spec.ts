@@ -266,6 +266,41 @@ describe('Edit Recipe', () => {
     )
   })
 
+  it('should replace utensil links and their optional flags when a list is sent', async () => {
+    const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
+    await inMemoryUtensilsRepository.create(pressureCooker)
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        utensils: [{ name: 'Faca', optional: true }],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryUtensilsRepository.items).toHaveLength(2)
+    expect(inMemoryRecipesRepository.items[0].utensilLinks).toEqual([
+      {
+        utensilId: inMemoryUtensilsRepository.items[1].id,
+        optional: true,
+      },
+    ])
+    expect(inMemoryRecipesRepository.items[0].authorId.toString()).toBe(
+      'author-1',
+    )
+  })
+
   it('should clear utensils when an empty array is sent', async () => {
     const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
     await inMemoryUtensilsRepository.create(pressureCooker)
@@ -293,14 +328,14 @@ describe('Edit Recipe', () => {
     expect(inMemoryUtensilsRepository.items).toHaveLength(1)
   })
 
-  it('should preserve utensils when they are omitted from the request', async () => {
+  it('should preserve utensil links and optional flags when utensils are omitted', async () => {
     const pressureCooker = makeUtensil({ name: 'Panela de pressão' })
     await inMemoryUtensilsRepository.create(pressureCooker)
 
     const newRecipe = makeRecipe(
       {
         authorId: new UniqueEntityID('author-1'),
-        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: true }],
       },
       new UniqueEntityID('recipe-1'),
     )
@@ -321,7 +356,7 @@ describe('Edit Recipe', () => {
 
     expect(result.isRight()).toBe(true)
     expect(inMemoryRecipesRepository.items[0].utensilLinks).toEqual([
-      { utensilId: pressureCooker.id, optional: false },
+      { utensilId: pressureCooker.id, optional: true },
     ])
     expect(inMemoryRecipesRepository.items[0].name).toBe('Updated Name')
     expect(inMemoryUtensilsRepository.items).toHaveLength(1)
@@ -410,6 +445,111 @@ describe('Edit Recipe', () => {
       amount: 2,
       unit: MeasurementUnit.TABLESPOON,
     })
+  })
+
+  it('should change optional on the same ingredient line', async () => {
+    const ingredient = makeIngredient({ name: 'Salt' })
+    await inMemoryIngredientsRepository.create(ingredient)
+
+    const recipeIngredient = makeRecipeIngredient({
+      recipeId: new UniqueEntityID('recipe-1'),
+      ingredientId: ingredient.id,
+      unit: MeasurementUnit.TEASPOON,
+      optional: false,
+    })
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        ingredients: new RecipeIngredientList([recipeIngredient]),
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        tags: [],
+        recipeIngredients: [
+          {
+            id: recipeIngredient.id.toString(),
+            name: 'Salt',
+            amount: 1,
+            unit: MeasurementUnit.TEASPOON,
+            optional: true,
+          },
+        ],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(
+      inMemoryRecipesRepository.items[0].ingredients.getItems(),
+    ).toHaveLength(1)
+    expect(
+      inMemoryRecipesRepository.items[0].ingredients.getItems()[0].id,
+    ).toEqual(recipeIngredient.id)
+    expect(
+      inMemoryRecipesRepository.items[0].ingredients.getItems()[0].optional,
+    ).toBe(true)
+    expect(inMemoryRecipeIngredientsRepository.items).toHaveLength(1)
+    expect(inMemoryRecipeIngredientsRepository.items[0].id).toEqual(
+      recipeIngredient.id,
+    )
+    expect(inMemoryRecipeIngredientsRepository.items[0].optional).toBe(true)
+  })
+
+  it('should store optional as false when the same ingredient line omits it', async () => {
+    const ingredient = makeIngredient({ name: 'Basil' })
+    await inMemoryIngredientsRepository.create(ingredient)
+
+    const recipeIngredient = makeRecipeIngredient({
+      recipeId: new UniqueEntityID('recipe-1'),
+      ingredientId: ingredient.id,
+      unit: MeasurementUnit.SPRIG,
+      optional: true,
+    })
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        ingredients: new RecipeIngredientList([recipeIngredient]),
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        tags: [],
+        recipeIngredients: [
+          {
+            id: recipeIngredient.id.toString(),
+            name: 'Basil',
+            amount: 1,
+            unit: MeasurementUnit.SPRIG,
+          },
+        ],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(
+      inMemoryRecipesRepository.items[0].ingredients.getItems()[0].id,
+    ).toEqual(recipeIngredient.id)
+    expect(
+      inMemoryRecipesRepository.items[0].ingredients.getItems()[0].optional,
+    ).toBe(false)
+    expect(inMemoryRecipeIngredientsRepository.items[0].id).toEqual(
+      recipeIngredient.id,
+    )
+    expect(inMemoryRecipeIngredientsRepository.items[0].optional).toBe(false)
   })
 
   it('should preserve scalar fields when they are omitted from the request', async () => {
