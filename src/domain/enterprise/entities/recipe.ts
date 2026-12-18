@@ -150,7 +150,11 @@ export class Recipe extends AggregateRoot<RecipeProps> {
       issues.push('instructions')
     }
 
-    if (this.ingredients.getItems().length === 0) {
+    const hasRequiredIngredientLine = this.ingredients
+      .getItems()
+      .some((line) => line.optional === false)
+
+    if (!hasRequiredIngredientLine) {
       issues.push('ingredients')
     }
 

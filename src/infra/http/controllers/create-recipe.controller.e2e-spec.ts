@@ -234,6 +234,11 @@ describe('Create recipe (E2E)', () => {
               unit: MeasurementUnit.UNIT,
               optional: true,
             },
+            {
+              name: 'Sal',
+              amount: 1,
+              unit: MeasurementUnit.TEASPOON,
+            },
           ],
         }),
       )
@@ -266,6 +271,9 @@ describe('Create recipe (E2E)', () => {
     expect(detailsResponse.body.recipe.recipeIngredients).toEqual([
       expect.objectContaining({
         optional: true,
+      }),
+      expect.objectContaining({
+        optional: false,
       }),
     ])
   })

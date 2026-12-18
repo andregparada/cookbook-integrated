@@ -915,6 +915,100 @@ describe('Edit Recipe', () => {
     )
   })
 
+  it('should save a draft whose ingredient lines are all optional', async () => {
+    const parsley = makeIngredient({ name: 'Parsley' })
+    await inMemoryIngredientsRepository.create(parsley)
+
+    const recipeIngredient = makeRecipeIngredient({
+      recipeId: new UniqueEntityID('recipe-1'),
+      ingredientId: parsley.id,
+      unit: MeasurementUnit.SPRIG,
+      optional: true,
+    })
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        ingredients: new RecipeIngredientList([recipeIngredient]),
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        tags: [],
+        recipeIngredients: [
+          {
+            id: recipeIngredient.id.toString(),
+            name: 'Parsley',
+            amount: 1,
+            unit: MeasurementUnit.SPRIG,
+            optional: true,
+          },
+        ],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryRecipesRepository.items[0].status).toBe(RecipeStatus.DRAFT)
+    expect(inMemoryRecipeIngredientsRepository.items[0].optional).toBe(true)
+  })
+
+  it('should not be able to save a published recipe whose ingredient lines are all optional', async () => {
+    const salt = makeIngredient({ name: 'Salt' })
+    await inMemoryIngredientsRepository.create(salt)
+
+    const recipeIngredient = makeRecipeIngredient({
+      recipeId: new UniqueEntityID('recipe-1'),
+      ingredientId: salt.id,
+      unit: MeasurementUnit.TEASPOON,
+      optional: false,
+    })
+
+    const newRecipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        status: RecipeStatus.PUBLISHED,
+        publishedAt: new Date(),
+        ingredients: new RecipeIngredientList([recipeIngredient]),
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(newRecipe)
+
+    const result = await sut.execute(
+      makeEditRecipeUseCaseRequest({
+        recipeId: newRecipe.id.toValue(),
+        actorId: 'author-1',
+        tags: [],
+        recipeIngredients: [
+          {
+            id: recipeIngredient.id.toString(),
+            name: 'Salt',
+            amount: 1,
+            unit: MeasurementUnit.TEASPOON,
+            optional: true,
+          },
+        ],
+      }),
+    )
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(RecipeNotPublishableError)
+    expect((result.value as RecipeNotPublishableError).message).toContain(
+      'ingredients',
+    )
+    expect(inMemoryRecipesRepository.items[0].status).toBe(
+      RecipeStatus.PUBLISHED,
+    )
+    expect(inMemoryRecipeIngredientsRepository.items[0].optional).toBe(false)
+  })
+
   it('should not allow ingredients with "to taste" measurement with amount', async () => {
     const newRecipe = makeRecipe(
       {

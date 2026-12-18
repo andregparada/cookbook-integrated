@@ -177,6 +177,118 @@ describe('Publish Recipe', () => {
     expect(inMemoryRecipesRepository.items[0].status).toBe(RecipeStatus.DRAFT)
   })
 
+  it('should not be able to publish a recipe whose ingredient lines are all optional', async () => {
+    const recipeId = new UniqueEntityID('recipe-1')
+    const parsley = makeIngredient({ name: 'Parsley' })
+    const basil = makeIngredient({ name: 'Basil' })
+    const parsleyLine = makeRecipeIngredient({
+      recipeId,
+      ingredientId: parsley.id,
+      unit: MeasurementUnit.TEASPOON,
+      position: 0,
+      optional: true,
+    })
+    const basilLine = makeRecipeIngredient({
+      recipeId,
+      ingredientId: basil.id,
+      unit: MeasurementUnit.SPRIG,
+      position: 1,
+      optional: true,
+    })
+
+    const recipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        ingredients: new RecipeIngredientList([parsleyLine, basilLine]),
+      },
+      recipeId,
+    )
+
+    await inMemoryRecipesRepository.create(recipe)
+
+    const result = await sut.execute(
+      makePublishRecipeUseCaseRequest({
+        recipeId: 'recipe-1',
+        actorId: 'author-1',
+      }),
+    )
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(RecipeNotPublishableError)
+    expect((result.value as RecipeNotPublishableError).message).toContain(
+      'ingredients',
+    )
+    expect(inMemoryRecipesRepository.items[0].status).toBe(RecipeStatus.DRAFT)
+  })
+
+  it('should publish a recipe with one required ingredient line and optional lines', async () => {
+    const recipeId = new UniqueEntityID('recipe-1')
+    const salt = makeIngredient({ name: 'Salt' })
+    const parsley = makeIngredient({ name: 'Parsley' })
+    const saltLine = makeRecipeIngredient({
+      recipeId,
+      ingredientId: salt.id,
+      unit: MeasurementUnit.TEASPOON,
+      position: 0,
+      optional: false,
+    })
+    const parsleyLine = makeRecipeIngredient({
+      recipeId,
+      ingredientId: parsley.id,
+      unit: MeasurementUnit.SPRIG,
+      position: 1,
+      optional: true,
+    })
+
+    const recipe = makeRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        ingredients: new RecipeIngredientList([saltLine, parsleyLine]),
+      },
+      recipeId,
+    )
+
+    await inMemoryRecipesRepository.create(recipe)
+
+    const result = await sut.execute(
+      makePublishRecipeUseCaseRequest({
+        recipeId: 'recipe-1',
+        actorId: 'author-1',
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryRecipesRepository.items[0].status).toBe(
+      RecipeStatus.PUBLISHED,
+    )
+  })
+
+  it('should publish a recipe whose only utensils are optional', async () => {
+    const { recipe } = makePublishableRecipe(
+      {
+        authorId: new UniqueEntityID('author-1'),
+        utensilLinks: [
+          { utensilId: new UniqueEntityID('knife-1'), optional: true },
+        ],
+      },
+      new UniqueEntityID('recipe-1'),
+    )
+
+    await inMemoryRecipesRepository.create(recipe)
+
+    const result = await sut.execute(
+      makePublishRecipeUseCaseRequest({
+        recipeId: 'recipe-1',
+        actorId: 'author-1',
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryRecipesRepository.items[0].status).toBe(
+      RecipeStatus.PUBLISHED,
+    )
+  })
+
   it('should not be able to publish a recipe from another chef', async () => {
     const newRecipe = makeRecipe(
       {
