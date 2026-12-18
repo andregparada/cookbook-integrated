@@ -15,6 +15,7 @@ import {
   makeSearchRecipesSut,
   SearchRecipesSut,
   seedIngredient as seedIngredientFromSut,
+  seedPublishedRecipeWithIngredientLines,
 } from './search-recipes-sut'
 
 let ctx: SearchRecipesSut
@@ -391,6 +392,29 @@ describe('Search Recipes — ingredients', () => {
     }
   })
 
+  it('should return an empty page when the same optional-only ingredient is required and excluded', async () => {
+    const basil = await seedIngredient('Basil')
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: basil.id, optional: true }],
+      { name: 'Basil Pasta' },
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      ingredients: ['basil'],
+      excludeIngredients: ['basil'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(0)
+      expect(result.value.result.meta.totalItems).toBe(0)
+    }
+  })
+
   it('should apply required and excluded ingredients together', async () => {
     const author = makeChef({ userName: 'author' })
 
@@ -479,6 +503,231 @@ describe('Search Recipes — ingredients', () => {
 
     if (result.isRight()) {
       expect(result.value.listReadModel).toBe(RecipeListReadModel.CATALOG_CARD)
+    }
+  })
+
+  it('should keep a recipe when the excluded ingredient is only optional', async () => {
+    const basil = await seedIngredient('Basil')
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: basil.id, optional: true }],
+      { name: 'Basil Pasta' },
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: ['basil'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Basil Pasta')
+    }
+  })
+
+  it('should exclude a recipe when the excluded ingredient has a mandatory line', async () => {
+    const tomato = await seedIngredient('Tomato')
+    const onion = await seedIngredient('Onion')
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: tomato.id }],
+      { name: 'Tomato Pasta' },
+    )
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: onion.id }],
+      { name: 'Onion Soup' },
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: ['tomato'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Onion Soup')
+    }
+  })
+
+  it('should exclude a recipe when the same ingredient has a mandatory line and an optional line', async () => {
+    const tomato = await seedIngredient('Tomato')
+    const onion = await seedIngredient('Onion')
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [
+        { ingredientId: tomato.id, optional: false },
+        { ingredientId: tomato.id, optional: true },
+      ],
+      { name: 'Tomato Pasta' },
+    )
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: onion.id }],
+      { name: 'Onion Soup' },
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: ['tomato'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Onion Soup')
+    }
+  })
+
+  it('should match an optional ingredient line in ALL mode', async () => {
+    const basil = await seedIngredient('Basil')
+    const tomato = await seedIngredient('Tomato')
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [
+        { ingredientId: basil.id, optional: true },
+        { ingredientId: tomato.id, optional: true },
+      ],
+      { name: 'Basil Tomato Pasta' },
+    )
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: basil.id, optional: true }],
+      { name: 'Basil Pasta' },
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      ingredients: ['basil', 'tomato'],
+      ingredientMatch: IngredientMatchMode.ALL,
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Basil Tomato Pasta')
+    }
+  })
+
+  it('should match an optional ingredient line in ANY mode', async () => {
+    const basil = await seedIngredient('Basil')
+    const onion = await seedIngredient('Onion')
+
+    await seedIngredient('Tomato')
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: basil.id, optional: true }],
+      { name: 'Basil Pasta' },
+    )
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: onion.id }],
+      { name: 'Onion Soup' },
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      ingredients: ['basil', 'tomato'],
+      ingredientMatch: IngredientMatchMode.ANY,
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Basil Pasta')
+    }
+  })
+
+  it('should combine ingredient exclusion with query by AND', async () => {
+    const basil = await seedIngredient('Basil')
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: basil.id, optional: true }],
+      { name: 'Basil Pasta' },
+    )
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: basil.id }],
+      { name: 'Weeknight Basil Pasta' },
+    )
+
+    await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      [{ ingredientId: basil.id, optional: true }],
+      { name: 'Basil Salad' },
+    )
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      query: 'pasta',
+      excludeIngredients: ['basil'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Basil Pasta')
+    }
+  })
+
+  it('should keep the published recipe when the excluded ingredient is only optional while hiding draft and soft-deleted in global scope', async () => {
+    const basil = await seedIngredient('Basil')
+    const lines = [{ ingredientId: basil.id, optional: true }]
+
+    const { chef: author } = await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      lines,
+      { name: 'Published Basil Pasta' },
+    )
+
+    await seedPublishedRecipeWithIngredientLines(ctx, lines, {
+      authorId: author.id,
+      name: 'Draft Basil Pasta',
+      status: RecipeStatus.DRAFT,
+      publishedAt: null,
+    })
+
+    const { recipe: deleted } = await seedPublishedRecipeWithIngredientLines(
+      ctx,
+      lines,
+      {
+        authorId: author.id,
+        name: 'Deleted Basil Pasta',
+      },
+    )
+
+    deleted.softDelete()
+    await inMemoryRecipesRepository.save(deleted)
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      excludeIngredients: ['basil'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Published Basil Pasta')
     }
   })
 })

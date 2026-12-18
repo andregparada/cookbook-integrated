@@ -73,7 +73,7 @@ Toda linha de `RecipeIngredient` e todo vínculo em `_RecipeToUtensil` contam co
 
 ### Fatia 3 — Publicar e gravar publicada exige uma linha obrigatória
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** `POST` de publicação e `PUT` de receita `PUBLISHED` falham com `RecipeNotPublishableError` quando toda linha é opcional ou quando não há linha. Rascunho só com linhas opcionais grava. Receita com uma linha obrigatória e outras opcionais publica. Utensílio só opcional, ou zero utensílios, não bloqueia a publicação.
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 19, regra 9 (e Sugestão 4 no piso de publicação, que a 19 restringe)
 - **Dados:** sem mudança de schema
@@ -86,7 +86,7 @@ Toda linha de `RecipeIngredient` e todo vínculo em `_RecipeToUtensil` contam co
 
 ### Fatia 4 — Excluir só ingrediente obrigatório
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** `excludeIngredients[]` tira a receita quando o ingrediente excluído tem ao menos uma linha obrigatória. Ingrediente só opcional deixa a receita no resultado. `ingredients[]` continua incluindo a receita pela presença, seja a linha obrigatória ou opcional. O mesmo termo em `ingredients[]` e `excludeIngredients[]` continua esvaziando a página, mesmo quando a receita só tem linha opcional daquele ingrediente.
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 19, regras 4, 10 e 11
 - **Dados:** sem mudança de schema

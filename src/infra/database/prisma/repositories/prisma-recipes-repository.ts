@@ -380,6 +380,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
             ingredientId: {
               in: params.excludeIngredients,
             },
+            optional: false,
           },
         },
       })

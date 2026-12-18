@@ -5,6 +5,7 @@ import {
   RecipeProps,
   RecipeStatus,
 } from '@/domain/enterprise/entities/recipe'
+import { RecipeIngredientList } from '@/domain/enterprise/entities/recipe-ingredient-list'
 import { InMemoryChefsRepository } from 'test/repositories/in-memory-chefs-repository'
 import { InMemoryIngredientsRepository } from 'test/repositories/in-memory-ingredients-repository'
 import { InMemoryRecipeIngredientsRepository } from 'test/repositories/in-memory-recipe-ingredients-repository'
@@ -14,6 +15,7 @@ import { InMemoryUtensilsRepository } from 'test/repositories/in-memory-utensils
 import { makeChef } from 'test/factories/make-chef'
 import { makeIngredient } from 'test/factories/make-ingredient'
 import { makeRecipe } from 'test/factories/make-recipe'
+import { makeRecipeIngredient } from 'test/factories/make-recipe-ingredient'
 import { makeTag } from 'test/factories/make-tag'
 import { makeUtensil } from 'test/factories/make-utensil'
 import { SearchIngredientTermsResolver } from '../../services/search-ingredient-terms-resolver'
@@ -106,6 +108,47 @@ export async function seedPublishedRecipe(
   await ctx.inMemoryRecipesRepository.create(recipe)
 
   return { chef, recipe }
+}
+
+export type SeededIngredientLine = {
+  ingredientId: UniqueEntityID
+  optional?: boolean
+}
+
+export async function seedPublishedRecipeWithIngredientLines(
+  ctx: SearchRecipesSut,
+  lines: SeededIngredientLine[],
+  recipeOverride: Partial<Omit<RecipeProps, 'ingredients'>> = {},
+  recipeId?: UniqueEntityID,
+  chefOverride: Partial<ChefProps> = {},
+): Promise<{ chef: Chef; recipe: Recipe }> {
+  const id = recipeId ?? new UniqueEntityID()
+
+  return seedPublishedRecipe(
+    ctx,
+    {
+      ...recipeOverride,
+      ingredients: ingredientLines(id, lines),
+    },
+    id,
+    chefOverride,
+  )
+}
+
+function ingredientLines(
+  recipeId: UniqueEntityID,
+  lines: SeededIngredientLine[],
+): RecipeIngredientList {
+  return new RecipeIngredientList(
+    lines.map((line, position) =>
+      makeRecipeIngredient({
+        recipeId,
+        ingredientId: line.ingredientId,
+        position,
+        optional: line.optional ?? false,
+      }),
+    ),
+  )
 }
 
 export async function seedIngredient(

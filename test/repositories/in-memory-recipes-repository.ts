@@ -129,13 +129,14 @@ export class InMemoryRecipesRepository implements RecipesRepository {
       }
 
       if (params.excludeIngredients && params.excludeIngredients.length > 0) {
-        const recipeIngredientIds = recipe.ingredients
+        const mandatoryIngredientIds = recipe.ingredients
           .getItems()
-          .map((item) => item.ingredientId.toString())
+          .filter((line) => line.optional === false)
+          .map((line) => line.ingredientId.toString())
 
         if (
           !recipeMatchesExcludedIngredients(
-            recipeIngredientIds,
+            mandatoryIngredientIds,
             params.excludeIngredients,
           )
         ) {
