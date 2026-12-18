@@ -43,7 +43,7 @@ Toda linha de `RecipeIngredient` e todo vínculo em `_RecipeToUtensil` contam co
 
 ### Fatia 1 — Gravar o flag ao criar a receita e devolvê-lo no detalhe
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** no `POST /recipes`, cada linha aceita `optional` e cada item de `utensils` aceita string ou `{ name, optional? }`. Campo omitido ou string grava obrigatório. `GET /recipes/:id` devolve `optional` na linha e no utensílio. Valor que não é booleano responde 400. Nome de utensílio repetido vira um vínculo, obrigatório se qualquer ocorrência for obrigatória. `TO_TASTE` com flag omitido grava obrigatório. Publicar, despublicar e soft delete não apagam o flag nem o catálogo. A busca, até as fatias 4 e 5, continua casando qualquer linha e qualquer vínculo.
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 19, regras 1–5 e 8; regra 6 só no create; regra 7 só no create
 - **Dados:** coluna `optional BOOLEAN NOT NULL DEFAULT false` em `recipe_ingredients`. A N:N implícita `_RecipeToUtensil` não cabe flag: vira o model explícito `RecipeUtensil` (`recipe_utensils`: `id`, `recipeId`, `utensilId`, `optional` default `false`, `@@unique([recipeId, utensilId])`). A migration copia `"A"` → `recipe_id`, `"B"` → `utensil_id`, `optional = false`, e remove `_RecipeToUtensil`.
