@@ -7,6 +7,7 @@ import {
   MeasurementUnit,
 } from '@/domain/enterprise/entities/recipe-ingredient'
 import { Tag } from '@/domain/enterprise/entities/tag'
+import { RecipeUtensilLink } from '@/domain/enterprise/entities/recipe'
 import { Utensil } from '@/domain/enterprise/entities/utensil'
 import { InvalidCatalogDisplayNameError } from '@/domain/enterprise/errors/invalid-catalog-display-name-error'
 import { CatalogDisplayName } from '@/domain/enterprise/entities/value-objects/catalog-display-name'
@@ -23,6 +24,7 @@ export type RecipeIngredientInput = {
   amount: number | null
   unit: MeasurementUnit
   note?: string | null
+  optional?: boolean
 }
 
 @Injectable()
@@ -51,12 +53,12 @@ export class RecipeCatalogResolver {
     return tagsIds
   }
 
-  async resolveUtensilIds(
+  async resolveUtensilLinks(
     utensilNames: RecipeUtensilNames,
-  ): Promise<UniqueEntityID[]> {
-    const utensilIds: UniqueEntityID[] = []
+  ): Promise<RecipeUtensilLink[]> {
+    const utensilLinks: RecipeUtensilLink[] = []
 
-    for (const { name, normalizedName } of utensilNames.items) {
+    for (const { name, normalizedName, optional } of utensilNames.items) {
       let utensilEntity =
         await this.utensilsRepository.findByNormalizedName(normalizedName)
 
@@ -65,10 +67,13 @@ export class RecipeCatalogResolver {
         await this.utensilsRepository.create(utensilEntity)
       }
 
-      utensilIds.push(utensilEntity.id)
+      utensilLinks.push({
+        utensilId: utensilEntity.id,
+        optional,
+      })
     }
 
-    return utensilIds
+    return utensilLinks
   }
 
   async resolveRecipeIngredients(
@@ -128,6 +133,7 @@ export class RecipeCatalogResolver {
           unit: input.unit,
           position: index,
           note,
+          optional: input.optional ?? false,
         },
         input.id ? new UniqueEntityID(input.id) : undefined,
       )

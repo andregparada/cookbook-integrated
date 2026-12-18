@@ -3,6 +3,7 @@ import {
   User as PrismaUser,
   Tag as PrismaTag,
   Utensil as PrismaUtensil,
+  RecipeUtensil as PrismaRecipeUtensil,
   RecipeIngredient as PrismaRecipeIngredients,
 } from '@prisma/client'
 import {
@@ -13,13 +14,12 @@ import { RecipeDetails } from '@/domain/enterprise/entities/value-objects/recipe
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { Slug } from '@/domain/enterprise/entities/value-objects/slug'
 import { PrismaTagMapper } from './prisma-tag-mapper'
-import { PrismaUtensilMapper } from './prisma-utensil-mapper'
 import { PrismaRecipeIngredientMapper } from './prisma-recipe-ingredient-mapper'
 
 type PrismaRecipeDetails = PrismaRecipe & {
   author: PrismaUser
   tags: PrismaTag[]
-  utensils: PrismaUtensil[]
+  recipeUtensils: (PrismaRecipeUtensil & { utensil: PrismaUtensil })[]
   ingredients: PrismaRecipeIngredients[]
 }
 
@@ -40,7 +40,11 @@ export class PrismaRecipeDetailsMapper {
       status: mapRecipeStatusToDomain(raw.status),
       publishedAt: raw.publishedAt,
       tags: raw.tags.map(PrismaTagMapper.toDomain),
-      utensils: raw.utensils.map(PrismaUtensilMapper.toDomain),
+      utensils: raw.recipeUtensils.map((link) => ({
+        id: new UniqueEntityID(link.utensil.id),
+        name: link.utensil.name,
+        optional: link.optional,
+      })),
       recipeIngredients: raw.ingredients.map(
         PrismaRecipeIngredientMapper.toDomain,
       ),

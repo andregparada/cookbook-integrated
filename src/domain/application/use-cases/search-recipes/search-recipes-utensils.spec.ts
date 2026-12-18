@@ -54,11 +54,11 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
     await seedPublishedRecipe(ctx, {
       name: 'Skillet Steak',
-      utensilIds: [skillet.id],
+      utensilLinks: [{ utensilId: skillet.id, optional: false }],
     })
 
     const result = await sut.execute({
@@ -89,7 +89,7 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
 
     const result = await sut.execute({
@@ -111,11 +111,14 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Complete Feijoada',
-      utensilIds: [pressureCooker.id, skillet.id],
+      utensilLinks: [
+        { utensilId: pressureCooker.id, optional: false },
+        { utensilId: skillet.id, optional: false },
+      ],
     })
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
 
     const result = await sut.execute({
@@ -137,7 +140,7 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
     await seedPublishedRecipe(ctx, {
       name: 'Simple Rice',
@@ -162,7 +165,7 @@ describe('Search Recipes — utensils', () => {
     await seedPublishedRecipe(ctx, { name: 'Simple Rice' })
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
 
     const result = await sut.execute({
@@ -183,7 +186,7 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
 
     const result = await sut.execute({
@@ -205,7 +208,7 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
 
     const result = await sut.execute({
@@ -229,7 +232,7 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
 
     const result = await sut.execute({
@@ -274,7 +277,7 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Stew',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
 
     const result = await sut.execute({
@@ -301,14 +304,14 @@ describe('Search Recipes — utensils', () => {
       makeRecipe({
         authorId: actor.id,
         name: 'Draft Feijoada',
-        utensilIds: [pressureCooker.id],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       }),
     )
     await inMemoryRecipesRepository.create(
       makeRecipe({
         authorId: actor.id,
         name: 'Draft Omelette',
-        utensilIds: [skillet.id],
+        utensilLinks: [{ utensilId: skillet.id, optional: false }],
       }),
     )
     await inMemoryRecipesRepository.create(
@@ -321,7 +324,7 @@ describe('Search Recipes — utensils', () => {
       makeRecipe({
         authorId: otherChef.id,
         name: 'Other Feijoada',
-        utensilIds: [pressureCooker.id],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
         status: RecipeStatus.PUBLISHED,
         publishedAt: new Date(),
       }),
@@ -347,12 +350,12 @@ describe('Search Recipes — utensils', () => {
 
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Lunch',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       tagsIds: [lunch.id],
     })
     await seedPublishedRecipe(ctx, {
       name: 'Pressure Cooker Dinner',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
     await seedPublishedRecipe(ctx, {
       name: 'Lunch Without Utensil',
@@ -381,7 +384,7 @@ describe('Search Recipes — utensils', () => {
       makeRecipe({
         authorId: author.id,
         name: 'Published Feijoada',
-        utensilIds: [pressureCooker.id],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
         status: RecipeStatus.PUBLISHED,
         publishedAt: new Date(),
       }),
@@ -390,14 +393,14 @@ describe('Search Recipes — utensils', () => {
       makeRecipe({
         authorId: author.id,
         name: 'Draft Feijoada',
-        utensilIds: [pressureCooker.id],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       }),
     )
 
     const deleted = makeRecipe({
       authorId: author.id,
       name: 'Deleted Feijoada',
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
     })

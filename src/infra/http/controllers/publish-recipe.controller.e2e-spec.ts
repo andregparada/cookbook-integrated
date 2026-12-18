@@ -65,7 +65,7 @@ describe('Publish recipe (E2E)', () => {
 
     const recipe = await recipeFactory.makePrismaPublishableRecipe({
       authorId: user.id,
-      utensilIds: [utensil.id],
+      utensilLinks: [{ utensilId: utensil.id, optional: false }],
     })
 
     const recipeId = recipe.id.toString()
@@ -85,6 +85,7 @@ describe('Publish recipe (E2E)', () => {
       {
         id: utensil.id.toString(),
         name: 'Panela de Pressão',
+        optional: false,
       },
     ])
   })

@@ -17,6 +17,11 @@ export enum RecipeStatus {
   PUBLISHED = 'published',
 }
 
+export type RecipeUtensilLink = {
+  utensilId: UniqueEntityID
+  optional: boolean
+}
+
 export interface RecipeProps {
   authorId: UniqueEntityID
   name: string
@@ -31,7 +36,7 @@ export interface RecipeProps {
   publishedAt: Date | null
   deletedAt: Date | null
   tagsIds: UniqueEntityID[]
-  utensilIds: UniqueEntityID[]
+  utensilLinks: RecipeUtensilLink[]
   ingredients: RecipeIngredientList
   createdAt: Date
   updatedAt?: Date | null
@@ -46,7 +51,7 @@ export type UpdateRecipeContentProps = {
   servings?: number | null
   difficultyLevel?: DifficultyLevel | null
   tagsIds?: UniqueEntityID[]
-  utensilIds?: UniqueEntityID[]
+  utensilLinks?: RecipeUtensilLink[]
   ingredients?: RecipeIngredientList
 }
 
@@ -118,8 +123,8 @@ export class Recipe extends AggregateRoot<RecipeProps> {
     return this.props.tagsIds
   }
 
-  get utensilIds() {
-    return this.props.utensilIds
+  get utensilLinks() {
+    return this.props.utensilLinks
   }
 
   get ingredients() {
@@ -264,8 +269,8 @@ export class Recipe extends AggregateRoot<RecipeProps> {
       changed = true
     }
 
-    if (update.utensilIds !== undefined) {
-      this.props.utensilIds = update.utensilIds
+    if (update.utensilLinks !== undefined) {
+      this.props.utensilLinks = update.utensilLinks
       changed = true
     }
 
@@ -293,7 +298,7 @@ export class Recipe extends AggregateRoot<RecipeProps> {
       | 'slug'
       | 'createdAt'
       | 'tagsIds'
-      | 'utensilIds'
+      | 'utensilLinks'
       | 'ingredients'
       | 'description'
       | 'prepTimeInMinutes'
@@ -311,7 +316,7 @@ export class Recipe extends AggregateRoot<RecipeProps> {
         ...props,
         slug: props.slug ?? Slug.createFromText(props.name),
         tagsIds: props.tagsIds ?? [],
-        utensilIds: props.utensilIds ?? [],
+        utensilLinks: props.utensilLinks ?? [],
         ingredients: props.ingredients ?? new RecipeIngredientList(),
         description: props.description ?? null,
         prepTimeInMinutes: props.prepTimeInMinutes ?? null,

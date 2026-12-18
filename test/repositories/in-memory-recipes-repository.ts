@@ -8,7 +8,10 @@ import { InMemoryChefsRepository } from './in-memory-chefs-repository'
 import { InMemoryTagsRepository } from './in-memory-tags-repository'
 import { InMemoryUtensilsRepository } from './in-memory-utensils-repository'
 import { InMemoryRecipeIngredientsRepository } from './in-memory-recipe-ingredients-repository'
-import { RecipeDetails } from '@/domain/enterprise/entities/value-objects/recipe-details'
+import {
+  RecipeDetails,
+  RecipeDetailsUtensil,
+} from '@/domain/enterprise/entities/value-objects/recipe-details'
 import { buildPaginatedResult } from '@/core/repositories/paginated-result'
 import {
   RecipeListReadModel,
@@ -151,8 +154,8 @@ export class InMemoryRecipesRepository implements RecipesRepository {
       }
 
       if (params.utensils && params.utensils.length > 0) {
-        const recipeUtensilIds = recipe.utensilIds.map((utensilId) =>
-          utensilId.toString(),
+        const recipeUtensilIds = recipe.utensilLinks.map((link) =>
+          link.utensilId.toString(),
         )
 
         const utensilMatch = params.utensilMatch ?? UtensilMatchMode.ANY
@@ -320,9 +323,25 @@ export class InMemoryRecipesRepository implements RecipesRepository {
   }
 
   private resolveUtensils(recipe: Recipe) {
-    return this.utensilsRepository.items.filter((utensil) => {
-      return recipe.utensilIds.some((utensilId) => utensilId.equals(utensil.id))
-    })
+    const utensils: RecipeDetailsUtensil[] = []
+
+    for (const link of recipe.utensilLinks) {
+      const utensil = this.utensilsRepository.items.find((item) =>
+        item.id.equals(link.utensilId),
+      )
+
+      if (!utensil) {
+        continue
+      }
+
+      utensils.push({
+        id: utensil.id,
+        name: utensil.name,
+        optional: link.optional,
+      })
+    }
+
+    return utensils
   }
 
   private compareRecipesForSearch(

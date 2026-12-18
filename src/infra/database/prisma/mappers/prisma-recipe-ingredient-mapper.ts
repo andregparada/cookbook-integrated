@@ -19,6 +19,7 @@ export class PrismaRecipeIngredientMapper {
         unit: mapMeasurementUnitToDomain(raw.unit),
         position: raw.position,
         note: raw.note,
+        optional: raw.optional,
       },
       new UniqueEntityID(raw.id),
     )
@@ -35,6 +36,7 @@ export class PrismaRecipeIngredientMapper {
       unit: mapMeasurementUnitToPrisma(recipeingredient.unit),
       position: recipeingredient.position,
       note: recipeingredient.note,
+      optional: recipeingredient.optional,
     }
   }
 }

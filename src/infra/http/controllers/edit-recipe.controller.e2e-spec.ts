@@ -57,7 +57,7 @@ describe('Edit recipe (E2E)', () => {
 
     const recipe = await recipeFactory.makePrismaRecipe({
       authorId: user.id,
-      utensilIds: [utensil.id],
+      utensilLinks: [{ utensilId: utensil.id, optional: false }],
     })
 
     const recipeId = recipe.id.toString()
@@ -80,7 +80,7 @@ describe('Edit recipe (E2E)', () => {
       include: {
         tags: true,
         ingredients: true,
-        utensils: true,
+        recipeUtensils: true,
       },
     })
 
@@ -92,9 +92,9 @@ describe('Edit recipe (E2E)', () => {
     expect(recipeOnDatabase?.ingredients).toHaveLength(
       editRecipeBody.recipeIngredients.length,
     )
-    expect(recipeOnDatabase?.utensils).toEqual([
+    expect(recipeOnDatabase?.recipeUtensils).toEqual([
       expect.objectContaining({
-        id: utensil.id.toString(),
+        utensilId: utensil.id.toString(),
       }),
     ])
   })

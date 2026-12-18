@@ -23,6 +23,7 @@ export class RecipeDetailsPresenter {
       utensils: recipeDetails.utensils.map((utensil) => ({
         id: utensil.id.toString(),
         name: utensil.name,
+        optional: utensil.optional,
       })),
       recipeIngredients: recipeDetails.recipeIngredients.map((item) => ({
         id: item.id.toString(),
@@ -31,6 +32,7 @@ export class RecipeDetailsPresenter {
         unit: item.unit,
         position: item.position,
         note: item.note,
+        optional: item.optional,
       })),
       createdAt: recipeDetails.createdAt,
       updatedAt: recipeDetails.updatedAt,

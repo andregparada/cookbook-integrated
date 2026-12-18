@@ -13,7 +13,11 @@ import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-r
 import { validateRecipeContentForPersist } from '../services/validate-recipe-content-for-persist'
 import { RecipeInstructions } from '@/domain/enterprise/entities/value-objects/recipe-instructions'
 import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
-import { RecipeUtensilNames } from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
+import {
+  RecipeUtensilNames,
+  RecipeUtensilPayload,
+  toRecipeUtensilNameInputs,
+} from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
 
 import { RecipesRepository } from '../repositories/recipes-repository'
 import {
@@ -31,7 +35,7 @@ export interface CreateRecipeUseCaseRequest {
   servings?: number | null
   difficultyLevel?: DifficultyLevel | null
   tags?: string[]
-  utensils?: string[]
+  utensils?: RecipeUtensilPayload[]
   recipeIngredients?: RecipeIngredientInput[]
 }
 
@@ -79,7 +83,9 @@ export class CreateRecipeUseCase {
       return left(tagNamesResult.value)
     }
 
-    const utensilNamesResult = RecipeUtensilNames.create(utensils)
+    const utensilNamesResult = RecipeUtensilNames.create(
+      toRecipeUtensilNameInputs(utensils),
+    )
 
     if (utensilNamesResult.isLeft()) {
       return left(utensilNamesResult.value)
@@ -91,7 +97,7 @@ export class CreateRecipeUseCase {
       tagNamesResult.value,
     )
 
-    const utensilIds = await this.catalogResolver.resolveUtensilIds(
+    const utensilLinks = await this.catalogResolver.resolveUtensilLinks(
       utensilNamesResult.value,
     )
 
@@ -118,7 +124,7 @@ export class CreateRecipeUseCase {
         servings,
         difficultyLevel,
         tagsIds,
-        utensilIds,
+        utensilLinks,
         ingredients: new RecipeIngredientList(recipeIngredientEntities),
       },
       recipeId,

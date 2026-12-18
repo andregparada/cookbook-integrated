@@ -444,7 +444,7 @@ describe('Search recipes (E2E)', () => {
       name: 'Pressure Cooker Stew',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
-      utensilIds: [pressureCooker.id],
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
     })
 
     await recipeFactory.makePrismaRecipe({

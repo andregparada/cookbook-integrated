@@ -11,7 +11,7 @@ import {
 
 type PrismaRecipeWithCatalogIds = PrismaRecipe & {
   tags?: { id: string }[]
-  utensils?: { id: string }[]
+  recipeUtensils?: { utensilId: string; optional: boolean }[]
 }
 
 export class PrismaRecipeMapper {
@@ -31,8 +31,11 @@ export class PrismaRecipeMapper {
         publishedAt: raw.publishedAt,
         deletedAt: raw.deletedAt,
         tagsIds: raw.tags?.map((tag) => new UniqueEntityID(tag.id)) ?? [],
-        utensilIds:
-          raw.utensils?.map((utensil) => new UniqueEntityID(utensil.id)) ?? [],
+        utensilLinks:
+          raw.recipeUtensils?.map((link) => ({
+            utensilId: new UniqueEntityID(link.utensilId),
+            optional: link.optional,
+          })) ?? [],
         createdAt: raw.createdAt,
         updatedAt: raw.updatedAt,
       },

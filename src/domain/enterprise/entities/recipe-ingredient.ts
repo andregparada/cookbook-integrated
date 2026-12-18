@@ -1,5 +1,6 @@
 import { Entity } from '@/core/entities/entity'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
+import { Optional } from '@/core/types/optional'
 
 export enum MeasurementUnit {
   GRAM = 'gram',
@@ -39,6 +40,7 @@ export interface RecipeIngredientProps {
   unit: MeasurementUnit
   position: number
   note: string | null
+  optional: boolean
 }
 
 export class RecipeIngredient extends Entity<RecipeIngredientProps> {
@@ -66,14 +68,27 @@ export class RecipeIngredient extends Entity<RecipeIngredientProps> {
     return this.props.note
   }
 
+  get optional() {
+    return this.props.optional
+  }
+
   hasValidMeasurement(): boolean {
     return this.unit === MeasurementUnit.TO_TASTE
       ? this.amount === null
       : this.amount !== null && this.amount > 0
   }
 
-  static create(props: RecipeIngredientProps, id?: UniqueEntityID) {
-    const recipeIngredient = new RecipeIngredient(props, id)
+  static create(
+    props: Optional<RecipeIngredientProps, 'optional'>,
+    id?: UniqueEntityID,
+  ) {
+    const recipeIngredient = new RecipeIngredient(
+      {
+        ...props,
+        optional: props.optional ?? false,
+      },
+      id,
+    )
     return recipeIngredient
   }
 }

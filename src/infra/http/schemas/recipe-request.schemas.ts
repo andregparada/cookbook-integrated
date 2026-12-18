@@ -9,8 +9,24 @@ export const recipeTagsSchema = z
   .array(z.string().trim().min(1).max(CatalogDisplayName.MAX_LENGTH_TAG))
   .optional()
 
-export const recipeUtensilsSchema = z
-  .array(z.string().trim().min(1).max(CatalogDisplayName.MAX_LENGTH_UTENSIL))
+const recipeUtensilNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(CatalogDisplayName.MAX_LENGTH_UTENSIL)
+
+export const recipeUtensilsSchema = z.array(recipeUtensilNameSchema).optional()
+
+export const createRecipeUtensilsSchema = z
+  .array(
+    z.union([
+      recipeUtensilNameSchema,
+      z.object({
+        name: recipeUtensilNameSchema,
+        optional: z.boolean().optional(),
+      }),
+    ]),
+  )
   .optional()
 
 const recipeIngredientBodySchema = z.object({
@@ -20,7 +36,10 @@ const recipeIngredientBodySchema = z.object({
   note: z.string().trim().max(200).nullish(),
 })
 
-export const createRecipeIngredientBodySchema = recipeIngredientBodySchema
+export const createRecipeIngredientBodySchema =
+  recipeIngredientBodySchema.extend({
+    optional: z.boolean().optional(),
+  })
 
 export const editRecipeIngredientBodySchema = recipeIngredientBodySchema.extend(
   {

@@ -238,7 +238,7 @@ describe('Edit Recipe', () => {
     const newRecipe = makeRecipe(
       {
         authorId: new UniqueEntityID('author-1'),
-        utensilIds: [pressureCooker.id],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       },
       new UniqueEntityID('recipe-1'),
     )
@@ -255,8 +255,11 @@ describe('Edit Recipe', () => {
 
     expect(result.isRight()).toBe(true)
     expect(inMemoryUtensilsRepository.items).toHaveLength(2)
-    expect(inMemoryRecipesRepository.items[0].utensilIds).toEqual([
-      inMemoryUtensilsRepository.items[1].id,
+    expect(inMemoryRecipesRepository.items[0].utensilLinks).toEqual([
+      {
+        utensilId: inMemoryUtensilsRepository.items[1].id,
+        optional: false,
+      },
     ])
     expect(inMemoryRecipesRepository.items[0].authorId.toString()).toBe(
       'author-1',
@@ -270,7 +273,7 @@ describe('Edit Recipe', () => {
     const newRecipe = makeRecipe(
       {
         authorId: new UniqueEntityID('author-1'),
-        utensilIds: [pressureCooker.id],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       },
       new UniqueEntityID('recipe-1'),
     )
@@ -286,7 +289,7 @@ describe('Edit Recipe', () => {
     )
 
     expect(result.isRight()).toBe(true)
-    expect(inMemoryRecipesRepository.items[0].utensilIds).toHaveLength(0)
+    expect(inMemoryRecipesRepository.items[0].utensilLinks).toHaveLength(0)
     expect(inMemoryUtensilsRepository.items).toHaveLength(1)
   })
 
@@ -297,7 +300,7 @@ describe('Edit Recipe', () => {
     const newRecipe = makeRecipe(
       {
         authorId: new UniqueEntityID('author-1'),
-        utensilIds: [pressureCooker.id],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       },
       new UniqueEntityID('recipe-1'),
     )
@@ -317,8 +320,8 @@ describe('Edit Recipe', () => {
     )
 
     expect(result.isRight()).toBe(true)
-    expect(inMemoryRecipesRepository.items[0].utensilIds).toEqual([
-      pressureCooker.id,
+    expect(inMemoryRecipesRepository.items[0].utensilLinks).toEqual([
+      { utensilId: pressureCooker.id, optional: false },
     ])
     expect(inMemoryRecipesRepository.items[0].name).toBe('Updated Name')
     expect(inMemoryUtensilsRepository.items).toHaveLength(1)
@@ -331,7 +334,7 @@ describe('Edit Recipe', () => {
     const newRecipe = makeRecipe(
       {
         authorId: new UniqueEntityID('author-1'),
-        utensilIds: [pressureCooker.id],
+        utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
       },
       new UniqueEntityID('recipe-1'),
     )
@@ -348,8 +351,8 @@ describe('Edit Recipe', () => {
 
     expect(result.isLeft()).toBe(true)
     expect(result.value).toBeInstanceOf(InvalidRecipeUtensilsError)
-    expect(inMemoryRecipesRepository.items[0].utensilIds).toEqual([
-      pressureCooker.id,
+    expect(inMemoryRecipesRepository.items[0].utensilLinks).toEqual([
+      { utensilId: pressureCooker.id, optional: false },
     ])
   })
 

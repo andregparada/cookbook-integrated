@@ -9,7 +9,7 @@ import {
   createRecipeIngredientBodySchema,
   recipeDifficultyLevelSchema,
   recipeTagsSchema,
-  recipeUtensilsSchema,
+  createRecipeUtensilsSchema,
 } from '@/infra/http/schemas/recipe-request.schemas'
 
 const createRecipeBodySchema = z.object({
@@ -21,7 +21,7 @@ const createRecipeBodySchema = z.object({
   servings: z.number().int().min(1).nullish(),
   difficultyLevel: recipeDifficultyLevelSchema,
   tags: recipeTagsSchema,
-  utensils: recipeUtensilsSchema,
+  utensils: createRecipeUtensilsSchema,
   recipeIngredients: z.array(createRecipeIngredientBodySchema).optional(),
 })
 

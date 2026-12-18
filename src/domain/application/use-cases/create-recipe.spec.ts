@@ -89,7 +89,7 @@ describe('Create Recipe', () => {
     expect(inMemoryTagsRepository.items).toHaveLength(1)
   })
 
-  it('should store zero utensil ids when the list is omitted', async () => {
+  it('should store zero utensil links when the list is omitted', async () => {
     const result = await sut.execute(
       makeCreateRecipeUseCaseRequest({ utensils: undefined }),
     )
@@ -97,7 +97,7 @@ describe('Create Recipe', () => {
     expect(result.isRight()).toBe(true)
 
     if (result.isRight()) {
-      expect(result.value.recipe.utensilIds).toHaveLength(0)
+      expect(result.value.recipe.utensilLinks).toHaveLength(0)
     }
 
     expect(inMemoryUtensilsRepository.items).toHaveLength(0)
@@ -117,8 +117,11 @@ describe('Create Recipe', () => {
     expect(inMemoryUtensilsRepository.items[0].name).toBe('Panela de Pressão')
 
     if (result.isRight()) {
-      expect(result.value.recipe.utensilIds).toEqual([
-        inMemoryUtensilsRepository.items[0].id,
+      expect(result.value.recipe.utensilLinks).toEqual([
+        {
+          utensilId: inMemoryUtensilsRepository.items[0].id,
+          optional: false,
+        },
       ])
     }
   })
@@ -133,7 +136,8 @@ describe('Create Recipe', () => {
     expect(result.isRight()).toBe(true)
 
     if (result.isRight()) {
-      expect(result.value.recipe.utensilIds).toHaveLength(1)
+      expect(result.value.recipe.utensilLinks).toHaveLength(1)
+      expect(result.value.recipe.utensilLinks[0].optional).toBe(false)
     }
 
     expect(inMemoryUtensilsRepository.items).toHaveLength(1)
@@ -283,6 +287,78 @@ describe('Create Recipe', () => {
     expect(result.value).toBeInstanceOf(InvalidRecipeTimingOrServingsError)
   })
 
+  it('should store optional as false when the ingredient line omits it', async () => {
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({
+        recipeIngredients: [
+          { name: 'Tomate', amount: 2, unit: MeasurementUnit.UNIT },
+        ],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.recipe.ingredients.getItems()[0].optional).toBe(false)
+    }
+  })
+
+  it('should persist an optional ingredient line', async () => {
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({
+        recipeIngredients: [
+          {
+            name: 'Manjericão',
+            amount: 1,
+            unit: MeasurementUnit.SPRIG,
+            optional: true,
+          },
+        ],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.recipe.ingredients.getItems()[0].optional).toBe(true)
+    }
+
+    expect(inMemoryRecipeIngredientsRepository.items[0].optional).toBe(true)
+  })
+
+  it('should keep two lines of the same ingredient when their optional flags differ', async () => {
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({
+        recipeIngredients: [
+          {
+            name: 'Manjericão',
+            amount: 1,
+            unit: MeasurementUnit.SPRIG,
+            optional: false,
+          },
+          {
+            name: 'manjericao',
+            amount: 2,
+            unit: MeasurementUnit.SPRIG,
+            optional: true,
+          },
+        ],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryIngredientsRepository.items).toHaveLength(1)
+
+    if (result.isRight()) {
+      const lines = result.value.recipe.ingredients.getItems()
+
+      expect(lines).toHaveLength(2)
+      expect(lines[0].ingredientId.equals(lines[1].ingredientId)).toBe(true)
+      expect(lines[0].optional).toBe(false)
+      expect(lines[1].optional).toBe(true)
+    }
+  })
+
   it('should allow ingredients with "to taste" measurement with null amount', async () => {
     const result = await sut.execute(
       makeCreateRecipeUseCaseRequest({
@@ -298,6 +374,7 @@ describe('Create Recipe', () => {
       expect(result.value.recipe.ingredients.getItems()[0]).toMatchObject({
         amount: null,
         unit: MeasurementUnit.TO_TASTE,
+        optional: false,
       })
     }
   })

@@ -3,9 +3,37 @@ import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-r
 import { CatalogDisplayName } from './catalog-display-name'
 import { NormalizedName } from './normalized-name'
 
+export type RecipeUtensilPayload =
+  | string
+  | {
+      name: string
+      optional?: boolean
+    }
+
+export type RecipeUtensilNameInput = {
+  name: string
+  optional: boolean
+}
+
 export type RecipeUtensilName = {
   name: CatalogDisplayName
   normalizedName: NormalizedName
+  optional: boolean
+}
+
+export function toRecipeUtensilNameInputs(
+  payloads: RecipeUtensilPayload[],
+): RecipeUtensilNameInput[] {
+  return payloads.map((payload) => {
+    if (typeof payload === 'string') {
+      return { name: payload, optional: false }
+    }
+
+    return {
+      name: payload.name,
+      optional: payload.optional ?? false,
+    }
+  })
 }
 
 export class RecipeUtensilNames {
@@ -19,14 +47,14 @@ export class RecipeUtensilNames {
   }
 
   static create(
-    values: string[],
+    values: RecipeUtensilNameInput[],
   ): Either<InvalidRecipeUtensilsError, RecipeUtensilNames> {
     const issues: string[] = []
-    const seenNormalizedNames = new Set<string>()
+    const indexByNormalizedName = new Map<string, number>()
     const items: RecipeUtensilName[] = []
 
     for (const [index, rawValue] of values.entries()) {
-      const nameResult = CatalogDisplayName.createFromText(rawValue, {
+      const nameResult = CatalogDisplayName.createFromText(rawValue.name, {
         maxLength: CatalogDisplayName.MAX_LENGTH_UTENSIL,
       })
 
@@ -41,13 +69,24 @@ export class RecipeUtensilNames {
       const normalizedName = NormalizedName.createFromText(
         name.normalizationSource,
       )
+      const existingIndex = indexByNormalizedName.get(normalizedName.value)
 
-      if (seenNormalizedNames.has(normalizedName.value)) {
+      if (existingIndex !== undefined) {
+        if (!rawValue.optional) {
+          items[existingIndex] = {
+            ...items[existingIndex],
+            optional: false,
+          }
+        }
         continue
       }
 
-      seenNormalizedNames.add(normalizedName.value)
-      items.push({ name, normalizedName })
+      indexByNormalizedName.set(normalizedName.value, items.length)
+      items.push({
+        name,
+        normalizedName,
+        optional: rawValue.optional,
+      })
     }
 
     if (items.length > RecipeUtensilNames.MAX_UTENSILS) {

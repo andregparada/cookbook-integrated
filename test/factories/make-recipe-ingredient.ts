@@ -17,6 +17,7 @@ export function makeRecipeIngredient(
       unit: MeasurementUnit.CUP,
       position: 0,
       note: null,
+      optional: false,
       ...override,
     },
     id,

@@ -41,9 +41,10 @@ export class PrismaRecipesRepository implements RecipesRepository {
             id: true,
           },
         },
-        utensils: {
+        recipeUtensils: {
           select: {
-            id: true,
+            utensilId: true,
+            optional: true,
           },
         },
       },
@@ -65,7 +66,11 @@ export class PrismaRecipesRepository implements RecipesRepository {
       include: {
         author: true,
         tags: true,
-        utensils: true,
+        recipeUtensils: {
+          include: {
+            utensil: true,
+          },
+        },
         ingredients: {
           orderBy: {
             position: 'asc',
@@ -166,7 +171,11 @@ export class PrismaRecipesRepository implements RecipesRepository {
       )
 
       await this.syncRecipeTags(transaction, recipeId, recipe.tagsIds)
-      await this.syncRecipeUtensils(transaction, recipeId, recipe.utensilIds)
+      await this.syncRecipeUtensilLinks(
+        transaction,
+        recipeId,
+        recipe.utensilLinks,
+      )
     })
   }
 
@@ -208,9 +217,14 @@ export class PrismaRecipesRepository implements RecipesRepository {
           createdAt,
           updatedAt,
           tags: this.tagsSetInput(recipe.tagsIds),
-          utensils: this.utensilsSetInput(recipe.utensilIds),
         },
       })
+
+      await this.syncRecipeUtensilLinks(
+        transaction,
+        recipeId,
+        recipe.utensilLinks,
+      )
 
       await this.createRecipeIngredients(
         transaction,
@@ -239,16 +253,6 @@ export class PrismaRecipesRepository implements RecipesRepository {
     }
   }
 
-  private utensilsSetInput(
-    utensilIds: UniqueEntityID[],
-  ): Prisma.UtensilUpdateManyWithoutRecipesNestedInput {
-    return {
-      set: utensilIds.map((utensilId) => ({
-        id: utensilId.toString(),
-      })),
-    }
-  }
-
   private async syncRecipeTags(
     transaction: Prisma.TransactionClient,
     recipeId: string,
@@ -264,18 +268,28 @@ export class PrismaRecipesRepository implements RecipesRepository {
     })
   }
 
-  private async syncRecipeUtensils(
+  private async syncRecipeUtensilLinks(
     transaction: Prisma.TransactionClient,
     recipeId: string,
-    utensilIds: UniqueEntityID[],
+    utensilLinks: Recipe['utensilLinks'],
   ) {
-    await transaction.recipe.update({
+    await transaction.recipeUtensil.deleteMany({
       where: {
-        id: recipeId,
+        recipeId,
       },
-      data: {
-        utensils: this.utensilsSetInput(utensilIds),
-      },
+    })
+
+    if (utensilLinks.length === 0) {
+      return
+    }
+
+    await transaction.recipeUtensil.createMany({
+      data: utensilLinks.map((link) => ({
+        id: new UniqueEntityID().toString(),
+        recipeId,
+        utensilId: link.utensilId.toString(),
+        optional: link.optional,
+      })),
     })
   }
 
@@ -424,9 +438,9 @@ export class PrismaRecipesRepository implements RecipesRepository {
 
     if (utensilMatch === UtensilMatchMode.ANY) {
       return {
-        utensils: {
+        recipeUtensils: {
           some: {
-            id: {
+            utensilId: {
               in: params.utensils,
             },
           },
@@ -436,9 +450,9 @@ export class PrismaRecipesRepository implements RecipesRepository {
 
     return {
       AND: params.utensils.map((utensilId) => ({
-        utensils: {
+        recipeUtensils: {
           some: {
-            id: utensilId,
+            utensilId,
           },
         },
       })),

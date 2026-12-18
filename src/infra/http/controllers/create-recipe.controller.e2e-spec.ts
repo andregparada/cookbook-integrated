@@ -5,6 +5,7 @@ import { INestApplication } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
+import { MeasurementUnit } from '@/domain/enterprise/entities/recipe-ingredient'
 import { CatalogDisplayName } from '@/domain/enterprise/entities/value-objects/catalog-display-name'
 import { ChefFactory } from 'test/factories/make-chef'
 import { makeCreateRecipeHttpBody } from 'test/factories/make-recipe'
@@ -78,13 +79,20 @@ describe('Create recipe (E2E)', () => {
         authorId: user.id.toString(),
       },
       include: {
-        utensils: true,
+        recipeUtensils: {
+          include: {
+            utensil: true,
+          },
+        },
       },
     })
 
-    expect(recipeOnDatabase?.utensils).toEqual([
+    expect(recipeOnDatabase?.recipeUtensils).toEqual([
       expect.objectContaining({
-        name: 'Panela de Pressão',
+        optional: false,
+        utensil: expect.objectContaining({
+          name: 'Panela de Pressão',
+        }),
       }),
     ])
 
@@ -95,9 +103,170 @@ describe('Create recipe (E2E)', () => {
     expect(detailsResponse.statusCode).toBe(200)
     expect(detailsResponse.body.recipe.utensils).toEqual([
       {
-        id: recipeOnDatabase?.utensils[0].id,
+        id: recipeOnDatabase?.recipeUtensils[0].utensil.id,
         name: 'Panela de Pressão',
+        optional: false,
       },
+    ])
+  })
+
+  test('[POST] /recipes and [GET] /recipes/:id return optional true', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+
+    const response = await request(app.getHttpServer())
+      .post('/recipes')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send(
+        makeCreateRecipeHttpBody({
+          utensils: [{ name: 'Panela de pressão', optional: true }],
+          recipeIngredients: [
+            {
+              name: 'Manjericão',
+              amount: 1,
+              unit: MeasurementUnit.SPRIG,
+              optional: true,
+            },
+          ],
+        }),
+      )
+
+    expect(response.statusCode).toBe(201)
+
+    const recipeOnDatabase = await prisma.recipe.findFirst({
+      where: {
+        authorId: user.id.toString(),
+      },
+      include: {
+        recipeUtensils: {
+          include: {
+            utensil: true,
+          },
+        },
+        ingredients: true,
+      },
+    })
+
+    expect(recipeOnDatabase?.recipeUtensils).toEqual([
+      expect.objectContaining({
+        optional: true,
+        utensil: expect.objectContaining({
+          name: 'Panela de Pressão',
+        }),
+      }),
+    ])
+    expect(recipeOnDatabase?.ingredients).toEqual([
+      expect.objectContaining({
+        optional: true,
+      }),
+    ])
+
+    const detailsResponse = await request(app.getHttpServer())
+      .get(`/recipes/${recipeOnDatabase?.id}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(detailsResponse.statusCode).toBe(200)
+    expect(detailsResponse.body.recipe.utensils).toEqual([
+      {
+        id: recipeOnDatabase?.recipeUtensils[0].utensil.id,
+        name: 'Panela de Pressão',
+        optional: true,
+      },
+    ])
+    expect(detailsResponse.body.recipe.recipeIngredients).toEqual([
+      expect.objectContaining({
+        optional: true,
+      }),
+    ])
+  })
+
+  test('[POST] /recipes with a non-boolean optional returns 400', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+
+    const response = await request(app.getHttpServer())
+      .post('/recipes')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        ...makeCreateRecipeHttpBody(),
+        recipeIngredients: [
+          {
+            name: 'Manjericão',
+            amount: 1,
+            unit: MeasurementUnit.SPRIG,
+            optional: 'yes',
+          },
+        ],
+      })
+
+    expect(response.statusCode).toBe(400)
+    expect(response.body).toMatchObject({
+      statusCode: 400,
+      message: 'Validation Failed',
+    })
+
+    const recipesOnDatabase = await prisma.recipe.findMany({
+      where: {
+        authorId: user.id.toString(),
+      },
+    })
+
+    expect(recipesOnDatabase).toHaveLength(0)
+  })
+
+  test('[POST] /recipes/:id/publish keeps optional on the recipe detail', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    const accessToken = jwt.sign({ sub: user.id.toString() })
+
+    const response = await request(app.getHttpServer())
+      .post('/recipes')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send(
+        makeCreateRecipeHttpBody({
+          utensils: [{ name: 'Panela de pressão', optional: true }],
+          recipeIngredients: [
+            {
+              name: 'Tomate',
+              amount: 2,
+              unit: MeasurementUnit.UNIT,
+              optional: true,
+            },
+          ],
+        }),
+      )
+
+    expect(response.statusCode).toBe(201)
+
+    const recipeOnDatabase = await prisma.recipe.findFirst({
+      where: {
+        authorId: user.id.toString(),
+      },
+    })
+
+    const publishResponse = await request(app.getHttpServer())
+      .post(`/recipes/${recipeOnDatabase?.id}/publish`)
+      .set('Authorization', `Bearer ${accessToken}`)
+
+    expect(publishResponse.statusCode).toBe(204)
+
+    const detailsResponse = await request(app.getHttpServer()).get(
+      `/recipes/${recipeOnDatabase?.id}`,
+    )
+
+    expect(detailsResponse.statusCode).toBe(200)
+    expect(detailsResponse.body.recipe.utensils).toEqual([
+      expect.objectContaining({
+        name: 'Panela de Pressão',
+        optional: true,
+      }),
+    ])
+    expect(detailsResponse.body.recipe.recipeIngredients).toEqual([
+      expect.objectContaining({
+        optional: true,
+      }),
     ])
   })
 

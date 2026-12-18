@@ -132,7 +132,7 @@ export function makeRecipe(
       authorId: new UniqueEntityID(),
       ...makeRecipeScalars(),
       tagsIds: [],
-      utensilIds: [],
+      utensilLinks: [],
       ingredients: new RecipeIngredientList(),
       ...override,
     },
@@ -314,19 +314,19 @@ export class RecipeFactory {
       }
     }
 
-    for (const utensilId of recipe.utensilIds) {
+    for (const link of recipe.utensilLinks) {
       const existingUtensil = await this.prisma.utensil.findUnique({
-        where: { id: utensilId.toString() },
+        where: { id: link.utensilId.toString() },
       })
 
       if (!existingUtensil) {
         const utensil = Utensil.create(
           {
             name: makeCatalogDisplayNameForUtensil(
-              `utensil-${utensilId.toString()}`,
+              `utensil-${link.utensilId.toString()}`,
             ),
           },
-          utensilId,
+          link.utensilId,
         )
 
         await this.prisma.utensil.create({
@@ -343,9 +343,10 @@ export class RecipeFactory {
             id: tagId.toString(),
           })),
         },
-        utensils: {
-          connect: recipe.utensilIds.map((utensilId) => ({
-            id: utensilId.toString(),
+        recipeUtensils: {
+          create: recipe.utensilLinks.map((link) => ({
+            utensilId: link.utensilId.toString(),
+            optional: link.optional,
           })),
         },
       },
@@ -380,6 +381,7 @@ export class RecipeFactory {
           unit: recipeIngredient.unit,
           position: recipeIngredient.position,
           note: recipeIngredient.note,
+          optional: recipeIngredient.optional,
         },
         recipeIngredient.id,
       )

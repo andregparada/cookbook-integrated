@@ -92,10 +92,10 @@ model Recipe {
   updatedAt        DateTime?        @updatedAt @map("updated_at")
   authorId         String           @map("author_id")
 
-  author      User               @relation(fields: [authorId], references: [id])
-  tags        Tag[]
-  utensils    Utensil[]
-  ingredients RecipeIngredient[]
+  author         User               @relation(fields: [authorId], references: [id])
+  tags           Tag[]
+  recipeUtensils RecipeUtensil[]
+  ingredients    RecipeIngredient[]
 
   @@index([authorId])
   @@map("recipes")
@@ -118,7 +118,7 @@ model Utensil {
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime? @updatedAt @map("updated_at")
 
-  recipes Recipe[]
+  recipeUtensils RecipeUtensil[]
 
   @@map("utensils")
 }
@@ -141,12 +141,27 @@ model RecipeIngredient {
   unit         MeasurementUnit
   position     Int
   note         String?
+  optional     Boolean         @default(false)
 
   recipe     Recipe     @relation(fields: [recipeId], references: [id])
   ingredient Ingredient @relation(fields: [ingredientId], references: [id])
 
   @@index([recipeId, position])
   @@map("recipe_ingredients")
+}
+
+model RecipeUtensil {
+  id        String  @id @default(uuid())
+  recipeId  String  @map("recipe_id")
+  utensilId String  @map("utensil_id")
+  optional  Boolean @default(false)
+
+  recipe  Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  utensil Utensil @relation(fields: [utensilId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([recipeId, utensilId])
+  @@index([utensilId])
+  @@map("recipe_utensils")
 }
 
 model Avatar {

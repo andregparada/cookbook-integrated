@@ -68,7 +68,7 @@ describe('Delete recipe (E2E)', () => {
 
     const recipe = await recipeFactory.makePrismaRecipe({
       authorId: user.id,
-      utensilIds: [utensil.id],
+      utensilLinks: [{ utensilId: utensil.id, optional: false }],
     })
 
     const deleteResponse = await request(app.getHttpServer())
@@ -90,11 +90,11 @@ describe('Delete recipe (E2E)', () => {
         id: recipe.id.toString(),
       },
       include: {
-        utensils: true,
+        recipeUtensils: true,
       },
     })
 
     expect(recipeOnDatabase?.deletedAt).toBeTruthy()
-    expect(recipeOnDatabase?.utensils).toHaveLength(1)
+    expect(recipeOnDatabase?.recipeUtensils).toHaveLength(1)
   })
 })

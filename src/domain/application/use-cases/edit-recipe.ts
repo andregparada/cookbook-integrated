@@ -28,7 +28,10 @@ import { InvalidRecipeTagsError } from '@/domain/enterprise/errors/invalid-recip
 import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-recipe-utensils-error'
 import { RecipeInstructions } from '@/domain/enterprise/entities/value-objects/recipe-instructions'
 import { RecipeTagNames } from '@/domain/enterprise/entities/value-objects/recipe-tag-names'
-import { RecipeUtensilNames } from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
+import {
+  RecipeUtensilNames,
+  toRecipeUtensilNameInputs,
+} from '@/domain/enterprise/entities/value-objects/recipe-utensil-names'
 
 export interface EditRecipeUseCaseRequest {
   recipeId: string
@@ -152,16 +155,18 @@ export class EditRecipeUseCase {
       )
     }
 
-    let resolvedUtensilIds: UniqueEntityID[] | undefined
+    let resolvedUtensilLinks: Recipe['utensilLinks'] | undefined
 
     if (utensils !== undefined) {
-      const utensilNamesResult = RecipeUtensilNames.create(utensils)
+      const utensilNamesResult = RecipeUtensilNames.create(
+        toRecipeUtensilNameInputs(utensils),
+      )
 
       if (utensilNamesResult.isLeft()) {
         return left(utensilNamesResult.value)
       }
 
-      resolvedUtensilIds = await this.catalogResolver.resolveUtensilIds(
+      resolvedUtensilLinks = await this.catalogResolver.resolveUtensilLinks(
         utensilNamesResult.value,
       )
     }
@@ -175,7 +180,7 @@ export class EditRecipeUseCase {
       servings,
       difficultyLevel,
       tagsIds: resolvedTagsIds,
-      utensilIds: resolvedUtensilIds,
+      utensilLinks: resolvedUtensilLinks,
       ingredients: recipeIngredientList,
     })
 
