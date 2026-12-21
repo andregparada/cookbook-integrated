@@ -100,7 +100,7 @@ Falhas **esperadas** (não encontrado, não autorizado, receita não publicável
 
 `Recipe` é `AggregateRoot`. Filhos:
 
-- `RecipeIngredientList` (`WatchedList`): linhas de ingrediente com `position`, `note`, `amount`, `unit`.
+- `RecipeIngredientList` (`WatchedList`): linhas de ingrediente com `position`, `note`, `amount`, `unit`, `optional` (default `false`).
 - `tagsIds: UniqueEntityID[]` (N:N com catálogo global `Tag`).
 
 O **repositório** persiste o grafo em **transação** (create/update/delete de ingredientes + set de tags). Use case não faz loop de persistência.
@@ -149,23 +149,23 @@ Presenters na infra formatam a resposta (ex.: labels pt-BR de unidade em `src/in
 ## Regras de negócio que já estão no código
 
 - Receita nasce **DRAFT** (só o autor vê). Publicar é ato explícito → **PUBLISHED** (`publishedAt` na primeira publicação).
-- Publicar exige: `name` não vazio, `instructions` não vazio, ≥ 1 ingrediente. Senão `RecipeNotPublishableError`. Rascunho pode estar incompleto.
+- Publicar exige: `name` não vazio, `instructions` não vazio, ≥ 1 linha de ingrediente com `optional = false`. Senão `RecipeNotPublishableError`. Rascunho pode estar incompleto, inclusive só com linhas opcionais.
 - Soft delete: `deletedAt`; leitura e busca tratam como 404 / ausente, inclusive para o autor.
 - Slug gerado no create a partir do nome; **imutável**. URL canônica `{id}-{slug}`; roteamento pelo **id**.
 - Tempos e porções: `null` = não informado; `0` em tempo = etapa realmente ausente; `servings` se informado ≥ 1.
 - `instructions`: texto livre, `\r\n`→`\n`, máx. 10.000 chars. Sem entidade `RecipeStep`.
 - Tags: opcionais, máx. 10, máx. 50 chars, dedup por `normalizedName`. Sem entidade `Category`.
-- Utensílios: opcionais, máx. 10, máx. 50 caracteres, dedup por `normalizedName`. Omitir `utensils` na edição preserva; o detalhe expõe `{ id, name }`.
+- Utensílios: máx. 10, máx. 50 caracteres, dedup por `normalizedName`. O payload aceita string (obrigatório) ou `{ name, optional? }`. Omitir `utensils` na edição preserva vínculos e flags; o detalhe expõe `{ id, name, optional }`.
 - Unidades: enum `MeasurementUnit`. Se `TO_TASTE`, `amount` deve ser `null`.
-- Edição de ingredientes: payload é o **estado desejado completo** (MF-09): id existente atualiza; sem id cria; omitido remove. Omitir o campo `tags` no edit **preserva** as tags.
+- Edição de ingredientes: payload é o **estado desejado completo** (MF-09): id existente atualiza; sem id cria; omitido remove. Cada linha leva `optional` (default `false`). Omitir o campo `tags` no edit **preserva** as tags.
 - Busca: `GET /recipes` com paginação (`page` default 1, `perPage` default 20, máx. 50). Escopos: `global` (PUBLISHED, anônimo ok) e `mine` (JWT, inclui DRAFT). Filtros combinam por **AND**.
 - Read models de lista (não o agregado): `RecipeCatalogCard`, `RecipeAuthorWorkspaceItem`, `RecipeSearchResultItem` (união `RecipeListItem`). Detalhe de página: `RecipeDetails`.
-- Implementado na busca hoje: scopes, paginação, `query` (substring em name/description, case-insensitive), `ingredients[]` + `ingredientMatch` ALL/ANY, `excludeIngredients[]` (NOT ANY; precedência sobre inclusão quando o mesmo ingrediente aparece nas duas listas), `tags[]` + `tagMatch` ALL/ANY (default ANY), `difficultyLevel` (OR entre valores informados; inválido → 400), `maxTotalTimeInMinutes` + `includeUnspecifiedTime` (soma prep+cook; ambos `null` fora do resultado salvo escape explícito), `sortBy` (`createdAtDesc` padrão, `totalTimeAsc` com ambos os tempos `null` por último, `nameAsc`, desempate `id ASC`; valor fora do enum → 400; `sortBy` sozinho não muda o read model), `authorUserName` (case-insensitive; global só `PUBLISHED`; `scope=mine` ignora o parâmetro; chef inexistente → página vazia, sem 404), `minServings` (inteiro `>= 1`; `servings` `null` fora do resultado; vale em `global` e `mine`), `utensils[]` + `utensilMatch` (default `ANY`; nome ou id sem catálogo não cria `Utensil`; `ANY` ignora o termo e, se nenhum resolve, omite o filtro; `ALL` com termo sem correspondência devolve página vazia; máx. 10; vale em `global` e `mine`). O VO `SearchRecipesCatalogFilters` **já declara** filtros ainda não ligados no Prisma/in-memory (pantry).
+- Implementado na busca hoje: scopes, paginação, `query` (substring em name/description, case-insensitive), `ingredients[]` + `ingredientMatch` ALL/ANY (presença, linha obrigatória ou opcional), `excludeIngredients[]` (remove só ingrediente obrigatório; precedência sobre inclusão quando o mesmo ingrediente aparece nas duas listas), `tags[]` + `tagMatch` ALL/ANY (default ANY), `difficultyLevel` (OR entre valores informados; inválido → 400), `maxTotalTimeInMinutes` + `includeUnspecifiedTime` (soma prep+cook; ambos `null` fora do resultado salvo escape explícito), `sortBy` (`createdAtDesc` padrão, `totalTimeAsc` com ambos os tempos `null` por último, `nameAsc`, desempate `id ASC`; valor fora do enum → 400; `sortBy` sozinho não muda o read model), `authorUserName` (case-insensitive; global só `PUBLISHED`; `scope=mine` ignora o parâmetro; chef inexistente → página vazia, sem 404), `minServings` (inteiro `>= 1`; `servings` `null` fora do resultado; vale em `global` e `mine`), `utensils[]` + `utensilMatch` (default `ANY`; só casa vínculo obrigatório; nome ou id sem catálogo não cria `Utensil`; `ANY` ignora o termo e, se nenhum resolve, omite o filtro; `ALL` com termo sem correspondência devolve página vazia; máx. 10; vale em `global` e `mine`). O VO `SearchRecipesCatalogFilters` **já declara** filtros ainda não ligados no Prisma/in-memory (pantry).
 
 ## O que ainda falta (Fase 1)
 
 - Perfil público `GET /@:userName` e listagem por autor.
-- Modo despensa (`pantryIngredients[]`, cobertura, `missingIngredients[]`).
+- Modo despensa (`pantryIngredients[]`, cobertura, `missingIngredients[]`). Contrato do MF-17: numerador, denominador e `missingIngredients[]` usam só ingrediente obrigatório (Sugestão 19, regra 13).
 - Storage de mídia (avatar/capa): `avatarId` é stub.
 
 Fora de escopo (não sugerir): Category rígida, steps como agregado, despensa persistida, nutrição, comentários, remix, feed por engajamento, Redis, segundo bounded context.

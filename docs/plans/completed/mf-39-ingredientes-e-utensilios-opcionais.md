@@ -100,7 +100,7 @@ Toda linha de `RecipeIngredient` e todo vínculo em `_RecipeToUtensil` contam co
 
 ### Fatia 5 — Busca por utensílio só casa vínculo obrigatório
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** `utensils[]` com `ANY` ou `ALL` só é satisfeito por vínculo `optional = false`. Vínculo só opcional não entra. Receita sem utensílio obrigatório fica de fora quando o filtro está aplicado. Nome ou id sem catálogo, teto de 10, default `ANY` e `utensilMatch` inválido → 400 permanecem os da Sugestão 12.m.
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 19, regra 12
 - **Dados:** sem mudança de schema
