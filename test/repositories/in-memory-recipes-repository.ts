@@ -155,15 +155,15 @@ export class InMemoryRecipesRepository implements RecipesRepository {
       }
 
       if (params.utensils && params.utensils.length > 0) {
-        const recipeUtensilIds = recipe.utensilLinks.map((link) =>
-          link.utensilId.toString(),
-        )
+        const requiredUtensilIds = recipe.utensilLinks
+          .filter((link) => link.optional === false)
+          .map((link) => link.utensilId.toString())
 
         const utensilMatch = params.utensilMatch ?? UtensilMatchMode.ANY
 
         if (
           !recipeMatchesRequiredUtensils(
-            recipeUtensilIds,
+            requiredUtensilIds,
             params.utensils,
             utensilMatch,
           )

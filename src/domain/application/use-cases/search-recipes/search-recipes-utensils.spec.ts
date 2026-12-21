@@ -422,4 +422,127 @@ describe('Search Recipes — utensils', () => {
       expect(result.value.result.items[0].name).toBe('Published Bean Stew')
     }
   })
+
+  it('should return a recipe whose utensil link is required in ANY mode and leave out an optional-only link', async () => {
+    const pressureCooker = await seedUtensil('Pressure cooker')
+    const skillet = await seedUtensil('Skillet')
+
+    await seedPublishedRecipe(ctx, {
+      name: 'Pressure Cooker Stew',
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
+    })
+    await seedPublishedRecipe(ctx, {
+      name: 'Optional Pressure Cooker Stew',
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: true }],
+    })
+    await seedPublishedRecipe(ctx, {
+      name: 'Skillet Steak',
+      utensilLinks: [{ utensilId: skillet.id, optional: false }],
+    })
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      utensils: ['pressure-cooker'],
+      utensilMatch: UtensilMatchMode.ANY,
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Pressure Cooker Stew')
+    }
+  })
+
+  it('should return a recipe that requires every utensil in ALL mode and leave out a recipe whose link is only optional', async () => {
+    const pressureCooker = await seedUtensil('Pressure cooker')
+    const skillet = await seedUtensil('Skillet')
+
+    await seedPublishedRecipe(ctx, {
+      name: 'Complete Bean Stew',
+      utensilLinks: [
+        { utensilId: pressureCooker.id, optional: false },
+        { utensilId: skillet.id, optional: false },
+      ],
+    })
+    await seedPublishedRecipe(ctx, {
+      name: 'Stew With Optional Skillet',
+      utensilLinks: [
+        { utensilId: pressureCooker.id, optional: false },
+        { utensilId: skillet.id, optional: true },
+      ],
+    })
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      utensils: ['pressure-cooker', 'skillet'],
+      utensilMatch: UtensilMatchMode.ALL,
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Complete Bean Stew')
+    }
+  })
+
+  it('should leave out a recipe that has no required utensil when the filter is applied', async () => {
+    const pressureCooker = await seedUtensil('Pressure cooker')
+
+    await seedPublishedRecipe(ctx, {
+      name: 'Optional Pressure Cooker Stew',
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: true }],
+    })
+    await seedPublishedRecipe(ctx, { name: 'Simple Rice' })
+    await seedPublishedRecipe(ctx, {
+      name: 'Pressure Cooker Stew',
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
+    })
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      utensils: ['pressure-cooker'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Pressure Cooker Stew')
+    }
+  })
+
+  it('should keep only the recipe whose utensil link is required when the utensil filter is combined with tags', async () => {
+    const pressureCooker = await seedUtensil('Pressure cooker')
+    const lunch = await seedTag('Lunch')
+
+    await seedPublishedRecipe(ctx, {
+      name: 'Pressure Cooker Lunch',
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
+      tagsIds: [lunch.id],
+    })
+    await seedPublishedRecipe(ctx, {
+      name: 'Optional Pressure Cooker Lunch',
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: true }],
+      tagsIds: [lunch.id],
+    })
+    await seedPublishedRecipe(ctx, {
+      name: 'Pressure Cooker Dinner',
+      utensilLinks: [{ utensilId: pressureCooker.id, optional: false }],
+    })
+
+    const result = await sut.execute({
+      scope: RecipeSearchScope.GLOBAL,
+      utensils: ['pressure-cooker'],
+      tags: ['lunch'],
+    })
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.result.items).toHaveLength(1)
+      expect(result.value.result.items[0].name).toBe('Pressure Cooker Lunch')
+    }
+  })
 })

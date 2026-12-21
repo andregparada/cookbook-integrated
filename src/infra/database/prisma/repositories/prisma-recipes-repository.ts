@@ -445,6 +445,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
             utensilId: {
               in: params.utensils,
             },
+            optional: false,
           },
         },
       }
@@ -455,6 +456,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
         recipeUtensils: {
           some: {
             utensilId,
+            optional: false,
           },
         },
       })),
