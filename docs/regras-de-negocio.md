@@ -399,7 +399,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 * **Contexto & Problema:** Filtros especificados isoladamente não definem o que acontece quando o usuário combina vários — nem o que acontece quando nenhum é informado, ou quando um filtro é informado vazio. Também falta definir qual shape de dados cada listagem expõe: o card do catálogo (foto, título, excerpt, tags) difere de “minhas receitas” (status de rascunho) e de resultados de busca filtrada (tempos, dificuldade, metadados de despensa).
 * **Análise de Domínio:** A busca é uma consulta declarativa: cada filtro estreita o conjunto de resultados. Composição por AND lógico é o modelo mental esperado pelo usuário ("massa, vegetariana, até 30 minutos"). O contrato único de parâmetros permite que o port de repositório seja honrado igualmente pelo Prisma e pelo in-memory (Liskov). Read models seguem o padrão do projeto de referência (`QuestionDetails` vs `CommentWithAuthor`): **um value object por contexto de exibição**, não um único payload genérico que antecipa todos os campos possíveis. O agregado `Recipe` e `RecipeDetails` (página da receita) permanecem separados das listas.
 * **Regras de Negócio Formalizadas:**
-  1. **Combinação por AND lógico:** Todos os filtros informados são aplicados simultaneamente; um resultado só é retornado se satisfizer todos eles. A semântica `ALL`/`ANY` (12.d, 12.f) vale **dentro** de um filtro, nunca entre filtros distintos. Ex.: `ingredients[]=tomilho&ingredients[]=alecrim` + `difficultyLevel=EASY` + `maxTotalTimeInMinutes=60` exige as três condições.
+  1. **Combinação por AND lógico:** Todos os filtros informados são aplicados simultaneamente; um resultado só é retornado se satisfizer todos eles. A semântica `ALL`/`ANY` (12.d, 12.f) vale **dentro** de um filtro, nunca entre filtros distintos. Ex.: `ingredients[]=tomilho&ingredients[]=alecrim` + `difficultyLevel=easy` + `maxTotalTimeInMinutes=60` exige as três condições.
   2. **Busca sem filtros:** Requisição sem nenhum filtro é válida e retorna o catálogo do escopo vigente, ordenado e paginado (Sugestões 12.j e 13).
   3. **Filtros ausentes vs. vazios:** Parâmetro omitido significa "sem restrição". Lista informada vazia é tratada como omitida, não como "nenhum resultado".
   4. **Contrato único de entrada:** Todos os parâmetros de 12.a–12.l formam `SearchRecipesParams`, entrada única de `SearchRecipesUseCase` e do port `RecipesRepository.findMany` (Sugestão 13, regra 4).
@@ -476,10 +476,10 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 * **Contexto & Problema:** `difficultyLevel` já existe na entidade `Recipe`, mas não há regra de uso como critério de busca — nem definição de comportamento para múltiplos valores.
 * **Análise de Domínio:** Dificuldade é enum fechado e de baixa cardinalidade, o que torna natural a seleção múltipla na UI (checkboxes). Aceitar lista com semântica de OR interno preserva a regra de AND entre filtros distintos (12.b) sem exigir um parâmetro de modo adicional.
 * **Regras de Negócio Formalizadas:**
-  1. **Parâmetro:** `difficultyLevel` aceita um ou mais valores do enum `DifficultyLevel` (`EASY`, `MEDIUM`, `HARD`).
+  1. **Parâmetro:** `difficultyLevel` aceita um ou mais valores do enum `DifficultyLevel` (`easy`, `medium`, `hard`).
   2. **Semântica interna:** Múltiplos valores são combinados por OR (a receita satisfaz o filtro se sua dificuldade estiver entre as informadas).
   3. **Valor inválido:** Valor fora do enum é rejeitado na validação de entrada (HTTP 400), não silenciosamente ignorado.
-  4. **Tradução na fronteira:** O contrato público usa os valores de domínio em maiúsculas; a conversão para a representação do Prisma (`Easy` / `Medium` / `Hard`) permanece em `enum-mappers.ts`.
+  4. **Tradução na fronteira:** O contrato público usa os valores de domínio em minúsculas, na entrada e na resposta; a conversão para a representação do Prisma (`Easy` / `Medium` / `Hard`) permanece em `enum-mappers.ts`.
 
 ---
 
@@ -589,7 +589,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ---
 
-#### Sugestão 14: Busca "O Que Eu Posso Cozinhar" (Modo Despensa)
+#### Sugestão 14: Busca "O Que Eu Posso Cozinhar" (Modo Despensa) ✅
 
 * **Contexto & Problema:** Usuários frequentemente querem saber quais receitas podem fazer com os ingredientes que têm em casa — inclusive “só com o que tenho, sem ir ao mercado”. Isso difere de busca por ingrediente específico (12.d), que apenas exige que a receita *contenha* os ingredientes informados, mesmo que precise de outros além da lista. Sem regra fechada, ficavam indefinidos o termo fora do catálogo, o corte sem lista e o padrão da consulta: ranking aberto devolvia o catálogo inteiro, inclusive receita com cobertura 0%.
 * **Análise de Domínio:** A jornada principal é “não quero sair de casa”: dada a lista do que o usuário tem, só entram receitas cujos ingredientes obrigatórios estão todos na despensa. Resultado vazio é resposta correta. Ver o que falta comprar é uma segunda pergunta, explícita; o backend não mistura os dois conjuntos nem infere fallback. `coveragePercent` descreve o quão perto a receita está. O corte da segunda consulta é quantos ingredientes obrigatórios faltam, porque “falta 1” é a decisão de compra, seja a receita curta ou longa. Percentual não é filtro. A busca não cria `Ingredient`. Termo fora do catálogo é inerte: nenhuma receita publicada o usa. **Não** cria estoque ou despensa persistida na Fase 1 — é parâmetro de consulta, não entidade. Resultados usam `RecipeSearchResultItem` (12.b) com metadados de cobertura. Alternativas parciais (“faltam 1 ou 2 ingredientes”) saem de `maxMissingIngredients` e `missingIngredients[]`, não de `ingredients[]` de 12.d.
@@ -681,6 +681,35 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ---
 
+### Bloco G — Contrato da API
+
+#### Sugestão 20: Consistência do Contrato Público
+
+* **Contexto & Problema:** Com as regras da Fase 1 no código, o contrato HTTP ainda tem pontos que impedem ou enganam quem consome a API. Os filtros de lista são descritos aqui como `excludeIngredients[]`, mas a API só lê `excludeIngredients`: a forma com colchetes é descartada sem erro, e o usuário recebe receitas com o ingrediente que pediu para excluir. Criar receita não devolve o identificador. O detalhe da receita traz `ingredientId` sem o nome do ingrediente. A senha aceita qualquer texto, inclusive vazio.
+* **Análise de Domínio:** Esses pontos vêm antes da documentação (Sugestão 21): documentar primeiro consolidaria os defeitos como contrato. Filtro ignorado em silêncio é o caso mais grave, porque a exclusão de ingredientes é filtro de segurança percebida (12.e). A regra de senha vale para definir senha, não para entrar: quem já tem conta com senha fora da regra continua conseguindo autenticar.
+* **Regras de Negócio Formalizadas:**
+  1. **Duas grafias de lista:** Nos filtros de lista de `GET /recipes` (`ingredients`, `excludeIngredients`, `pantryIngredients`, `tags`, `utensils`, `difficultyLevel`), `nome=valor` e `nome[]=valor` são equivalentes. Se as duas vierem na mesma consulta, os valores são somados. Limites e validações valem para a lista resultante.
+  2. **Identificador na criação:** `POST /recipes` responde HTTP 201 com `recipeId`, o mesmo nome de campo usado no detalhe e nas listagens.
+  3. **Nome do ingrediente no detalhe:** Cada linha de `recipeIngredients[]` em `GET /recipes/:id` inclui `name`, o nome de exibição do catálogo, além do `ingredientId` (12.b, regra 8).
+  4. **Senha:** Mínimo de 8 caracteres, com ao menos uma letra, um número e um caractere especial. Caractere especial é qualquer um que não seja letra, número nem espaço. Não há exigência de maiúscula e minúscula.
+  5. **Onde a senha é validada:** No cadastro e na edição de perfil que informa `password`. Senha fora da regra é rejeitada (HTTP 400) e nada é salvo. Na edição, omitir `password` mantém a atual; enviar vazio é erro, não omissão. A autenticação não aplica a regra.
+
+---
+
+#### Sugestão 21: Documentação Pública da API
+
+* **Contexto & Problema:** A API não tem documentação navegável. Quem consome depende de ler o código ou este documento.
+* **Análise de Domínio:** Documentação escrita à parte envelhece e passa a contradizer a API. Ela deve sair das mesmas definições que validam as requisições, e a falta de documentação numa rota deve ser detectada automaticamente.
+* **Regras de Negócio Formalizadas:**
+  1. **Cobertura:** Todas as rotas HTTP são documentadas no formato OpenAPI, com página navegável.
+  2. **Fonte única:** Os parâmetros e corpos documentados derivam das mesmas definições usadas na validação de entrada. Não há descrição paralela mantida à mão.
+  3. **Conteúdo por rota:** Finalidade, entrada, autenticação (pública, obrigatória ou opcional), resposta de sucesso e erros possíveis.
+  4. **Grafia de lista:** A documentação apresenta os filtros de lista sem colchetes; a outra grafia continua aceita (Sugestão 20, regra 1).
+  5. **Rota sem documentação:** A verificação automatizada falha quando uma rota não está documentada.
+  6. **Em aberto:** Se a página fica acessível em produção. Decidir ao planejar o MF-41.
+
+---
+
 ## 4. Tabela Resumida de Decisões do Domínio
 
 | Entidade / Recurso | Decisão de Produto | Justificativa de Negócio |
@@ -702,6 +731,8 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | **Listagem / busca** | Read models por contexto (`RecipeCatalogCard`, `RecipeAuthorWorkspaceItem`, `RecipeSearchResultItem`); filtros combinados (12.c–12.l); paginação | Card de catálogo vs gestão vs resultados filtrados; diferencial da Fase 1 |
 | **Modo despensa** | `pantryIngredients[]` no padrão só cobertura total; `maxMissingIngredients` só na segunda consulta; `coveragePercent` e `missingIngredients[]` no item; distinto de `ingredients[]` (12.d) | “O que cozinho com o que tenho” vs “receitas que usam X” |
 | **Perfil público** | `/chefs/:userName` + `RecipeCatalogCard` paginado | Descoberta e compartilhamento |
+| **Senha do chef** | Mínimo de 8 caracteres, com letra, número e caractere especial; exigida ao definir, não ao autenticar | Proteção da conta sem bloquear quem já tem cadastro |
+| **Contrato da API** | Corrigir o contrato (Sugestão 20) antes de documentar em OpenAPI (Sugestão 21) | Documentar antes consolidaria os defeitos |
 
 ---
 
@@ -731,19 +762,28 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | `Utensil` / associação na receita     | ~~Não existe~~ Catálogo global `Utensil` e N:N na receita; create/edit; `RecipeDetails.utensils`                                                                                                                                                                                                                                                                          | Catálogo global + N:N (Sugestão 18); create/edit; `RecipeDetails`                                                                                                 | **MF-37** ✅; **MF-38** ✅ (12.m)                                                                                                                                                                        |
 | Ingrediente / utensílio `optional`    | ~~Toda linha e todo vínculo contam como obrigatórios; `excludeIngredients[]` remove por presença~~ `optional` na linha e no vínculo (padrão `false`); exclusão e 12.m usam só o obrigatório; `ingredients[]` segue por presença; publicar exige uma linha obrigatória                                                                                                    | `optional` no vínculo (padrão `false`); exclusão, 12.m e despensa usam só o obrigatório; `ingredients[]` segue por presença; publicar exige uma linha obrigatória | **MF-39** ✅                                                                                                                                                                                            |
 | Perfil público                        | ~~Não existe~~ `GET /chefs/:userName` (`ChefPublicProfile`) e `GET /chefs/:userName/recipes` (`RecipeCatalogCard` paginado); 404 se o `userName` não identifica um chef                                                                                                                                     | Perfil público e listagem `PUBLISHED` paginada pelas duas rotas                                                                                                   | **MF-15** ✅                                                                                                                                                                                            |
+| Modo despensa                         | ~~Não existe~~ `GET /recipes?pantryIngredients=` no padrão só cobertura total; `maxMissingIngredients` na segunda consulta; item com `coveragePercent` inteiro e `missingIngredients[]` `{ id, name }`; só ingrediente obrigatório; termo sem catálogo ignorado; modificador sem lista ignorado; sem `minCoveragePercent` | Sugestão 14: `pantryIngredients[]` (padrão: cobertura total), `maxMissingIngredients`, `coveragePercent` e `missingIngredients[]`                                  | **MF-17** ✅                                                                                                                                                                                            |
+| Consistência do contrato HTTP         | Filtro com `[]` ignorado em silêncio; `POST /recipes` sem `recipeId`; detalhe sem nome do ingrediente; senha sem regra | Sugestão 20 | **MF-40** |
+| Documentação da API (entradas)        | Não existe | Sugestão 21: OpenAPI de todas as rotas, com entradas, autenticação e página navegável | **MF-41** |
+| Documentação da API (respostas)       | Não existe | Sugestão 21: respostas, erros e verificação de rota sem documentação | **MF-42** |
 | Autoria de receita                    | `EditRecipe` usava `authorId` como ator; Prisma `save` reescrevia `authorId`                                                                                                                                                                                                                                                                                              | `actorId` na edição; `authorId` omitido no update                                                                                                                 | **MF-18** ✅                                                                                                                                                                                            |
 
 ---
 
 ## 6. Veredito e Próximos Passos
 
-Fundação (MF-01…MF-10), ciclo de vida da receita, o flag `optional` na linha e no vínculo, o perfil público (`GET /chefs/:userName` e `GET /chefs/:userName/recipes`) e os filtros de busca já entregues estão no código: escopos (12.a), read models (12.b), `query` (12.c), `ingredients[]` (12.d, por presença), `excludeIngredients[]` (12.e, só ingrediente obrigatório), `tags[]`/`tagMatch` (12.f), `difficultyLevel` (12.g), `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h), `authorUserName` (12.i), `sortBy` (12.j), `minServings` (12.l), `utensils[]` (12.m, só vínculo obrigatório) e paginação. Planos concluídos ficam em [`docs/plans/completed/`](plans/completed/) e no backlog da [§5](#5-inconsistências-do-código-vs-regras-backlog).
+Fundação (MF-01…MF-10), ciclo de vida da receita, o flag `optional` na linha e no vínculo, o perfil público (`GET /chefs/:userName` e `GET /chefs/:userName/recipes`), os filtros de busca já entregues e o modo despensa (`pantryIngredients[]`, padrão só cobertura total; `maxMissingIngredients`; `coveragePercent` inteiro; `missingIngredients[]`) estão no código: escopos (12.a), read models (12.b), `query` (12.c), `ingredients[]` (12.d, por presença), `excludeIngredients[]` (12.e, só ingrediente obrigatório), `tags[]`/`tagMatch` (12.f), `difficultyLevel` (12.g), `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h), `authorUserName` (12.i), `sortBy` (12.j), `minServings` (12.l), `utensils[]` (12.m, só vínculo obrigatório) e paginação. Planos concluídos ficam em [`docs/plans/completed/`](plans/completed/) e no backlog da [§5](#5-inconsistências-do-código-vs-regras-backlog).
 
-**Ainda falta (Fase 1):**
+O próximo momento é o **contrato da API** (Bloco G), antes da Fase 2. A validação de entrada continua em Zod e a resposta continua nos presenters: o projeto não usa `class-validator` nem `class-transformer`. A documentação OpenAPI será gerada a partir dos schemas Zod.
 
-| Ordem | Plano | Escopo |
-| :---: | :--- | :--- |
-| 1 | **MF-17 — Modo despensa** | `pantryIngredients[]` (padrão: cobertura total), `maxMissingIngredients`, `coveragePercent` e `missingIngredients[]` |
-Verificar os class-validators e class-transformer e documentação de api (swagger ou openapi)
+**Ainda falta**
+
+| Ordem | Plano | Entrega |
+| :---- | :---- | :------ |
+| 1 | **MF-40 — consistência do contrato** ([plano](plans/mf-40-consistencia-do-contrato.md)) | Sugestão 20 |
+| 2 | **MF-41 — OpenAPI: entradas e autenticação** (plano a escrever) | Sugestão 21, regras 1, 2 e 4; regra 3 na parte de finalidade, entrada e autenticação |
+| 3 | **MF-42 — OpenAPI: respostas e erros** (plano a escrever) | Sugestão 21, regra 5; regra 3 na parte de respostas e erros |
+
+Depois do MF-42, o passo seguinte é a Fase 2, na ordem da [Sugestão 17](#sugestão-17-fase-2-e-não-escopo-explícito).
 
 Cada plano deve seguir o [template do guia de fundação](plans/completed/plano-melhorias-fundacao.md#template-para-planos-derivados): critério de pronto (unit para regras, e2e para wiring), sem duplicar branches de use case em e2e. Os filtros da busca continuam como MFs derivados (como MF-27 e MF-28).
