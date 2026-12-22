@@ -18,10 +18,10 @@ import { makeRecipe } from 'test/factories/make-recipe'
 import { makeRecipeIngredient } from 'test/factories/make-recipe-ingredient'
 import { makeTag } from 'test/factories/make-tag'
 import { makeUtensil } from 'test/factories/make-utensil'
-import { SearchIngredientTermsResolver } from '../../services/search-ingredient-terms-resolver'
-import { SearchTagTermsResolver } from '../../services/search-tag-terms-resolver'
-import { SearchUtensilTermsResolver } from '../../services/search-utensil-terms-resolver'
-import { SearchRecipesUseCase } from './search-recipes'
+import { SearchIngredientTermsResolver } from '@/domain/application/services/search-ingredient-terms-resolver'
+import { SearchTagTermsResolver } from '@/domain/application/services/search-tag-terms-resolver'
+import { SearchUtensilTermsResolver } from '@/domain/application/services/search-utensil-terms-resolver'
+import { SearchRecipesUseCase } from '@/domain/application/use-cases/search-recipes/search-recipes'
 
 export type SearchRecipesSut = {
   inMemoryChefsRepository: InMemoryChefsRepository

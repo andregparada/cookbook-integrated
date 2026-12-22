@@ -13,7 +13,7 @@ import {
   SearchRecipesSut,
   seedIngredient as seedIngredientFromSut,
   seedTag as seedTagFromSut,
-} from './search-recipes-sut'
+} from 'test/sut/search-recipes-sut'
 
 let ctx: SearchRecipesSut
 let sut: SearchRecipesUseCase

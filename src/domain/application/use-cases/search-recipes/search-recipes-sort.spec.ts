@@ -5,7 +5,10 @@ import { SearchRecipesUseCase } from './search-recipes'
 import { RecipeStatus } from '@/domain/enterprise/entities/recipe'
 import { RecipeSearchScope } from '../../repositories/recipes-repository'
 import { RecipeSearchSortBy } from './search-recipes-params'
-import { makeSearchRecipesSut, SearchRecipesSut } from './search-recipes-sut'
+import {
+  makeSearchRecipesSut,
+  SearchRecipesSut,
+} from 'test/sut/search-recipes-sut'
 
 let ctx: SearchRecipesSut
 let sut: SearchRecipesUseCase

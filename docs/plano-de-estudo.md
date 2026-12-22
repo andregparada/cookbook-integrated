@@ -216,7 +216,7 @@ Deixe por último de propósito: mais query string, mais read models, menos inva
 | Controller | `src/infra/http/controllers/search-recipes.controller.ts` |
 | Use case | `src/domain/application/use-cases/search-recipes/search-recipes.ts` |
 | Params | `search-recipes-params.ts` (+ spec) |
-| Harness de teste | `search-recipes-sut.ts` |
+| Harness de teste | `test/sut/search-recipes-sut.ts` |
 | Spec unitário (orquestração) | `search-recipes.spec.ts` |
 | Specs por filtro | `search-recipes-query.spec.ts`, `search-recipes-ingredients.spec.ts`, `search-recipes-tags.spec.ts`, `search-recipes-difficulty.spec.ts`, `search-recipes-total-time.spec.ts`, `search-recipes-sort.spec.ts` |
 | E2E | `search-recipes.controller.e2e-spec.ts` |

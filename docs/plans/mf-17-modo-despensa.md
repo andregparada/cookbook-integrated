@@ -79,7 +79,7 @@
 
 - `src/domain/application/use-cases/search-recipes/search-recipes-params.ts` (+ spec)
 - `src/domain/application/use-cases/search-recipes/search-recipes.ts`
-- `src/domain/application/use-cases/search-recipes/search-recipes-sut.ts`
+- `test/sut/search-recipes-sut.ts`
 - `src/domain/application/use-cases/search-recipes/search-recipes-pantry.spec.ts` (novo)
 - helper de cobertura da despensa (novo, ao lado dos `recipe-*-match.ts`)
 - `src/domain/enterprise/entities/value-objects/recipe-search-result-item.ts`

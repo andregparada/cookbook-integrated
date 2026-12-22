@@ -8,7 +8,10 @@ import { UnauthenticatedError } from '@/core/errors/errors/unauthenticated-error
 import { DEFAULT_PER_PAGE } from '@/core/repositories/pagination-params'
 import { RecipeCatalogCard } from '@/domain/enterprise/entities/value-objects/recipe-catalog-card'
 import { RecipeAuthorWorkspaceItem } from '@/domain/enterprise/entities/value-objects/recipe-author-workspace-item'
-import { makeSearchRecipesSut, SearchRecipesSut } from './search-recipes-sut'
+import {
+  makeSearchRecipesSut,
+  SearchRecipesSut,
+} from 'test/sut/search-recipes-sut'
 
 let ctx: SearchRecipesSut
 let sut: SearchRecipesUseCase

@@ -6,7 +6,10 @@ import { RecipeSearchScope } from '../../repositories/recipes-repository'
 import { RecipeListReadModel } from './search-recipes-params'
 import { RecipeSearchResultItem } from '@/domain/enterprise/entities/value-objects/recipe-search-result-item'
 import { RecipeCatalogCard } from '@/domain/enterprise/entities/value-objects/recipe-catalog-card'
-import { makeSearchRecipesSut, SearchRecipesSut } from './search-recipes-sut'
+import {
+  makeSearchRecipesSut,
+  SearchRecipesSut,
+} from 'test/sut/search-recipes-sut'
 
 let ctx: SearchRecipesSut
 let sut: SearchRecipesUseCase

@@ -11,7 +11,7 @@ import {
   seedPublishedRecipe,
   seedTag as seedTagFromSut,
   seedUtensil as seedUtensilFromSut,
-} from './search-recipes-sut'
+} from 'test/sut/search-recipes-sut'
 
 let ctx: SearchRecipesSut
 let sut: SearchRecipesUseCase

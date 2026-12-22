@@ -46,7 +46,7 @@ Use the same coercion patterns as `ingredients` (string or array) when the filte
 
 ## 5. Tests
 
-Harness compartilhado: `search-recipes-sut.ts` (`makeSearchRecipesSut`, `seedChef`, `seedPublishedRecipe`, `seedIngredient`, `seedTag`).
+Harness compartilhado: `test/sut/search-recipes-sut.ts` (`makeSearchRecipesSut`, `seedChef`, `seedPublishedRecipe`, `seedIngredient`, `seedTag`).
 
 - **Unit — família do filtro:** novo caso em `search-recipes-<família>.spec.ts` (crie o arquivo se a família ainda não existir). Use o harness. Famílias atuais: `search-recipes-query.spec.ts`, `search-recipes-ingredients.spec.ts`, `search-recipes-tags.spec.ts`, `search-recipes-difficulty.spec.ts`, `search-recipes-total-time.spec.ts`, `search-recipes-sort.spec.ts`.
 - **Unit — orquestração:** `search-recipes.spec.ts` só quando a regra é escopo, paginação, read model ou short-circuit do use case — não filtro de catálogo.

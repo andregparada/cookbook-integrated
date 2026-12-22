@@ -12,7 +12,7 @@ import {
   SearchRecipesSut,
   seedChef,
   seedPublishedRecipe,
-} from './search-recipes-sut'
+} from 'test/sut/search-recipes-sut'
 
 let ctx: SearchRecipesSut
 let sut: SearchRecipesUseCase

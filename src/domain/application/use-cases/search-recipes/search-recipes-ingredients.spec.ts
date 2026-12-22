@@ -16,7 +16,7 @@ import {
   SearchRecipesSut,
   seedIngredient as seedIngredientFromSut,
   seedPublishedRecipeWithIngredientLines,
-} from './search-recipes-sut'
+} from 'test/sut/search-recipes-sut'
 
 let ctx: SearchRecipesSut
 let sut: SearchRecipesUseCase
