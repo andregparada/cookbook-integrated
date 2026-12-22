@@ -140,7 +140,6 @@ erDiagram
 - Ausência de listagem e busca estruturada (global e por autor)
 - Ausência de exclusão de receitas
 - Ausência de paginação
-- Ausência de perfil público por `userName`
 - Unidades de medida ainda são string livre
 
 ---
@@ -605,7 +604,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 ---
 
-#### Sugestão 15: Perfil Público e Listagem por Autor
+#### Sugestão 15: Perfil Público e Listagem por Autor ✅
 
 * **Contexto & Problema:** Não há endpoint ou regra para visualizar o perfil de um chef e suas receitas publicadas. O `userName` será rota pública.
 * **Análise de Domínio:** Perfil público é pré-requisito para descoberta social e compartilhamento. Deve expor apenas informações públicas e receitas `PUBLISHED`, nunca rascunhos.
@@ -718,21 +717,20 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | Nome de catálogo (`Ingredient`/`Tag`) | `name` ~~cru~~ `CatalogDisplayName` formata o `name` persistido; `normalizedName` segue a chave de dedup                                                                                                                                                                                                                                                                  | Sugestão 16: exibição canônica do catálogo                                                                                                                        | **MF-29** ✅                                                                                                                                                                                            |
 | `Utensil` / associação na receita     | ~~Não existe~~ Catálogo global `Utensil` e N:N na receita; create/edit; `RecipeDetails.utensils`                                                                                                                                                                                                                                                                          | Catálogo global + N:N (Sugestão 18); create/edit; `RecipeDetails`                                                                                                 | **MF-37** ✅; **MF-38** ✅ (12.m)                                                                                                                                                                        |
 | Ingrediente / utensílio `optional`    | ~~Toda linha e todo vínculo contam como obrigatórios; `excludeIngredients[]` remove por presença~~ `optional` na linha e no vínculo (padrão `false`); exclusão e 12.m usam só o obrigatório; `ingredients[]` segue por presença; publicar exige uma linha obrigatória                                                                                                    | `optional` no vínculo (padrão `false`); exclusão, 12.m e despensa usam só o obrigatório; `ingredients[]` segue por presença; publicar exige uma linha obrigatória | **MF-39** ✅                                                                                                                                                                                            |
-| Perfil público                        | Não existe                                                                                                                                                                                                                                                                                                                                                                | `GetChefProfileUseCase`                                                                                                                                           | Novo MF ou plano derivado                                                                                                                                                                              |
+| Perfil público                        | ~~Não existe~~ `GET /chefs/:userName` (`ChefPublicProfile`) e `GET /chefs/:userName/recipes` (`RecipeCatalogCard` paginado); 404 se o `userName` não identifica um chef                                                                                                                                     | Perfil público e listagem `PUBLISHED` paginada pelas duas rotas                                                                                                   | **MF-15** ✅                                                                                                                                                                                            |
 | Autoria de receita                    | `EditRecipe` usava `authorId` como ator; Prisma `save` reescrevia `authorId`                                                                                                                                                                                                                                                                                              | `actorId` na edição; `authorId` omitido no update                                                                                                                 | **MF-18** ✅                                                                                                                                                                                            |
 
 ---
 
 ## 6. Veredito e Próximos Passos
 
-Fundação (MF-01…MF-10), ciclo de vida da receita, o flag `optional` na linha e no vínculo, e os filtros de busca já entregues estão no código: escopos (12.a), read models (12.b), `query` (12.c), `ingredients[]` (12.d, por presença), `excludeIngredients[]` (12.e, só ingrediente obrigatório), `tags[]`/`tagMatch` (12.f), `difficultyLevel` (12.g), `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h), `authorUserName` (12.i), `sortBy` (12.j), `minServings` (12.l), `utensils[]` (12.m, só vínculo obrigatório) e paginação. Planos concluídos ficam em [`docs/plans/completed/`](plans/completed/) e no backlog da [§5](#5-inconsistências-do-código-vs-regras-backlog).
+Fundação (MF-01…MF-10), ciclo de vida da receita, o flag `optional` na linha e no vínculo, o perfil público (`GET /chefs/:userName` e `GET /chefs/:userName/recipes`) e os filtros de busca já entregues estão no código: escopos (12.a), read models (12.b), `query` (12.c), `ingredients[]` (12.d, por presença), `excludeIngredients[]` (12.e, só ingrediente obrigatório), `tags[]`/`tagMatch` (12.f), `difficultyLevel` (12.g), `maxTotalTimeInMinutes`/`includeUnspecifiedTime` (12.h), `authorUserName` (12.i), `sortBy` (12.j), `minServings` (12.l), `utensils[]` (12.m, só vínculo obrigatório) e paginação. Planos concluídos ficam em [`docs/plans/completed/`](plans/completed/) e no backlog da [§5](#5-inconsistências-do-código-vs-regras-backlog).
 
 **Ainda falta (Fase 1):**
 
 | Ordem | Plano | Escopo |
 | :---: | :--- | :--- |
-| 1 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/chefs/:userName`) |
-| 2 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
+| 1 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
 Verificar os class-validators e class-transformer e documentação de api (swagger ou openapi)
 
 Cada plano deve seguir o [template do guia de fundação](plans/completed/plano-melhorias-fundacao.md#template-para-planos-derivados): critério de pronto (unit para regras, e2e para wiring), sem duplicar branches de use case em e2e. Os filtros da busca continuam como MFs derivados (como MF-27 e MF-28).

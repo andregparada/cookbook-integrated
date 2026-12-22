@@ -141,6 +141,8 @@ Rotas atuais:
 | POST | `/recipes/:id/unpublish` | JWT (autor) | UnpublishRecipe |
 | DELETE | `/recipes/:id` | JWT (autor) | DeleteRecipe (soft delete) |
 | GET | `/recipes` | público no scope global; JWT se `scope=mine` | SearchRecipes |
+| GET | `/chefs/:userName` | público | GetChefProfile |
+| GET | `/chefs/:userName/recipes` | público | GetChefRecipes |
 
 `authorId` **nunca** vem do body: sempre `user.sub` do JWT. Autoria é imutável. Mutação exige `recipe.authorId === actorId` senão `NotAllowedError` → 403.
 
@@ -164,7 +166,6 @@ Presenters na infra formatam a resposta (ex.: labels pt-BR de unidade em `src/in
 
 ## O que ainda falta (Fase 1)
 
-- Perfil público `GET /chefs/:userName` e listagem por autor.
 - Modo despensa (`pantryIngredients[]`, cobertura, `missingIngredients[]`). Contrato do MF-17: numerador, denominador e `missingIngredients[]` usam só ingrediente obrigatório (Sugestão 19, regra 13).
 - Storage de mídia (avatar/capa): `avatarId` é stub.
 
