@@ -48,7 +48,7 @@ Não há rota nem use case para o perfil de um chef. `GET /recipes?authorUserNam
 
 ### Fatia 2 — Listar as receitas publicadas do chef
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** `GET /chefs/:userName/recipes` sem JWT devolve `RecipeCatalogCard` paginado das `PUBLISHED` daquele chef, `createdAt DESC`. Rascunho e soft-delete não entram, inclusive para o autor autenticado. Chef inexistente, malformado ou reservado responde 404. Chef sem publicada devolve página vazia. `perPage` acima do máximo responde 400
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 15, regras 2–6; Sugestão 12.i, regra 5; Sugestão 12.k, regra 5; Sugestão 12.b, regra 6 (`RecipeCatalogCard`); Sugestão 13
 - **Dados:** sem mudança de schema

@@ -7,6 +7,7 @@ import { Chef, ChefProps } from '@/domain/enterprise/entities/chef'
 import { RegisterChefUseCaseRequest } from '@/domain/application/use-cases/register-chef'
 import { EditChefUseCaseRequest } from '@/domain/application/use-cases/edit-chef'
 import { GetChefProfileUseCaseRequest } from '@/domain/application/use-cases/get-chef-profile'
+import { GetChefRecipesUseCaseRequest } from '@/domain/application/use-cases/get-chef-recipes'
 
 function makeValidUserName(): string {
   const raw = faker.internet.username().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -66,6 +67,16 @@ export function makeEditChefUseCaseRequest(
 export function makeGetChefProfileUseCaseRequest(
   override: Partial<GetChefProfileUseCaseRequest> = {},
 ): GetChefProfileUseCaseRequest {
+  return {
+    userName: makeValidUserName(),
+    ...override,
+  }
+}
+
+/** Input for `GetChefRecipesUseCase.execute` (unit specs). Not the domain entity — use `makeChef` for that. */
+export function makeGetChefRecipesUseCaseRequest(
+  override: Partial<GetChefRecipesUseCaseRequest> = {},
+): GetChefRecipesUseCaseRequest {
   return {
     userName: makeValidUserName(),
     ...override,
