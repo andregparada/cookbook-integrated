@@ -24,7 +24,11 @@ import {
   TagMatchMode,
   UtensilMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
-import { resolveRecipePantryCoverage } from '@/domain/application/use-cases/search-recipes/recipe-pantry-coverage'
+import {
+  comparePantryMissingRank,
+  recipeMatchesMaxMissingIngredients,
+  resolveRecipePantryCoverage,
+} from '@/domain/application/use-cases/search-recipes/recipe-pantry-coverage'
 
 @Injectable()
 export class PrismaRecipesRepository implements RecipesRepository {
@@ -131,10 +135,15 @@ export class PrismaRecipesRepository implements RecipesRepository {
       whereFragments,
       this.buildAuthorUserNameFiltersWhere(params),
     )
-    this.appendWhereFragment(
-      whereFragments,
-      this.buildPantryFiltersWhere(params),
-    )
+    if (
+      params.pantryIngredients === undefined ||
+      params.maxMissingIngredients === undefined
+    ) {
+      this.appendWhereFragment(
+        whereFragments,
+        this.buildPantryFiltersWhere(params),
+      )
+    }
 
     const where: Prisma.RecipeWhereInput = { AND: whereFragments }
 
@@ -142,6 +151,14 @@ export class PrismaRecipesRepository implements RecipesRepository {
     const orderBy = this.buildOrderBy(params.sortBy)
 
     if (params.pantryIngredients !== undefined) {
+      if (params.maxMissingIngredients !== undefined) {
+        return this.findManyWithMaxMissingIngredients(
+          params,
+          where,
+          params.maxMissingIngredients,
+        )
+      }
+
       const [recipes, totalItems] = await this.prisma.$transaction([
         this.prisma.recipe.findMany({
           where,
@@ -559,6 +576,71 @@ export class PrismaRecipesRepository implements RecipesRepository {
     return {
       servings: { gte: params.minServings },
     }
+  }
+
+  private async findManyWithMaxMissingIngredients(
+    params: SearchRecipesParams,
+    where: Prisma.RecipeWhereInput,
+    maxMissingIngredients: number,
+  ) {
+    const recipes = await this.prisma.recipe.findMany({
+      where,
+      include: {
+        author: true,
+        tags: true,
+        ingredients: {
+          orderBy: {
+            position: 'asc',
+          },
+          include: {
+            ingredient: true,
+          },
+        },
+      },
+    })
+
+    const ranked = recipes
+      .map((recipe) => ({
+        recipe,
+        coverage: this.resolvePantryCoverage(
+          recipe,
+          params.pantryIngredients ?? [],
+        ),
+      }))
+      .filter(({ coverage }) =>
+        recipeMatchesMaxMissingIngredients(
+          coverage.missingIngredients.length,
+          maxMissingIngredients,
+        ),
+      )
+      .sort((left, right) =>
+        comparePantryMissingRank(
+          {
+            missingCount: left.coverage.missingIngredients.length,
+            coveragePercent: left.coverage.coveragePercent,
+            id: left.recipe.id,
+          },
+          {
+            missingCount: right.coverage.missingIngredients.length,
+            coveragePercent: right.coverage.coveragePercent,
+            id: right.recipe.id,
+          },
+        ),
+      )
+
+    const skip = (params.page - 1) * params.perPage
+    const pageItems = ranked.slice(skip, skip + params.perPage)
+
+    const items = pageItems.map(({ recipe, coverage }) =>
+      PrismaRecipeListMapper.toDomain(recipe, params.listReadModel, coverage),
+    )
+
+    return buildPaginatedResult(
+      items,
+      params.page,
+      params.perPage,
+      ranked.length,
+    )
   }
 
   private resolvePantryCoverage(

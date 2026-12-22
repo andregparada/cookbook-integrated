@@ -213,6 +213,62 @@ describe('Search recipes (E2E)', () => {
     )
   })
 
+  test('[GET] /recipes?pantryIngredients=&maxMissingIngredients= wires both query params through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    const tomato = await ingredientFactory.makePrismaIngredient({
+      name: 'Tomato',
+    })
+    const onion = await ingredientFactory.makePrismaIngredient({
+      name: 'Onion',
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Tomato Onion Stew',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+      ingredients: new RecipeIngredientList([
+        makeRecipeIngredient({
+          ingredientId: tomato.id,
+          unit: MeasurementUnit.GRAM,
+        }),
+        makeRecipeIngredient({
+          ingredientId: onion.id,
+          unit: MeasurementUnit.GRAM,
+          position: 1,
+        }),
+      ]),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?pantryIngredients=tomato&maxMissingIngredients=1',
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: expect.any(Array),
+      meta: expect.any(Object),
+    })
+    expect(response.body.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'Tomato Onion Stew',
+          coveragePercent: expect.any(Number),
+          missingIngredients: expect.any(Array),
+        }),
+      ]),
+    )
+  })
+
+  test('[GET] /recipes?maxMissingIngredients=0 returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?maxMissingIngredients=0',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
+
   test('[GET] /recipes?ingredientMatch= with invalid value returns 400', async () => {
     const response = await request(app.getHttpServer()).get(
       '/recipes?ingredients=chicken&ingredientMatch=PARTIAL',

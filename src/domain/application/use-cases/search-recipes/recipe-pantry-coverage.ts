@@ -15,6 +15,12 @@ export type RecipePantryCoverage = {
   missingIngredients: RecipePantryMissingIngredient[]
 }
 
+export type RecipePantryMissingRank = {
+  missingCount: number
+  coveragePercent: number
+  id: string
+}
+
 type RequiredPantryIngredient = {
   ingredientId: string
   name: string
@@ -82,4 +88,34 @@ function resolveCoveragePercent(
   }
 
   return Math.round((presentRequiredCount / requiredCount) * 100)
+}
+
+export function recipeMatchesMaxMissingIngredients(
+  missingCount: number,
+  maxMissingIngredients: number,
+): boolean {
+  return missingCount <= maxMissingIngredients
+}
+
+export function comparePantryMissingRank(
+  left: RecipePantryMissingRank,
+  right: RecipePantryMissingRank,
+): number {
+  if (left.missingCount !== right.missingCount) {
+    return left.missingCount - right.missingCount
+  }
+
+  if (left.coveragePercent !== right.coveragePercent) {
+    return right.coveragePercent - left.coveragePercent
+  }
+
+  if (left.id < right.id) {
+    return -1
+  }
+
+  if (left.id > right.id) {
+    return 1
+  }
+
+  return 0
 }

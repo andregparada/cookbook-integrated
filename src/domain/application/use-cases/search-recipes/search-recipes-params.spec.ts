@@ -50,6 +50,14 @@ describe('SearchRecipesParams helpers', () => {
       expect(filters).not.toHaveProperty('minCoveragePercent')
     })
 
+    it('should keep maxMissingIngredients when present', () => {
+      const filters = normalizeCatalogFilters({
+        maxMissingIngredients: 2,
+      })
+
+      expect(filters.maxMissingIngredients).toBe(2)
+    })
+
     it('should trim non-empty query', () => {
       const filters = normalizeCatalogFilters({
         query: '  cake  ',
@@ -88,6 +96,10 @@ describe('SearchRecipesParams helpers', () => {
 
     it('should return true when resolved pantry ingredients are empty', () => {
       expect(hasCatalogFilters({ pantryIngredients: [] })).toBe(true)
+    })
+
+    it('should not treat maxMissingIngredients alone as a catalog filter', () => {
+      expect(hasCatalogFilters({ maxMissingIngredients: 1 })).toBe(false)
     })
 
     it('should not treat includeUnspecifiedTime alone as a catalog filter', () => {

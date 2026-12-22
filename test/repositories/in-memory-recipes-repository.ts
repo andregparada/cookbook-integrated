@@ -31,7 +31,9 @@ import { recipeMatchesExcludedIngredients } from '@/domain/application/use-cases
 import { recipeMatchesRequiredTags } from '@/domain/application/use-cases/search-recipes/recipe-required-tags-match'
 import { recipeMatchesRequiredUtensils } from '@/domain/application/use-cases/search-recipes/recipe-required-utensils-match'
 import {
+  comparePantryMissingRank,
   RecipePantryCoverage,
+  recipeMatchesMaxMissingIngredients,
   resolveRecipePantryCoverage,
 } from '@/domain/application/use-cases/search-recipes/recipe-pantry-coverage'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
@@ -225,7 +227,16 @@ export class InMemoryRecipesRepository implements RecipesRepository {
           params.pantryIngredients,
         )
 
-        if (pantryCoverage.missingIngredients.length > 0) {
+        if (params.maxMissingIngredients === undefined) {
+          if (pantryCoverage.missingIngredients.length > 0) {
+            return false
+          }
+        } else if (
+          !recipeMatchesMaxMissingIngredients(
+            pantryCoverage.missingIngredients.length,
+            params.maxMissingIngredients,
+          )
+        ) {
           return false
         }
       }
@@ -234,7 +245,7 @@ export class InMemoryRecipesRepository implements RecipesRepository {
     })
 
     const sorted = [...filtered].sort((a, b) =>
-      this.compareRecipesForSearch(a, b, params.sortBy),
+      this.compareRecipesForSearch(a, b, params),
     )
 
     const start = (params.page - 1) * params.perPage
@@ -410,9 +421,36 @@ export class InMemoryRecipesRepository implements RecipesRepository {
   private compareRecipesForSearch(
     a: Recipe,
     b: Recipe,
-    sortBy: RecipeSearchSortBy | undefined,
+    params: SearchRecipesParams,
   ): number {
-    switch (sortBy) {
+    if (
+      params.pantryIngredients !== undefined &&
+      params.maxMissingIngredients !== undefined
+    ) {
+      const leftCoverage = this.resolvePantryCoverage(
+        a,
+        params.pantryIngredients,
+      )
+      const rightCoverage = this.resolvePantryCoverage(
+        b,
+        params.pantryIngredients,
+      )
+
+      return comparePantryMissingRank(
+        {
+          missingCount: leftCoverage.missingIngredients.length,
+          coveragePercent: leftCoverage.coveragePercent,
+          id: a.id.toString(),
+        },
+        {
+          missingCount: rightCoverage.missingIngredients.length,
+          coveragePercent: rightCoverage.coveragePercent,
+          id: b.id.toString(),
+        },
+      )
+    }
+
+    switch (params.sortBy) {
       case RecipeSearchSortBy.NAME_ASC:
         return this.compareNameAsc(a, b)
       case RecipeSearchSortBy.TOTAL_TIME_ASC:

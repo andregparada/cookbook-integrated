@@ -62,7 +62,7 @@
 
 ### Fatia 2 — Aceitar receitas a que faltam poucos ingredientes
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** `GET /recipes?pantryIngredients=&maxMissingIngredients=` inclui receitas com até N obrigatórios faltando, inclusive as de cobertura total. A lista ordena por faltantes ASC, `coveragePercent` inteiro DESC e `id` ASC, mesmo se `sortBy` vier na query. Cada item traz `coveragePercent` e `missingIngredients[]`. `maxMissingIngredients` sem a lista é ignorado. `0`, negativo ou não inteiro responde 400. A API não dispara essa consulta sozinha quando a fatia 1 devolve página vazia
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 14, regras 8–13 e 20; Sugestão 13
 - **Dados:** sem mudança de schema

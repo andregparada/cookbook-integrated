@@ -49,7 +49,9 @@ export class SearchRecipesUseCase {
     const scope = request.scope ?? RecipeSearchScope.GLOBAL
     const page = request.page ?? DEFAULT_PAGE
     const perPage = request.perPage ?? DEFAULT_PER_PAGE
-    const catalogFilters = normalizeCatalogFilters(request)
+    const catalogFilters = omitMaxMissingIngredientsWithoutPantry(
+      normalizeCatalogFilters(request),
+    )
     const resolvedCatalogFilters =
       await this.resolveCatalogFilters(catalogFilters)
 
@@ -310,6 +312,22 @@ export class SearchRecipesUseCase {
       },
     }
   }
+}
+
+function omitMaxMissingIngredientsWithoutPantry(
+  filters: SearchRecipesCatalogFilters,
+): SearchRecipesCatalogFilters {
+  if (
+    filters.pantryIngredients !== undefined ||
+    filters.maxMissingIngredients === undefined
+  ) {
+    return filters
+  }
+
+  const withoutMaxMissingIngredients = { ...filters }
+  delete withoutMaxMissingIngredients.maxMissingIngredients
+
+  return withoutMaxMissingIngredients
 }
 
 function omitAuthorUserNameInMineScope(
