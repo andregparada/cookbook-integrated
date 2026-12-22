@@ -6,6 +6,7 @@ import { PrismaChefMapper } from '@/infra/database/prisma/mappers/prisma-chef-ma
 import { Chef, ChefProps } from '@/domain/enterprise/entities/chef'
 import { RegisterChefUseCaseRequest } from '@/domain/application/use-cases/register-chef'
 import { EditChefUseCaseRequest } from '@/domain/application/use-cases/edit-chef'
+import { GetChefProfileUseCaseRequest } from '@/domain/application/use-cases/get-chef-profile'
 
 function makeValidUserName(): string {
   const raw = faker.internet.username().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -57,6 +58,16 @@ export function makeEditChefUseCaseRequest(
   return {
     actorId: new UniqueEntityID().toString(),
     chefId: new UniqueEntityID().toString(),
+    ...override,
+  }
+}
+
+/** Input for `GetChefProfileUseCase.execute` (unit specs). Not the domain entity — use `makeChef` for that. */
+export function makeGetChefProfileUseCaseRequest(
+  override: Partial<GetChefProfileUseCaseRequest> = {},
+): GetChefProfileUseCaseRequest {
+  return {
+    userName: makeValidUserName(),
     ...override,
   }
 }

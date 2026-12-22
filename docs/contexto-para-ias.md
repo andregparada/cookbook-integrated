@@ -164,7 +164,7 @@ Presenters na infra formatam a resposta (ex.: labels pt-BR de unidade em `src/in
 
 ## O que ainda falta (Fase 1)
 
-- Perfil público `GET /@:userName` e listagem por autor.
+- Perfil público `GET /chefs/:userName` e listagem por autor.
 - Modo despensa (`pantryIngredients[]`, cobertura, `missingIngredients[]`). Contrato do MF-17: numerador, denominador e `missingIngredients[]` usam só ingrediente obrigatório (Sugestão 19, regra 13).
 - Storage de mídia (avatar/capa): `avatarId` é stub.
 

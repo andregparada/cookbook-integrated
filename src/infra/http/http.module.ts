@@ -13,6 +13,8 @@ import { EditRecipeController } from './controllers/edit-recipe.controller'
 import { EditRecipeUseCase } from '@/domain/application/use-cases/edit-recipe'
 import { GetRecipeByIdController } from './controllers/get-recipe-by-id.controller'
 import { GetRecipeByIdUseCase } from '@/domain/application/use-cases/get-recipe-by-id'
+import { GetChefProfileController } from './controllers/get-chef-profile.controller'
+import { GetChefProfileUseCase } from '@/domain/application/use-cases/get-chef-profile'
 import { PublishRecipeController } from './controllers/publish-recipe.controller'
 import { UnpublishRecipeController } from './controllers/unpublish-recipe.controller'
 import { DeleteRecipeController } from './controllers/delete-recipe.controller'
@@ -35,6 +37,7 @@ import { SearchUtensilTermsResolver } from '@/domain/application/services/search
     CreateRecipeController,
     EditRecipeController,
     GetRecipeByIdController,
+    GetChefProfileController,
     PublishRecipeController,
     UnpublishRecipeController,
     DeleteRecipeController,
@@ -47,6 +50,7 @@ import { SearchUtensilTermsResolver } from '@/domain/application/services/search
     CreateRecipeUseCase,
     EditRecipeUseCase,
     GetRecipeByIdUseCase,
+    GetChefProfileUseCase,
     PublishRecipeUseCase,
     UnpublishRecipeUseCase,
     DeleteRecipeUseCase,

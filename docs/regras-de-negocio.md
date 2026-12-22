@@ -155,7 +155,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 
 #### Sugestão 1: Invariantes de Identidade do Chef ✅
 
-* **Contexto & Problema:** O modelo atual possui `@unique` no schema Prisma para `email` e `userName`, mas `RegisterChefUseCase` valida unicidade apenas de `email`. Em edição de perfil, não há verificação explícita de colisão de `userName`. O `userName` será usado como identificador público de rota (`/@userName`) na Fase 1.
+* **Contexto & Problema:** O modelo atual possui `@unique` no schema Prisma para `email` e `userName`, mas `RegisterChefUseCase` valida unicidade apenas de `email`. Em edição de perfil, não há verificação explícita de colisão de `userName`. O `userName` será usado como identificador público de rota (`/chefs/:userName`) na Fase 1.
 * **Análise de Domínio:** A entidade `Chef` é o núcleo de identidade. Ambiguidades em `email` ou `userName` geram brechas de segurança, inconsistências de roteamento e conflitos de perfil público. O `avatarId` permanece opcional enquanto o serviço de mídia não estiver especificado.
 * **Regras de Negócio Formalizadas:**
   1. **Unicidade de identificadores:** `email` e `userName` devem ser estritamente únicos em todo o sistema. A verificação ocorre na camada de domínio antes da persistência, com comparação *case-insensitive* para ambos.
@@ -501,7 +501,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 ##### Sugestão 12.i: Filtro por Autor (`authorUserName`) ✅
 
 * **Contexto & Problema:** A descoberta a partir de um chef específico é caminho natural após encontrar uma receita ("ver mais deste autor"), mas o filtro por autor não pode se tornar um atalho para ler rascunhos alheios.
-* **Análise de Domínio:** Filtrar por autor dentro da busca global é a mesma capacidade que alimenta a listagem do perfil público (Sugestão 15), com uma única fonte de verdade de visibilidade. O identificador público é o `userName`, não o `id` interno — coerente com a rota `/@userName`.
+* **Análise de Domínio:** Filtrar por autor dentro da busca global é a mesma capacidade que alimenta a listagem do perfil público (Sugestão 15), com uma única fonte de verdade de visibilidade. O identificador público é o `userName`, não o `id` interno — coerente com a rota `/chefs/:userName`.
 * **Regras de Negócio Formalizadas:**
   1. **Parâmetro:** `authorUserName` filtra por um chef específico, identificado pelo `userName` (comparação *case-insensitive*, coerente com a Sugestão 1, regra 1).
   2. **Visibilidade preservada:** No escopo global, retorna apenas receitas `PUBLISHED` do autor; rascunhos nunca são expostos por este filtro.
@@ -610,11 +610,12 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 * **Contexto & Problema:** Não há endpoint ou regra para visualizar o perfil de um chef e suas receitas publicadas. O `userName` será rota pública.
 * **Análise de Domínio:** Perfil público é pré-requisito para descoberta social e compartilhamento. Deve expor apenas informações públicas e receitas `PUBLISHED`, nunca rascunhos.
 * **Regras de Negócio Formalizadas:**
-  1. **Rota:** `GET /@:userName` (ou `GET /chefs/:userName`) retorna perfil público: `userName`, `firstName`, `lastName`, `bio`, `avatarId` (se houver).
+  1. **Rota:** `GET /chefs/:userName` retorna perfil público: `userName`, `firstName`, `lastName`, `bio`, `avatarId` (se houver).
   2. **Listagem de receitas do autor:** `GET /chefs/:userName/recipes` retorna receitas `PUBLISHED` e não excluídas, paginadas, ordenadas por `createdAt DESC`, com items em formato `RecipeCatalogCard` (12.b) via o mesmo `findMany` e filtro `authorUserName` (12.i).
   3. **Acesso sem login:** Perfil e listagem são públicos (`@Public()`).
   4. **Rascunhos:** Nunca aparecem em perfil público, mesmo para o próprio autor (usar escopo `mine` na busca).
   5. **Chef inexistente:** Retorna `ResourceNotFoundError` (HTTP 404).
+  6. **`userName` malformado ou reservado:** Nas duas rotas, `userName` fora do formato da Sugestão 1 ou coincidente com nome reservado retorna `ResourceNotFoundError` (HTTP 404), o mesmo desfecho de chef inexistente. A leitura pública não responde `InvalidUserNameError` (HTTP 400).
 
 ---
 
@@ -688,7 +689,7 @@ Cada sugestão detalha o contexto do problema, a análise conceitual de produto/
 | **Ingredient / Tag** | Catálogo global; `normalizedName` como chave; find-or-create | Dedup, filtros e vocabulário compartilhado |
 | **Listagem / busca** | Read models por contexto (`RecipeCatalogCard`, `RecipeAuthorWorkspaceItem`, `RecipeSearchResultItem`); filtros combinados (12.c–12.l); paginação | Card de catálogo vs gestão vs resultados filtrados; diferencial da Fase 1 |
 | **Modo despensa** | `pantryIngredients[]`; cobertura e `missingIngredients[]`; distinto de `ingredients[]` (12.d) | “O que cozinho com o que tenho” vs “receitas que usam X” |
-| **Perfil público** | `/@userName` + `RecipeCatalogCard` paginado | Descoberta e compartilhamento |
+| **Perfil público** | `/chefs/:userName` + `RecipeCatalogCard` paginado | Descoberta e compartilhamento |
 
 ---
 
@@ -730,7 +731,7 @@ Fundação (MF-01…MF-10), ciclo de vida da receita, o flag `optional` na linha
 
 | Ordem | Plano | Escopo |
 | :---: | :--- | :--- |
-| 1 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/@userName`) |
+| 1 | **MF-15 — Perfil público** | `GetChefProfileUseCase`, listagem por autor (`/chefs/:userName`) |
 | 2 | **MF-17 — Modo despensa** | `pantryIngredients[]`, cobertura e `missingIngredients[]` |
 Verificar os class-validators e class-transformer e documentação de api (swagger ou openapi)
 
