@@ -4,7 +4,7 @@ description: >-
   Closed pre-commit audit of the Cookbook diff against a fixed checklist
   (gate, product rule, use case, actor, public route, error mapping,
   in-memory mirror, boundary, migration, spec, e2e scope, naming, third copy,
-  MF close, docs). One Findings list and a ready / not-ready verdict. Use
+  MF close, docs, read model). One Findings list and a ready / not-ready verdict. Use
   when the user asks to verify, review, or check whether the work is ready
   to commit (verifique, valida, confere, revisa, pronto para commit). Do not
   use to implement or fix code (backend-engineer, create-use-case,
@@ -59,6 +59,7 @@ Fail only when the hunk shows it:
 12. `third-copy` — Third copy of the same logic, with the new copy in the hunk. Name the two paths that already exist.
 13. `mf-close` — The diff finishes an MF and skips a step from that plan's **Ao concluir** or from `write-mf-plan` **Completing a plan** (§5 shows `**MF-XX** ✅`, §6 no longer lists that MF under **Ainda falta**, `git mv` to `docs/plans/completed/`).
 14. `docs` — `pnpm check:docs` reported a failure. Include the command message.
+15. `read-model` — A use-case file exports a success-payload type (not `XxxUseCaseRequest`) that a presenter imports. The projection belongs in `src/domain/enterprise/entities/value-objects/`. Name the type.
 
 ## Rerun
 

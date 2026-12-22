@@ -26,6 +26,7 @@ Plano com mais de uma fatia executa pela skill `execute-plan`.
 
 - No slice that is only specs, only docs, or only "verificar". The spec proves the behavior in the same slice.
 - No slice whose **Receita** is outside `create-use-case`, `create-controller-e2e`, and `add-search-filter`.
+- No step that lists the fields a query returns without naming the read model. Write "Sucesso devolve `ChefPublicProfile` (VO novo em `value-objects/`)" or the existing VO it reuses (`RecipeCatalogCard`), per `create-use-case` §2.
 
 ## File template
 
