@@ -1,4 +1,5 @@
 import { ResourceNotFoundError } from '@/core/errors/errors/resource-not-found-error'
+import { ChefPublicProfile } from '@/domain/enterprise/entities/value-objects/chef-public-profile'
 import {
   makeChef,
   makeGetChefProfileUseCaseRequest,
@@ -35,15 +36,14 @@ describe('Get Chef Profile', () => {
     )
 
     expect(result.isRight()).toBe(true)
-    expect(result.value).toEqual({
-      chef: {
-        userName: 'Ada_Lovelace',
-        firstName: 'Ada',
-        lastName: 'Lovelace',
-        bio: 'Baker of analytical engines',
-        avatarId: 'avatar-1',
-      },
-    })
+    if (result.isRight()) {
+      expect(result.value.chef).toBeInstanceOf(ChefPublicProfile)
+      expect(result.value.chef.userName).toBe('Ada_Lovelace')
+      expect(result.value.chef.firstName).toBe('Ada')
+      expect(result.value.chef.lastName).toBe('Lovelace')
+      expect(result.value.chef.bio).toBe('Baker of analytical engines')
+      expect(result.value.chef.avatarId).toBe('avatar-1')
+    }
   })
 
   it('should return null bio and avatarId when they are absent', async () => {

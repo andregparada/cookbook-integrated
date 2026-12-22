@@ -1,4 +1,4 @@
-import { ChefPublicProfile } from '@/domain/application/use-cases/get-chef-profile'
+import { ChefPublicProfile } from '@/domain/enterprise/entities/value-objects/chef-public-profile'
 
 export class ChefPublicProfilePresenter {
   static toHTTP(chef: ChefPublicProfile) {

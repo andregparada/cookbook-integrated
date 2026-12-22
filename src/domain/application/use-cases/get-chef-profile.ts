@@ -1,18 +1,11 @@
 import { Either, left, right } from '@/core/either'
 import { ResourceNotFoundError } from '@/core/errors/errors/resource-not-found-error'
+import { ChefPublicProfile } from '@/domain/enterprise/entities/value-objects/chef-public-profile'
 import { Injectable } from '@nestjs/common'
 import { ChefsRepository } from '../repositories/chefs-repository'
 
 export interface GetChefProfileUseCaseRequest {
   userName: string
-}
-
-export interface ChefPublicProfile {
-  userName: string
-  firstName: string
-  lastName: string
-  bio: string | null
-  avatarId: string | null
 }
 
 type GetChefProfileUseCaseResponse = Either<
@@ -36,13 +29,13 @@ export class GetChefProfileUseCase {
     }
 
     return right({
-      chef: {
+      chef: ChefPublicProfile.create({
         userName: chef.userName,
         firstName: chef.firstName,
         lastName: chef.lastName,
         bio: chef.bio,
         avatarId: chef.avatarId,
-      },
+      }),
     })
   }
 }
