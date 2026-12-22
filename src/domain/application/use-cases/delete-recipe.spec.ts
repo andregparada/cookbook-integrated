@@ -36,6 +36,7 @@ describe('Delete Recipe', () => {
       inMemoryTagsRepository,
       inMemoryRecipeIngredientsRepository,
       new InMemoryUtensilsRepository(),
+      inMemoryIngredientsRepository,
     )
     sut = new DeleteRecipeUseCase(inMemoryRecipesRepository)
   })

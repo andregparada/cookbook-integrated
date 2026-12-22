@@ -166,7 +166,7 @@ Presenters na infra formatam a resposta (ex.: labels pt-BR de unidade em `src/in
 
 ## O que ainda falta (Fase 1)
 
-- Modo despensa (`pantryIngredients[]`, cobertura, `missingIngredients[]`). Contrato do MF-17: numerador, denominador e `missingIngredients[]` usam só ingrediente obrigatório (Sugestão 19, regra 13).
+- Modo despensa (`pantryIngredients[]`, `maxMissingIngredients`, `coveragePercent`, `missingIngredients[]`). Contrato do MF-17: Sugestão 14; numerador, denominador e `missingIngredients[]` usam só ingrediente obrigatório (Sugestão 19, regra 13). Padrão com a lista presente: só cobertura total. Termo sem catálogo é ignorado e não cria `Ingredient`. `maxMissingIngredients` sem a lista é ignorado. Sem `minCoveragePercent`.
 - Storage de mídia (avatar/capa): `avatarId` é stub.
 
 Fora de escopo (não sugerir): Category rígida, steps como agregado, despensa persistida, nutrição, comentários, remix, feed por engajamento, Redis, segundo bounded context.

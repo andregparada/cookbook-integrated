@@ -41,6 +41,7 @@ describe('Create Recipe', () => {
       inMemoryTagsRepository,
       inMemoryRecipeIngredientsRepository,
       inMemoryUtensilsRepository,
+      inMemoryIngredientsRepository,
     )
     catalogResolver = new RecipeCatalogResolver(
       inMemoryTagsRepository,

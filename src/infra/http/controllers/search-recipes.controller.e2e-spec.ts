@@ -173,6 +173,46 @@ describe('Search recipes (E2E)', () => {
     )
   })
 
+  test('[GET] /recipes?pantryIngredients= wires query param through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    const tomato = await ingredientFactory.makePrismaIngredient({
+      name: 'Tomato',
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Tomato Pasta',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+      ingredients: new RecipeIngredientList([
+        makeRecipeIngredient({
+          ingredientId: tomato.id,
+          unit: MeasurementUnit.GRAM,
+        }),
+      ]),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?pantryIngredients=tomato',
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: expect.any(Array),
+      meta: expect.any(Object),
+    })
+    expect(response.body.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'Tomato Pasta',
+          coveragePercent: 100,
+          missingIngredients: [],
+        }),
+      ]),
+    )
+  })
+
   test('[GET] /recipes?ingredientMatch= with invalid value returns 400', async () => {
     const response = await request(app.getHttpServer()).get(
       '/recipes?ingredients=chicken&ingredientMatch=PARTIAL',

@@ -15,6 +15,17 @@ export class RecipeSearchResultItemPresenter {
         id: tag.id.toString(),
         name: tag.name,
       })),
+      ...(recipeSearchResultItem.coveragePercent !== undefined
+        ? {
+            coveragePercent: recipeSearchResultItem.coveragePercent,
+            missingIngredients: (
+              recipeSearchResultItem.missingIngredients ?? []
+            ).map((ingredient) => ({
+              id: ingredient.id.toString(),
+              name: ingredient.name,
+            })),
+          }
+        : {}),
     }
   }
 }

@@ -45,6 +45,7 @@ export function makeSearchRecipesSut(): SearchRecipesSut {
     inMemoryTagsRepository,
     inMemoryRecipeIngredientsRepository,
     inMemoryUtensilsRepository,
+    inMemoryIngredientsRepository,
   )
   const searchIngredientTermsResolver = new SearchIngredientTermsResolver(
     inMemoryIngredientsRepository,

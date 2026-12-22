@@ -121,7 +121,15 @@ export class SearchRecipesUseCase {
       return { shouldShortCircuit: true }
     }
 
-    return this.resolveUtensilFilters(tagResolution.filters)
+    const utensilResolution = await this.resolveUtensilFilters(
+      tagResolution.filters,
+    )
+
+    if (utensilResolution.shouldShortCircuit) {
+      return { shouldShortCircuit: true }
+    }
+
+    return this.resolvePantryFilters(utensilResolution.filters)
   }
 
   private async resolveIngredientFilters(
@@ -273,6 +281,32 @@ export class SearchRecipesUseCase {
         ...catalogFilters,
         utensils: resolvedIds,
         utensilMatch,
+      },
+    }
+  }
+
+  private async resolvePantryFilters(
+    catalogFilters: SearchRecipesCatalogFilters,
+  ): Promise<{
+    shouldShortCircuit: false
+    filters: SearchRecipesCatalogFilters
+  }> {
+    if (catalogFilters.pantryIngredients === undefined) {
+      return {
+        shouldShortCircuit: false,
+        filters: catalogFilters,
+      }
+    }
+
+    const { resolvedIds } = await this.searchIngredientTermsResolver.resolve(
+      catalogFilters.pantryIngredients,
+    )
+
+    return {
+      shouldShortCircuit: false,
+      filters: {
+        ...catalogFilters,
+        pantryIngredients: resolvedIds,
       },
     }
   }

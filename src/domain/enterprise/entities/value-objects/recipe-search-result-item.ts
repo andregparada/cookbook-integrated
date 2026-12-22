@@ -4,6 +4,11 @@ import { Slug } from './slug'
 import { ValueObject } from '@/core/entities/value-objects'
 import { Tag } from '../tag'
 
+export type RecipeSearchResultMissingIngredient = {
+  id: UniqueEntityID
+  name: string
+}
+
 export interface RecipeSearchResultItemProps {
   recipeId: UniqueEntityID
   name: string
@@ -14,6 +19,8 @@ export interface RecipeSearchResultItemProps {
   cookTimeInMinutes: number | null
   difficultyLevel: DifficultyLevel | null
   author: string
+  coveragePercent?: number
+  missingIngredients?: RecipeSearchResultMissingIngredient[]
 }
 
 export class RecipeSearchResultItem extends ValueObject<RecipeSearchResultItemProps> {
@@ -51,6 +58,14 @@ export class RecipeSearchResultItem extends ValueObject<RecipeSearchResultItemPr
 
   get author() {
     return this.props.author
+  }
+
+  get coveragePercent() {
+    return this.props.coveragePercent
+  }
+
+  get missingIngredients() {
+    return this.props.missingIngredients
   }
 
   static create(props: RecipeSearchResultItemProps) {

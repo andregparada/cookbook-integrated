@@ -13,6 +13,7 @@ import { InMemoryRecipeIngredientsRepository } from 'test/repositories/in-memory
 import { InMemoryRecipesRepository } from 'test/repositories/in-memory-recipes-repository'
 import { InMemoryTagsRepository } from 'test/repositories/in-memory-tags-repository'
 import { InMemoryUtensilsRepository } from 'test/repositories/in-memory-utensils-repository'
+import { InMemoryIngredientsRepository } from 'test/repositories/in-memory-ingredients-repository'
 import { GetChefRecipesUseCase } from './get-chef-recipes'
 
 let inMemoryChefsRepository: InMemoryChefsRepository
@@ -32,6 +33,7 @@ describe('Get Chef Recipes', () => {
       inMemoryTagsRepository,
       inMemoryRecipeIngredientsRepository,
       new InMemoryUtensilsRepository(),
+      new InMemoryIngredientsRepository(),
     )
     sut = new GetChefRecipesUseCase(
       inMemoryChefsRepository,

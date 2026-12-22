@@ -38,6 +38,13 @@ const searchRecipesQuerySchema = z.object({
 
     return Array.isArray(value) ? value : [value]
   }),
+  pantryIngredients: stringOrStringArraySchema.optional().transform((value) => {
+    if (value === undefined) {
+      return undefined
+    }
+
+    return Array.isArray(value) ? value : [value]
+  }),
   excludeIngredients: stringOrStringArraySchema
     .optional()
     .transform((value) => {
@@ -116,6 +123,7 @@ export class SearchRecipesController {
       scope,
       query: textQuery,
       ingredients,
+      pantryIngredients,
       excludeIngredients,
       ingredientMatch,
       tags,
@@ -139,6 +147,7 @@ export class SearchRecipesController {
       scope,
       query: textQuery,
       ingredients,
+      pantryIngredients,
       excludeIngredients,
       ingredientMatch,
       tags,

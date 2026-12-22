@@ -24,6 +24,7 @@ import {
   TagMatchMode,
   UtensilMatchMode,
 } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
+import { resolveRecipePantryCoverage } from '@/domain/application/use-cases/search-recipes/recipe-pantry-coverage'
 
 @Injectable()
 export class PrismaRecipesRepository implements RecipesRepository {
@@ -130,10 +131,54 @@ export class PrismaRecipesRepository implements RecipesRepository {
       whereFragments,
       this.buildAuthorUserNameFiltersWhere(params),
     )
+    this.appendWhereFragment(
+      whereFragments,
+      this.buildPantryFiltersWhere(params),
+    )
 
     const where: Prisma.RecipeWhereInput = { AND: whereFragments }
 
     const skip = (params.page - 1) * params.perPage
+    const orderBy = this.buildOrderBy(params.sortBy)
+
+    if (params.pantryIngredients !== undefined) {
+      const [recipes, totalItems] = await this.prisma.$transaction([
+        this.prisma.recipe.findMany({
+          where,
+          include: {
+            author: true,
+            tags: true,
+            ingredients: {
+              orderBy: {
+                position: 'asc',
+              },
+              include: {
+                ingredient: true,
+              },
+            },
+          },
+          orderBy,
+          skip,
+          take: params.perPage,
+        }),
+        this.prisma.recipe.count({ where }),
+      ])
+
+      const items = recipes.map((recipe) =>
+        PrismaRecipeListMapper.toDomain(
+          recipe,
+          params.listReadModel,
+          this.resolvePantryCoverage(recipe, params.pantryIngredients ?? []),
+        ),
+      )
+
+      return buildPaginatedResult(
+        items,
+        params.page,
+        params.perPage,
+        totalItems,
+      )
+    }
 
     const [recipes, totalItems] = await this.prisma.$transaction([
       this.prisma.recipe.findMany({
@@ -142,7 +187,7 @@ export class PrismaRecipesRepository implements RecipesRepository {
           author: true,
           tags: true,
         },
-        orderBy: this.buildOrderBy(params.sortBy),
+        orderBy,
         skip,
         take: params.perPage,
       }),
@@ -513,6 +558,57 @@ export class PrismaRecipesRepository implements RecipesRepository {
 
     return {
       servings: { gte: params.minServings },
+    }
+  }
+
+  private resolvePantryCoverage(
+    recipe: {
+      ingredients: {
+        ingredientId: string
+        optional: boolean
+        position: number
+        ingredient: { name: string }
+      }[]
+    },
+    pantryIngredientIds: string[],
+  ) {
+    return resolveRecipePantryCoverage(
+      recipe.ingredients.map((line) => ({
+        ingredientId: line.ingredientId,
+        optional: line.optional,
+        position: line.position,
+        name: line.ingredient.name,
+      })),
+      pantryIngredientIds,
+    )
+  }
+
+  private buildPantryFiltersWhere(
+    params: SearchRecipesParams,
+  ): Prisma.RecipeWhereInput {
+    if (params.pantryIngredients === undefined) {
+      return {}
+    }
+
+    if (params.pantryIngredients.length === 0) {
+      return {
+        ingredients: {
+          none: {
+            optional: false,
+          },
+        },
+      }
+    }
+
+    return {
+      ingredients: {
+        none: {
+          optional: false,
+          ingredientId: {
+            notIn: params.pantryIngredients,
+          },
+        },
+      },
     }
   }
 

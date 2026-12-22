@@ -7,6 +7,7 @@ import { Recipe, RecipeStatus } from '@/domain/enterprise/entities/recipe'
 import { InMemoryChefsRepository } from './in-memory-chefs-repository'
 import { InMemoryTagsRepository } from './in-memory-tags-repository'
 import { InMemoryUtensilsRepository } from './in-memory-utensils-repository'
+import { InMemoryIngredientsRepository } from './in-memory-ingredients-repository'
 import { InMemoryRecipeIngredientsRepository } from './in-memory-recipe-ingredients-repository'
 import {
   RecipeDetails,
@@ -29,6 +30,11 @@ import { recipeMatchesRequiredIngredients } from '@/domain/application/use-cases
 import { recipeMatchesExcludedIngredients } from '@/domain/application/use-cases/search-recipes/recipe-excluded-ingredients-match'
 import { recipeMatchesRequiredTags } from '@/domain/application/use-cases/search-recipes/recipe-required-tags-match'
 import { recipeMatchesRequiredUtensils } from '@/domain/application/use-cases/search-recipes/recipe-required-utensils-match'
+import {
+  RecipePantryCoverage,
+  resolveRecipePantryCoverage,
+} from '@/domain/application/use-cases/search-recipes/recipe-pantry-coverage'
+import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 
 export class InMemoryRecipesRepository implements RecipesRepository {
   public items: Recipe[] = []
@@ -38,6 +44,7 @@ export class InMemoryRecipesRepository implements RecipesRepository {
     private tagsRepository: InMemoryTagsRepository,
     private recipeIngredientsRepository: InMemoryRecipeIngredientsRepository,
     private utensilsRepository: InMemoryUtensilsRepository,
+    private ingredientsRepository: InMemoryIngredientsRepository,
   ) {}
 
   async findById(id: string) {
@@ -212,6 +219,17 @@ export class InMemoryRecipesRepository implements RecipesRepository {
         }
       }
 
+      if (params.pantryIngredients !== undefined) {
+        const pantryCoverage = this.resolvePantryCoverage(
+          recipe,
+          params.pantryIngredients,
+        )
+
+        if (pantryCoverage.missingIngredients.length > 0) {
+          return false
+        }
+      }
+
       return true
     })
 
@@ -223,7 +241,7 @@ export class InMemoryRecipesRepository implements RecipesRepository {
     const pageItems = sorted.slice(start, start + params.perPage)
 
     const listItems = pageItems.map((recipe) =>
-      this.toListItem(recipe, params.listReadModel),
+      this.toListItem(recipe, params.listReadModel, params.pantryIngredients),
     )
 
     return buildPaginatedResult(
@@ -265,6 +283,7 @@ export class InMemoryRecipesRepository implements RecipesRepository {
   private toListItem(
     recipe: Recipe,
     listReadModel: RecipeListReadModel,
+    pantryIngredientIds: string[] | undefined,
   ): RecipeListItem {
     const author = this.resolveAuthor(recipe)
     const tags = this.resolveTags(recipe)
@@ -290,6 +309,11 @@ export class InMemoryRecipesRepository implements RecipesRepository {
       })
     }
 
+    const pantryCoverage =
+      pantryIngredientIds !== undefined
+        ? this.resolvePantryCoverage(recipe, pantryIngredientIds)
+        : undefined
+
     return RecipeSearchResultItem.create({
       recipeId: recipe.id,
       name: recipe.name,
@@ -300,7 +324,45 @@ export class InMemoryRecipesRepository implements RecipesRepository {
       cookTimeInMinutes: recipe.cookTimeInMinutes,
       difficultyLevel: recipe.difficultyLevel,
       author: author.userName,
+      ...(pantryCoverage
+        ? {
+            coveragePercent: pantryCoverage.coveragePercent,
+            missingIngredients: pantryCoverage.missingIngredients.map(
+              (ingredient) => ({
+                id: new UniqueEntityID(ingredient.id),
+                name: ingredient.name,
+              }),
+            ),
+          }
+        : {}),
     })
+  }
+
+  private resolvePantryCoverage(
+    recipe: Recipe,
+    pantryIngredientIds: string[],
+  ): RecipePantryCoverage {
+    return resolveRecipePantryCoverage(
+      recipe.ingredients.getItems().map((line) => ({
+        ingredientId: line.ingredientId.toString(),
+        optional: line.optional,
+        position: line.position,
+        name: this.resolveIngredientName(line.ingredientId.toString()),
+      })),
+      pantryIngredientIds,
+    )
+  }
+
+  private resolveIngredientName(ingredientId: string): string {
+    const ingredient = this.ingredientsRepository.items.find(
+      (item) => item.id.toString() === ingredientId,
+    )
+
+    if (!ingredient) {
+      throw new Error(`Ingredient with ${ingredientId} does not exist.`)
+    }
+
+    return ingredient.name
   }
 
   private resolveAuthor(recipe: Recipe) {

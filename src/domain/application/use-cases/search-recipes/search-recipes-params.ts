@@ -49,7 +49,6 @@ export interface SearchRecipesCatalogFilters {
   sortBy?: RecipeSearchSortBy
   minServings?: number
   pantryIngredients?: string[]
-  minCoveragePercent?: number
 }
 
 export type SearchRecipesParams = PaginationParams &
@@ -104,7 +103,6 @@ export function normalizeCatalogFilters(
     sortBy: input.sortBy,
     minServings: input.minServings,
     pantryIngredients: omitEmptyArray(input.pantryIngredients),
-    minCoveragePercent: input.minCoveragePercent,
   }
 }
 

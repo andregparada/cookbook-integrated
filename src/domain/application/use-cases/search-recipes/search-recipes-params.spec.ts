@@ -36,6 +36,20 @@ describe('SearchRecipesParams helpers', () => {
       expect(filters.utensils).toBeUndefined()
     })
 
+    it('should treat empty pantry ingredients list as omitted', () => {
+      const filters = normalizeCatalogFilters({
+        pantryIngredients: [],
+      })
+
+      expect(filters.pantryIngredients).toBeUndefined()
+    })
+
+    it('should omit minCoveragePercent from catalog filters', () => {
+      const filters = normalizeCatalogFilters({})
+
+      expect(filters).not.toHaveProperty('minCoveragePercent')
+    })
+
     it('should trim non-empty query', () => {
       const filters = normalizeCatalogFilters({
         query: '  cake  ',
@@ -66,6 +80,14 @@ describe('SearchRecipesParams helpers', () => {
 
     it('should return true when utensils are present', () => {
       expect(hasCatalogFilters({ utensils: ['skillet'] })).toBe(true)
+    })
+
+    it('should return true when pantry ingredients are present', () => {
+      expect(hasCatalogFilters({ pantryIngredients: ['tomato'] })).toBe(true)
+    })
+
+    it('should return true when resolved pantry ingredients are empty', () => {
+      expect(hasCatalogFilters({ pantryIngredients: [] })).toBe(true)
     })
 
     it('should not treat includeUnspecifiedTime alone as a catalog filter', () => {

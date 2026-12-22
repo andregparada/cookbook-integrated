@@ -10,6 +10,7 @@ import { RecipeCatalogCard } from '@/domain/enterprise/entities/value-objects/re
 import { RecipeListItem } from '@/domain/enterprise/entities/value-objects/recipe-list-item'
 import { RecipeSearchResultItem } from '@/domain/enterprise/entities/value-objects/recipe-search-result-item'
 import { RecipeListReadModel } from '@/domain/application/use-cases/search-recipes/search-recipes-params'
+import { RecipePantryCoverage } from '@/domain/application/use-cases/search-recipes/recipe-pantry-coverage'
 import {
   mapDifficultyLevelToDomain,
   mapRecipeStatusToDomain,
@@ -25,6 +26,7 @@ export class PrismaRecipeListMapper {
   static toDomain(
     raw: PrismaRecipeList,
     listReadModel: RecipeListReadModel,
+    pantryCoverage?: RecipePantryCoverage,
   ): RecipeListItem {
     const tags = raw.tags.map(PrismaTagMapper.toDomain)
 
@@ -59,6 +61,17 @@ export class PrismaRecipeListMapper {
       cookTimeInMinutes: raw.cookTime,
       difficultyLevel: mapDifficultyLevelToDomain(raw.difficultyLevel),
       author: raw.author.userName,
+      ...(pantryCoverage
+        ? {
+            coveragePercent: pantryCoverage.coveragePercent,
+            missingIngredients: pantryCoverage.missingIngredients.map(
+              (ingredient) => ({
+                id: new UniqueEntityID(ingredient.id),
+                name: ingredient.name,
+              }),
+            ),
+          }
+        : {}),
     })
   }
 }
