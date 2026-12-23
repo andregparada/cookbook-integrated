@@ -16,6 +16,10 @@ function makeValidUserName(): string {
   return padded
 }
 
+function makeValidPassword(): string {
+  return `Aa1!${faker.internet.password({ length: 8 })}`
+}
+
 export function makeChef(
   override: Partial<ChefProps> = {},
   id?: UniqueEntityID,
@@ -47,7 +51,7 @@ export function makeRegisterChefUseCaseRequest(
     lastName: faker.person.lastName(),
     userName: makeValidUserName(),
     email: faker.internet.email(),
-    password: faker.internet.password(),
+    password: makeValidPassword(),
     ...override,
   }
 }

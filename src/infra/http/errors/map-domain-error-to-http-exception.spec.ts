@@ -3,6 +3,7 @@ import { UnauthenticatedError } from '@/core/errors/errors/unauthenticated-error
 import { ResourceNotFoundError } from '@/core/errors/errors/resource-not-found-error'
 import { ChefAlreadyExistsError } from '@/domain/application/use-cases/errors/chef-already-exists-error'
 import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
+import { InvalidPasswordError } from '@/domain/enterprise/errors/invalid-password-error'
 import { InvalidUserNameError } from '@/domain/enterprise/errors/invalid-user-name-error'
 import { RecipeNotPublishableError } from '@/domain/enterprise/errors/recipe-not-publishable-error'
 import { InvalidRecipeInstructionsError } from '@/domain/enterprise/errors/invalid-recipe-instructions-error'
@@ -60,6 +61,15 @@ describe('mapDomainErrorToHttpException', () => {
   it('should map InvalidUserNameError to 400', () => {
     const error = mapDomainErrorToHttpException(
       new InvalidUserNameError('User name is reserved.'),
+    )
+
+    expect(error).toBeInstanceOf(BadRequestException)
+    expect(error.getStatus()).toBe(400)
+  })
+
+  it('should map InvalidPasswordError to 400', () => {
+    const error = mapDomainErrorToHttpException(
+      new InvalidPasswordError('Password must be at least 8 characters.'),
     )
 
     expect(error).toBeInstanceOf(BadRequestException)

@@ -5,7 +5,9 @@ import { Chef, UpdateChefProps } from '@/domain/enterprise/entities/chef'
 import { Injectable } from '@nestjs/common'
 import { ChefsRepository } from '../repositories/chefs-repository'
 import { HashGenerator } from '../cryptography/hash-generator'
+import { Password } from '@/domain/enterprise/entities/value-objects/password'
 import { UserName } from '@/domain/enterprise/entities/value-objects/user-name'
+import { InvalidPasswordError } from '@/domain/enterprise/errors/invalid-password-error'
 import { InvalidUserNameError } from '@/domain/enterprise/errors/invalid-user-name-error'
 import { ChefAlreadyExistsError } from './errors/chef-already-exists-error'
 
@@ -25,7 +27,8 @@ type EditChefUseCaseResponse = Either<
   | ResourceNotFoundError
   | NotAllowedError
   | ChefAlreadyExistsError
-  | InvalidUserNameError,
+  | InvalidUserNameError
+  | InvalidPasswordError,
   {
     chef: Chef
   }
@@ -57,6 +60,18 @@ export class EditChefUseCase {
 
     if (actorId !== chef.id.toString()) {
       return left(new NotAllowedError())
+    }
+
+    let validatedPassword: string | undefined
+
+    if (password !== undefined) {
+      const passwordResult = Password.create(password)
+
+      if (passwordResult.isLeft()) {
+        return left(passwordResult.value)
+      }
+
+      validatedPassword = passwordResult.value.value
     }
 
     const updateProps: UpdateChefProps = {}
@@ -99,8 +114,9 @@ export class EditChefUseCase {
     if (avatarId !== undefined) updateProps.avatarId = avatarId
     if (bio !== undefined) updateProps.bio = bio
 
-    if (password) {
-      updateProps.hashedPassword = await this.hashGenerator.hash(password)
+    if (validatedPassword !== undefined) {
+      updateProps.hashedPassword =
+        await this.hashGenerator.hash(validatedPassword)
     }
 
     if (Object.keys(updateProps).length > 0) {

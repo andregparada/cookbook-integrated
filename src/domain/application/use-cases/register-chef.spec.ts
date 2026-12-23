@@ -3,6 +3,7 @@ import { RegisterChefUseCase } from './register-chef'
 import { FakeHasher } from 'test/cryptography/fake-hasher'
 import { ChefAlreadyExistsError } from './errors/chef-already-exists-error'
 import { makeRegisterChefUseCaseRequest } from 'test/factories/make-chef'
+import { InvalidPasswordError } from '@/domain/enterprise/errors/invalid-password-error'
 import { InvalidUserNameError } from '@/domain/enterprise/errors/invalid-user-name-error'
 
 let inMemoryChefsRepository: InMemoryChefsRepository
@@ -17,7 +18,7 @@ describe('Register Chef', () => {
   })
 
   it('should be able to register a new chef', async () => {
-    const request = makeRegisterChefUseCaseRequest({ password: '123456' })
+    const request = makeRegisterChefUseCaseRequest()
 
     const result = await sut.execute(request)
 
@@ -94,6 +95,18 @@ describe('Register Chef', () => {
 
     expect(result.isLeft()).toBe(true)
     expect(result.value).toBeInstanceOf(InvalidUserNameError)
+    expect(inMemoryChefsRepository.items).toHaveLength(0)
+  })
+
+  it('should not be able to register a chef with an invalid password', async () => {
+    const result = await sut.execute(
+      makeRegisterChefUseCaseRequest({
+        password: '123456',
+      }),
+    )
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(InvalidPasswordError)
     expect(inMemoryChefsRepository.items).toHaveLength(0)
   })
 })

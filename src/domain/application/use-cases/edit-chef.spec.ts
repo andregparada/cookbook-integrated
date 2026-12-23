@@ -6,6 +6,7 @@ import { FakeHasher } from 'test/cryptography/fake-hasher'
 import { NotAllowedError } from '@/core/errors/errors/not-allowed-error'
 import { ResourceNotFoundError } from '@/core/errors/errors/resource-not-found-error'
 import { ChefAlreadyExistsError } from './errors/chef-already-exists-error'
+import { InvalidPasswordError } from '@/domain/enterprise/errors/invalid-password-error'
 import { InvalidUserNameError } from '@/domain/enterprise/errors/invalid-user-name-error'
 
 let inMemoryChefsRepository: InMemoryChefsRepository
@@ -165,5 +166,76 @@ describe('Edit Chef', () => {
     expect(result.isLeft()).toBe(true)
     expect(result.value).toBeInstanceOf(InvalidUserNameError)
     expect(inMemoryChefsRepository.items[0].userName).toBe('chef_one')
+  })
+
+  it('should not save changes when the new password is invalid', async () => {
+    const newChef = makeChef(
+      { firstName: 'Original Name', hashedPassword: 'original-hash' },
+      new UniqueEntityID('chef-1'),
+    )
+
+    await inMemoryChefsRepository.create(newChef)
+
+    const result = await sut.execute(
+      makeEditChefUseCaseRequest({
+        actorId: 'chef-1',
+        chefId: 'chef-1',
+        firstName: 'Outro Nome',
+        password: '123456',
+      }),
+    )
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(InvalidPasswordError)
+    expect(inMemoryChefsRepository.items[0]).toMatchObject({
+      firstName: 'Original Name',
+      hashedPassword: 'original-hash',
+    })
+  })
+
+  it('should keep the current password when password is omitted', async () => {
+    const newChef = makeChef(
+      { hashedPassword: 'original-hash' },
+      new UniqueEntityID('chef-1'),
+    )
+
+    await inMemoryChefsRepository.create(newChef)
+
+    const result = await sut.execute(
+      makeEditChefUseCaseRequest({
+        actorId: 'chef-1',
+        chefId: 'chef-1',
+        firstName: 'Outro Nome',
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+    expect(inMemoryChefsRepository.items[0]).toMatchObject({
+      firstName: 'Outro Nome',
+      hashedPassword: 'original-hash',
+    })
+  })
+
+  it('should not treat an empty password as an omitted password', async () => {
+    const newChef = makeChef(
+      { hashedPassword: 'original-hash' },
+      new UniqueEntityID('chef-1'),
+    )
+
+    await inMemoryChefsRepository.create(newChef)
+
+    const result = await sut.execute(
+      makeEditChefUseCaseRequest({
+        actorId: 'chef-1',
+        chefId: 'chef-1',
+        password: '',
+      }),
+    )
+
+    expect(result.isLeft()).toBe(true)
+    expect(result.value).toBeInstanceOf(InvalidPasswordError)
+    expect(inMemoryChefsRepository.items[0].hashedPassword).toBe(
+      'original-hash',
+    )
   })
 })

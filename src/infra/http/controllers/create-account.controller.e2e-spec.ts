@@ -38,4 +38,14 @@ describe('Create account (E2E)', () => {
 
     expect(userOnDatabase).toBeTruthy()
   })
+
+  test('[POST] /accounts with a weak password returns 400', async () => {
+    const body = makeRegisterChefUseCaseRequest({ password: '123456' })
+
+    const response = await request(app.getHttpServer())
+      .post('/accounts')
+      .send(body)
+
+    expect(response.statusCode).toBe(400)
+  })
 })

@@ -76,7 +76,7 @@
 
 ### Fatia 4 — Exigir senha forte ao definir a senha
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** cadastro e edição de perfil rejeitam com 400 a senha que tem menos de 8 caracteres ou não tem letra, número ou caractere especial. Nada é salvo. Na edição, omitir `password` mantém a senha atual e enviar vazio é erro. Conta com senha antiga fora da regra continua autenticando
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 20, regras 4 e 5
 - **Dados:** sem mudança de schema

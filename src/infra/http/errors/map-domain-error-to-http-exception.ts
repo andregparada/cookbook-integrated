@@ -3,6 +3,7 @@ import { UnauthenticatedError } from '@/core/errors/errors/unauthenticated-error
 import { ResourceNotFoundError } from '@/core/errors/errors/resource-not-found-error'
 import { ChefAlreadyExistsError } from '@/domain/application/use-cases/errors/chef-already-exists-error'
 import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
+import { InvalidPasswordError } from '@/domain/enterprise/errors/invalid-password-error'
 import { InvalidUserNameError } from '@/domain/enterprise/errors/invalid-user-name-error'
 import { InvalidRecipeTimingOrServingsError } from '@/domain/enterprise/errors/invalid-recipe-timing-or-servings-error'
 import { InvalidRecipeIngredientMeasurementError } from '@/domain/enterprise/errors/invalid-recipe-ingredient-measurement-error'
@@ -43,6 +44,10 @@ export function mapDomainErrorToHttpException(error: unknown): HttpException {
   }
 
   if (error instanceof InvalidUserNameError) {
+    return new BadRequestException(error.message)
+  }
+
+  if (error instanceof InvalidPasswordError) {
     return new BadRequestException(error.message)
   }
 
