@@ -1,5 +1,6 @@
 import z from 'zod'
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe'
+import { SumListQueryParamSpellingsPipe } from '../pipes/sum-list-query-param-spellings.pipe'
 import { Controller, Get, Query, Req } from '@nestjs/common'
 import { mapDomainErrorToHttpException } from '@/infra/http/errors/map-domain-error-to-http-exception'
 import { SearchRecipesUseCase } from '@/domain/application/use-cases/search-recipes/search-recipes'
@@ -110,6 +111,15 @@ const searchRecipesQuerySchema = z.object({
 
 const queryValidationPipe = new ZodValidationPipe(searchRecipesQuerySchema)
 
+const listQueryParamSpellingsPipe = new SumListQueryParamSpellingsPipe([
+  'ingredients',
+  'excludeIngredients',
+  'pantryIngredients',
+  'tags',
+  'utensils',
+  'difficultyLevel',
+])
+
 type SearchRecipesQuerySchema = z.infer<typeof searchRecipesQuerySchema>
 
 @Controller('/recipes')
@@ -119,7 +129,7 @@ export class SearchRecipesController {
   @Public()
   @Get()
   async handle(
-    @Query(queryValidationPipe)
+    @Query(listQueryParamSpellingsPipe, queryValidationPipe)
     {
       scope,
       query: textQuery,

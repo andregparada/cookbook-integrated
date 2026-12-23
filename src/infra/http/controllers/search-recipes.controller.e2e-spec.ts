@@ -308,6 +308,37 @@ describe('Search recipes (E2E)', () => {
     })
   })
 
+  test('[GET] /recipes?excludeIngredients[]= wires bracket spelling through search', async () => {
+    const user = await chefFactory.makePrismaChef()
+
+    const milk = await ingredientFactory.makePrismaIngredient({
+      name: 'Milk',
+    })
+
+    await recipeFactory.makePrismaRecipe({
+      authorId: user.id,
+      name: 'Milk Rice Pudding',
+      status: RecipeStatus.PUBLISHED,
+      publishedAt: new Date(),
+      ingredients: new RecipeIngredientList([
+        makeRecipeIngredient({
+          ingredientId: milk.id,
+          unit: MeasurementUnit.GRAM,
+        }),
+      ]),
+    })
+
+    const response = await request(app.getHttpServer()).get(
+      `/recipes?query=${encodeURIComponent('Milk Rice Pudding')}&excludeIngredients[]=milk`,
+    )
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body).toEqual({
+      items: [],
+      meta: expect.any(Object),
+    })
+  })
+
   test('[GET] /recipes?tags= wires query param through search', async () => {
     const user = await chefFactory.makePrismaChef()
     const tagFactory = app.get(TagFactory)
@@ -376,6 +407,14 @@ describe('Search recipes (E2E)', () => {
   test('[GET] /recipes?difficultyLevel= with invalid value returns 400', async () => {
     const response = await request(app.getHttpServer()).get(
       '/recipes?difficultyLevel=expert',
+    )
+
+    expect(response.statusCode).toBe(400)
+  })
+
+  test('[GET] /recipes?difficultyLevel[]= with invalid value returns 400', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/recipes?difficultyLevel[]=expert',
     )
 
     expect(response.statusCode).toBe(400)
