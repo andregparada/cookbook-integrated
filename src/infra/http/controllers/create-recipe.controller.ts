@@ -69,5 +69,7 @@ export class CreateRecipeController {
     if (result.isLeft()) {
       throw mapDomainErrorToHttpException(result.value)
     }
+
+    return { recipeId: result.value.recipe.id.toString() }
   }
 }

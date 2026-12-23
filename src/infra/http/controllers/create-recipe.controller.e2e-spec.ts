@@ -54,6 +54,9 @@ describe('Create recipe (E2E)', () => {
     })
 
     expect(recipeOnDatabase).toBeTruthy()
+    expect(response.body).toEqual({
+      recipeId: recipeOnDatabase?.id,
+    })
     expect(recipeOnDatabase?.tags).toHaveLength(2)
     expect(recipeOnDatabase?.ingredients).toHaveLength(2)
   })

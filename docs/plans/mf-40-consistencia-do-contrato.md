@@ -49,7 +49,7 @@
 
 ### Fatia 2 — Devolver o id da receita criada
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** `POST /recipes` responde 201 com `{ recipeId }`. Com esse id, o autor consegue ler, editar e publicar a receita
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 20, regra 2
 - **Dados:** sem mudança de schema
