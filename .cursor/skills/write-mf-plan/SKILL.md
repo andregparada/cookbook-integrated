@@ -27,6 +27,7 @@ Plano com mais de uma fatia executa pela skill `execute-plan`.
 - No slice that is only specs, only docs, or only "verificar". The spec proves the behavior in the same slice.
 - No slice whose **Receita** is outside `create-use-case`, `create-controller-e2e`, and `add-search-filter`.
 - No step that lists the fields a query returns without naming the read model. Write "Sucesso devolve `ChefPublicProfile` (VO novo em `value-objects/`)" or the existing VO it reuses (`RecipeCatalogCard`), per `create-use-case` §2.
+- No **Prova** that puts a use-case branch, a second HTTP route, a catalog-filter effect, or a domain invariant in e2e. `execute-plan` follows **Prova** over the recipe skill; a vague "e2e de wiring" is how those tests landed in the controller spec. Fill it from **Prova** below and `.cursor/rules/test-pyramid.mdc`.
 
 ## File template
 
@@ -61,7 +62,7 @@ Plano com mais de uma fatia executa pela skill `execute-plan`.
 - **Comportamento:** <o que o usuário ou o chamador passa a conseguir>
 - **Regra:** `docs/regras-de-negocio.md` → <Sugestão ou seção>
 - **Dados:** <migration, config ou "sem mudança de schema">
-- **Prova:** <unit da regra; e2e só do wiring, se houver HTTP>
+- **Prova:** unit em `<spec>` (ramos da regra). E2e: um `GET|POST|PUT|DELETE` da rota da fatia → 2xx e linha no Prisma (ou `items`/`meta`). Negativo só pipe/guard/mapper (status). Sem segunda rota, sem `items: []`, sem ordem, sem invariante de domínio
 - **Receita:** `create-use-case` | `create-controller-e2e` | `add-search-filter`
 - **Passos:**
   1. …
@@ -72,8 +73,8 @@ Plano com mais de uma fatia executa pela skill `execute-plan`.
 
 ## Testes
 
-- Unit: regras de negócio / branches `Either` no use case
-- E2E: happy path do controller (wiring). Sem duplicar branches de use case
+- Unit: regras de negócio / branches `Either` no use case (inclui efeito de filtro 12.x, catálogo, omitir-preserva, publicabilidade)
+- E2E: um request da rota da fatia; 2xx + Prisma ou `items`/`meta`. Negativo só pipe/guard/mapper. Sem segunda rota e sem duplicar o unit
 
 ## Verificação (obrigatória antes de concluir)
 
@@ -91,7 +92,15 @@ pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm check:docs
 2. Mover este plano para `docs/plans/completed/` (`git mv`).
 ````
 
-Tone reference (historical `## Passos`, not the template to copy): `docs/plans/completed/mf-35-filtro-autor.md`.
+## Prova
+
+`execute-plan` treats this slot as the slice's acceptance tests. Read `.cursor/rules/test-pyramid.mdc` before filling it.
+
+- **Unit:** name the spec and the rule branches (`Either`, 12.x, omit-preserves, catalog, publishability).
+- **E2E** (only if the slice has HTTP): one request to **that slice's route**; 2xx and the Prisma row (or `items`/`meta` shape). Negative e2e only for guard, pipe, or `mapDomainErrorToHttpException` (status only).
+- **Not e2e:** a second route as setup or assertion (`POST` then `GET /recipes/:id`; publish/delete as follow-up of create); filter effect (`items: []`, sort order, `coveragePercent`, `missingIngredients` identity, "a outra receita some"); domain invariants (catalog survives delete, omit preserves a flag, draft visibility). Those stay on the unit line.
+
+Completed plans (MF-32–39, `mf-35-filtro-autor.md`) often listed those in **Prova**. Copy short-bullet Portuguese from a recent `## Fatias` plan. Do not copy that file's **Prova** or **Testes**.
 
 ## Completing a plan
 

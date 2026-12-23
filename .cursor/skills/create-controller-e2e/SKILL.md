@@ -30,7 +30,7 @@ File: `src/infra/http/controllers/<name>.controller.e2e-spec.ts`.
 
 Happy path only. Do not duplicate use-case branches (ownership, dedup, domain invariants) — those belong in the unit spec.
 
-Canonical specs: `src/infra/http/controllers/create-recipe.controller.e2e-spec.ts` (HTTP body) and `src/infra/http/controllers/delete-recipe.controller.e2e-spec.ts` (seeded fixture, no body).
+Canonical specs (one request, no second route): `src/infra/http/controllers/create-account.controller.e2e-spec.ts` (HTTP body) and `src/infra/http/controllers/unpublish-recipe.controller.e2e-spec.ts` (seeded fixture, no body). Do not copy `create-recipe` / `delete-recipe` e2e as a journey (POST then GET, catalog, extra 400s).
 
 Factory table: `.cursor/skills/create-use-case/references/factories.md`.
 
