@@ -145,6 +145,25 @@ describe('Create Recipe', () => {
     expect(inMemoryUtensilsRepository.items[0].name).toBe('Pressure Cooker')
   })
 
+  it('should persist an optional utensil link', async () => {
+    const result = await sut.execute(
+      makeCreateRecipeUseCaseRequest({
+        utensils: [{ name: 'Knife', optional: true }],
+      }),
+    )
+
+    expect(result.isRight()).toBe(true)
+
+    if (result.isRight()) {
+      expect(result.value.recipe.utensilLinks).toEqual([
+        {
+          utensilId: inMemoryUtensilsRepository.items[0].id,
+          optional: true,
+        },
+      ])
+    }
+  })
+
   it('should not allow more than the maximum number of utensils', async () => {
     const utensils = Array.from(
       { length: 11 },

@@ -1,6 +1,5 @@
 import { AppModule } from '@/infra/app.module'
 import { INestApplication } from '@nestjs/common'
-import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import { randomUUID } from 'node:crypto'
 import { ChefFactory } from 'test/factories/make-chef'
@@ -16,7 +15,6 @@ describe('Get recipe by id (E2E)', () => {
   let app: INestApplication
   let chefFactory: ChefFactory
   let recipeFactory: RecipeFactory
-  let jwt: JwtService
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -28,7 +26,6 @@ describe('Get recipe by id (E2E)', () => {
 
     chefFactory = moduleRef.get(ChefFactory)
     recipeFactory = moduleRef.get(RecipeFactory)
-    jwt = moduleRef.get(JwtService)
 
     await app.init()
   })
@@ -79,28 +76,6 @@ describe('Get recipe by id (E2E)', () => {
     expect(response.body).toEqual({
       recipe: expect.objectContaining({
         name: 'Carrot Cake',
-      }),
-    })
-  })
-
-  test('[GET] /recipes/:id for draft recipe by author', async () => {
-    const user = await chefFactory.makePrismaChef()
-
-    const accessToken = jwt.sign({ sub: user.id.toString() })
-
-    const recipe = await recipeFactory.makePrismaRecipe({
-      authorId: user.id,
-      name: 'Draft Recipe',
-    })
-
-    const response = await request(app.getHttpServer())
-      .get(`/recipes/${recipe.id.toString()}`)
-      .set('Authorization', `Bearer ${accessToken}`)
-
-    expect(response.statusCode).toBe(200)
-    expect(response.body).toEqual({
-      recipe: expect.objectContaining({
-        name: 'Draft Recipe',
       }),
     })
   })

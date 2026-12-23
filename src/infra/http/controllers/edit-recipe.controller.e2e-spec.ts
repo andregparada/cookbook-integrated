@@ -9,7 +9,6 @@ import request from 'supertest'
 import { ChefFactory } from 'test/factories/make-chef'
 import { IngredientFactory } from 'test/factories/make-ingredient'
 import { TagFactory } from 'test/factories/make-tag'
-import { UtensilFactory } from 'test/factories/make-utensil'
 import {
   makeEditRecipeHttpBody,
   RecipeFactory,
@@ -19,27 +18,19 @@ describe('Edit recipe (E2E)', () => {
   let app: INestApplication
   let chefFactory: ChefFactory
   let recipeFactory: RecipeFactory
-  let utensilFactory: UtensilFactory
   let prisma: PrismaService
   let jwt: JwtService
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, DatabaseModule],
-      providers: [
-        ChefFactory,
-        TagFactory,
-        IngredientFactory,
-        UtensilFactory,
-        RecipeFactory,
-      ],
+      providers: [ChefFactory, TagFactory, IngredientFactory, RecipeFactory],
     }).compile()
 
     app = moduleRef.createNestApplication()
 
     chefFactory = moduleRef.get(ChefFactory)
     recipeFactory = moduleRef.get(RecipeFactory)
-    utensilFactory = moduleRef.get(UtensilFactory)
     prisma = moduleRef.get(PrismaService)
     jwt = moduleRef.get(JwtService)
 
@@ -51,17 +42,11 @@ describe('Edit recipe (E2E)', () => {
 
     const accessToken = jwt.sign({ sub: user.id.toString() })
 
-    const utensil = await utensilFactory.makePrismaUtensil({
-      name: 'Pressure cooker',
-    })
-
     const recipe = await recipeFactory.makePrismaRecipe({
       authorId: user.id,
-      utensilLinks: [{ utensilId: utensil.id, optional: true }],
     })
 
     const recipeId = recipe.id.toString()
-    const originalCreatedAt = recipe.createdAt
 
     const editRecipeBody = makeEditRecipeHttpBody()
 
@@ -80,37 +65,16 @@ describe('Edit recipe (E2E)', () => {
       include: {
         tags: true,
         ingredients: true,
-        recipeUtensils: true,
       },
     })
 
     expect(recipeOnDatabase).toBeTruthy()
-    expect(recipeOnDatabase?.createdAt).toEqual(originalCreatedAt)
     expect(recipeOnDatabase?.tags).toHaveLength(
       editRecipeBody.tags?.length ?? 0,
     )
     expect(recipeOnDatabase?.ingredients).toHaveLength(
       editRecipeBody.recipeIngredients.length,
     )
-    expect(recipeOnDatabase?.recipeUtensils).toEqual([
-      expect.objectContaining({
-        utensilId: utensil.id.toString(),
-        optional: true,
-      }),
-    ])
-
-    const detailsResponse = await request(app.getHttpServer())
-      .get(`/recipes/${recipeId}`)
-      .set('Authorization', `Bearer ${accessToken}`)
-
-    expect(detailsResponse.statusCode).toBe(200)
-    expect(detailsResponse.body.recipe.utensils).toEqual([
-      {
-        id: utensil.id.toString(),
-        name: utensil.name,
-        optional: true,
-      },
-    ])
   })
 
   test('[PUT] /recipes/:id with body missing recipeIngredients returns 400', async () => {

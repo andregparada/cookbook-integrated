@@ -9,6 +9,7 @@ import {
 } from 'test/factories/make-recipe'
 import { makeTag } from 'test/factories/make-tag'
 import { makeIngredient } from 'test/factories/make-ingredient'
+import { makeUtensil } from 'test/factories/make-utensil'
 import { makeRecipeIngredient } from 'test/factories/make-recipe-ingredient'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { RecipeIngredientList } from '@/domain/enterprise/entities/recipe-ingredient-list'
@@ -20,6 +21,7 @@ import { DeleteRecipeUseCase } from './delete-recipe'
 let inMemoryChefsRepository: InMemoryChefsRepository
 let inMemoryTagsRepository: InMemoryTagsRepository
 let inMemoryIngredientsRepository: InMemoryIngredientsRepository
+let inMemoryUtensilsRepository: InMemoryUtensilsRepository
 let inMemoryRecipeIngredientsRepository: InMemoryRecipeIngredientsRepository
 let inMemoryRecipesRepository: InMemoryRecipesRepository
 let sut: DeleteRecipeUseCase
@@ -29,13 +31,14 @@ describe('Delete Recipe', () => {
     inMemoryChefsRepository = new InMemoryChefsRepository()
     inMemoryTagsRepository = new InMemoryTagsRepository()
     inMemoryIngredientsRepository = new InMemoryIngredientsRepository()
+    inMemoryUtensilsRepository = new InMemoryUtensilsRepository()
     inMemoryRecipeIngredientsRepository =
       new InMemoryRecipeIngredientsRepository()
     inMemoryRecipesRepository = new InMemoryRecipesRepository(
       inMemoryChefsRepository,
       inMemoryTagsRepository,
       inMemoryRecipeIngredientsRepository,
-      new InMemoryUtensilsRepository(),
+      inMemoryUtensilsRepository,
       inMemoryIngredientsRepository,
     )
     sut = new DeleteRecipeUseCase(inMemoryRecipesRepository)
@@ -62,12 +65,15 @@ describe('Delete Recipe', () => {
     expect(inMemoryRecipesRepository.items[0].deletedAt).toBeTruthy()
   })
 
-  it('should keep global ingredients and tags when soft deleting a recipe', async () => {
+  it('should keep global ingredients, tags and utensils when soft deleting a recipe', async () => {
     const tag = makeTag({ name: 'Dinner' })
     await inMemoryTagsRepository.create(tag)
 
     const ingredient = makeIngredient({ name: 'Tomato' })
     await inMemoryIngredientsRepository.create(ingredient)
+
+    const utensil = makeUtensil({ name: 'Whisk' })
+    await inMemoryUtensilsRepository.create(utensil)
 
     const recipeIngredient = makeRecipeIngredient({
       recipeId: new UniqueEntityID('recipe-1'),
@@ -78,6 +84,7 @@ describe('Delete Recipe', () => {
       {
         authorId: new UniqueEntityID('author-1'),
         tagsIds: [tag.id],
+        utensilLinks: [{ utensilId: utensil.id, optional: false }],
         ingredients: new RecipeIngredientList([recipeIngredient]),
       },
       new UniqueEntityID('recipe-1'),
@@ -95,7 +102,11 @@ describe('Delete Recipe', () => {
     expect(result.isRight()).toBe(true)
     expect(inMemoryTagsRepository.items).toEqual([tag])
     expect(inMemoryIngredientsRepository.items).toEqual([ingredient])
+    expect(inMemoryUtensilsRepository.items).toEqual([utensil])
     expect(inMemoryRecipesRepository.items[0].tagsIds).toEqual([tag.id])
+    expect(inMemoryRecipesRepository.items[0].utensilLinks).toEqual([
+      { utensilId: utensil.id, optional: false },
+    ])
     expect(inMemoryRecipesRepository.items[0].ingredients.getItems()).toEqual([
       recipeIngredient,
     ])
