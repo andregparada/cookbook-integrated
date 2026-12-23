@@ -3,11 +3,22 @@ import { DifficultyLevel, RecipeStatus } from '../recipe'
 import { Slug } from './slug'
 import { ValueObject } from '@/core/entities/value-objects'
 import { Tag } from '../tag'
-import { RecipeIngredient } from '../recipe-ingredient'
+import { MeasurementUnit } from '../recipe-ingredient'
 
 export type RecipeDetailsUtensil = {
   id: UniqueEntityID
   name: string
+  optional: boolean
+}
+
+export type RecipeDetailsIngredient = {
+  id: UniqueEntityID
+  ingredientId: UniqueEntityID
+  name: string
+  amount: number | null
+  unit: MeasurementUnit
+  position: number
+  note: string | null
   optional: boolean
 }
 
@@ -27,7 +38,7 @@ export interface RecipeDetailsProps {
   publishedAt: Date | null
   tags: Tag[]
   utensils: RecipeDetailsUtensil[]
-  recipeIngredients: RecipeIngredient[]
+  recipeIngredients: RecipeDetailsIngredient[]
   createdAt: Date
   updatedAt?: Date | null
 }

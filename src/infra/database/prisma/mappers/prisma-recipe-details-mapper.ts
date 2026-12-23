@@ -5,22 +5,23 @@ import {
   Utensil as PrismaUtensil,
   RecipeUtensil as PrismaRecipeUtensil,
   RecipeIngredient as PrismaRecipeIngredients,
+  Ingredient as PrismaIngredient,
 } from '@prisma/client'
 import {
   mapDifficultyLevelToDomain,
+  mapMeasurementUnitToDomain,
   mapRecipeStatusToDomain,
 } from './enum-mappers'
 import { RecipeDetails } from '@/domain/enterprise/entities/value-objects/recipe-details'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { Slug } from '@/domain/enterprise/entities/value-objects/slug'
 import { PrismaTagMapper } from './prisma-tag-mapper'
-import { PrismaRecipeIngredientMapper } from './prisma-recipe-ingredient-mapper'
 
 type PrismaRecipeDetails = PrismaRecipe & {
   author: PrismaUser
   tags: PrismaTag[]
   recipeUtensils: (PrismaRecipeUtensil & { utensil: PrismaUtensil })[]
-  ingredients: PrismaRecipeIngredients[]
+  ingredients: (PrismaRecipeIngredients & { ingredient: PrismaIngredient })[]
 }
 
 export class PrismaRecipeDetailsMapper {
@@ -45,9 +46,16 @@ export class PrismaRecipeDetailsMapper {
         name: link.utensil.name,
         optional: link.optional,
       })),
-      recipeIngredients: raw.ingredients.map(
-        PrismaRecipeIngredientMapper.toDomain,
-      ),
+      recipeIngredients: raw.ingredients.map((line) => ({
+        id: new UniqueEntityID(line.id),
+        ingredientId: new UniqueEntityID(line.ingredientId),
+        name: line.ingredient.name,
+        amount: line.amount,
+        unit: mapMeasurementUnitToDomain(line.unit),
+        position: line.position,
+        note: line.note,
+        optional: line.optional,
+      })),
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
     })

@@ -11,6 +11,7 @@ import { InMemoryIngredientsRepository } from './in-memory-ingredients-repositor
 import { InMemoryRecipeIngredientsRepository } from './in-memory-recipe-ingredients-repository'
 import {
   RecipeDetails,
+  RecipeDetailsIngredient,
   RecipeDetailsUtensil,
 } from '@/domain/enterprise/entities/value-objects/recipe-details'
 import { buildPaginatedResult } from '@/core/repositories/paginated-result'
@@ -73,7 +74,18 @@ export class InMemoryRecipesRepository implements RecipesRepository {
     const author = this.resolveAuthor(recipe)
     const tags = this.resolveTags(recipe)
     const utensils = this.resolveUtensils(recipe)
-    const recipeIngredients = recipe.ingredients.getItems()
+    const recipeIngredients: RecipeDetailsIngredient[] = recipe.ingredients
+      .getItems()
+      .map((line) => ({
+        id: line.id,
+        ingredientId: line.ingredientId,
+        name: this.resolveIngredientName(line.ingredientId.toString()),
+        amount: line.amount,
+        unit: line.unit,
+        position: line.position,
+        note: line.note,
+        optional: line.optional,
+      }))
 
     return RecipeDetails.create({
       authorId: author.id,

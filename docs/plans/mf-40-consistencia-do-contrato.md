@@ -61,7 +61,7 @@
 
 ### Fatia 3 — Mostrar o nome do ingrediente no detalhe
 
-- **Estado:** pendente
+- **Estado:** feita
 - **Comportamento:** cada linha de `recipeIngredients[]` em `GET /recipes/:id` traz `name`, o nome de exibição do catálogo. Os campos atuais e a ordem por `position` não mudam
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 20, regra 3; Sugestão 12.b, regra 8; Sugestão 16, regra 2
 - **Dados:** sem mudança de schema

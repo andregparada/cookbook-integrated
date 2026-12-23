@@ -28,6 +28,7 @@ export class RecipeDetailsPresenter {
       recipeIngredients: recipeDetails.recipeIngredients.map((item) => ({
         id: item.id.toString(),
         ingredientId: item.ingredientId.toString(),
+        name: item.name,
         amount: item.amount,
         unit: item.unit,
         position: item.position,

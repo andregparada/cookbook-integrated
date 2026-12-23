@@ -77,6 +77,9 @@ export class PrismaRecipesRepository implements RecipesRepository {
           },
         },
         ingredients: {
+          include: {
+            ingredient: true,
+          },
           orderBy: {
             position: 'asc',
           },
