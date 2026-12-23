@@ -94,6 +94,8 @@ Falhas **esperadas** (não encontrado, não autorizado, receita não publicável
     type Response = Either<NotAllowedError | ResourceNotFoundError, { recipe: Recipe }>
     // controller: if (result.isLeft()) throw mapDomainErrorToHttpException(result.value)
 
+`mapDomainErrorToHttpException` mapeia só o que não é 400: `ResourceNotFoundError` → 404, `NotAllowedError` → 403, credenciais / `UnauthenticatedError` → 401, `ChefAlreadyExistsError` → 409. Qualquer outro `Error` vira 400; erro de invariante não ganha ramo no mapper.
+
 `@Injectable()` nos use cases é **intencional** (decisão MF-07) para o DI do Nest. Unit tests não usam o container.
 
 ### Agregado Recipe

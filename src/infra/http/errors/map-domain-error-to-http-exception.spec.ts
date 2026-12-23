@@ -4,12 +4,6 @@ import { ResourceNotFoundError } from '@/core/errors/errors/resource-not-found-e
 import { ChefAlreadyExistsError } from '@/domain/application/use-cases/errors/chef-already-exists-error'
 import { WrongCredentialsError } from '@/domain/application/use-cases/errors/wrong-credentials-error'
 import { InvalidPasswordError } from '@/domain/enterprise/errors/invalid-password-error'
-import { InvalidUserNameError } from '@/domain/enterprise/errors/invalid-user-name-error'
-import { RecipeNotPublishableError } from '@/domain/enterprise/errors/recipe-not-publishable-error'
-import { InvalidRecipeInstructionsError } from '@/domain/enterprise/errors/invalid-recipe-instructions-error'
-import { InvalidCatalogDisplayNameError } from '@/domain/enterprise/errors/invalid-catalog-display-name-error'
-import { InvalidRecipeTagsError } from '@/domain/enterprise/errors/invalid-recipe-tags-error'
-import { InvalidRecipeUtensilsError } from '@/domain/enterprise/errors/invalid-recipe-utensils-error'
 import {
   BadRequestException,
   ConflictException,
@@ -17,7 +11,6 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common'
-import { UnknownRecipeIngredientError } from '@/domain/enterprise/errors/unknown-recipe-ingredient-error'
 import { mapDomainErrorToHttpException } from './map-domain-error-to-http-exception'
 
 describe('mapDomainErrorToHttpException', () => {
@@ -58,76 +51,9 @@ describe('mapDomainErrorToHttpException', () => {
     expect(error.getStatus()).toBe(409)
   })
 
-  it('should map InvalidUserNameError to 400', () => {
-    const error = mapDomainErrorToHttpException(
-      new InvalidUserNameError('User name is reserved.'),
-    )
-
-    expect(error).toBeInstanceOf(BadRequestException)
-    expect(error.getStatus()).toBe(400)
-  })
-
-  it('should map InvalidPasswordError to 400', () => {
+  it('should map domain invariant errors to 400 by default', () => {
     const error = mapDomainErrorToHttpException(
       new InvalidPasswordError('Password must be at least 8 characters.'),
-    )
-
-    expect(error).toBeInstanceOf(BadRequestException)
-    expect(error.getStatus()).toBe(400)
-  })
-
-  it('should map RecipeNotPublishableError to 400', () => {
-    const error = mapDomainErrorToHttpException(
-      new RecipeNotPublishableError(['name', 'ingredients']),
-    )
-
-    expect(error).toBeInstanceOf(BadRequestException)
-    expect(error.getStatus()).toBe(400)
-  })
-
-  it('should map InvalidRecipeInstructionsError to 400', () => {
-    const error = mapDomainErrorToHttpException(
-      new InvalidRecipeInstructionsError(
-        'Recipe instructions must be at most 10000 characters.',
-      ),
-    )
-
-    expect(error).toBeInstanceOf(BadRequestException)
-    expect(error.getStatus()).toBe(400)
-  })
-
-  it('should map InvalidCatalogDisplayNameError to 400', () => {
-    const error = mapDomainErrorToHttpException(
-      new InvalidCatalogDisplayNameError([
-        'recipeIngredients[0]: must not be empty',
-      ]),
-    )
-
-    expect(error).toBeInstanceOf(BadRequestException)
-    expect(error.getStatus()).toBe(400)
-  })
-
-  it('should map InvalidRecipeTagsError to 400', () => {
-    const error = mapDomainErrorToHttpException(
-      new InvalidRecipeTagsError(['tags[0]: must not be empty']),
-    )
-
-    expect(error).toBeInstanceOf(BadRequestException)
-    expect(error.getStatus()).toBe(400)
-  })
-
-  it('should map InvalidRecipeUtensilsError to 400', () => {
-    const error = mapDomainErrorToHttpException(
-      new InvalidRecipeUtensilsError(['utensils[0]: must not be empty']),
-    )
-
-    expect(error).toBeInstanceOf(BadRequestException)
-    expect(error.getStatus()).toBe(400)
-  })
-
-  it('should map UnknownRecipeIngredientError to 400', () => {
-    const error = mapDomainErrorToHttpException(
-      new UnknownRecipeIngredientError(['recipeIngredients[0]']),
     )
 
     expect(error).toBeInstanceOf(BadRequestException)

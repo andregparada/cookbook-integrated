@@ -31,7 +31,7 @@ In `src/domain/application/use-cases/`:
 - `execute` returns `Promise<Either<ErrorUnion, { … }>>`
 - Expected failures: `left(new SomeError())`; success: `right({ … })`
 - Success payload: a mutation returns the entity (`recipe`, `chef`). A query that returns a projection — a subset of an entity's fields, or data joined across aggregates — returns a read model in `src/domain/enterprise/entities/value-objects/` (`extends ValueObject<Props>`, `static create`), built in the use case or in the Prisma mapper. Do not declare the projection as an `interface`/`type` in the use-case file; the presenter imports it from enterprise. Canonical: `ChefPublicProfile` (built in the use case), `RecipeDetails` (built in the repository).
-- Prefer existing errors — see [error-catalog.md](references/error-catalog.md)
+- Prefer existing errors — see [error-catalog.md](references/error-catalog.md). A new class is listed there. Add it to the mapper table only when HTTP is not 400.
 
 Canonical shape: `src/domain/application/use-cases/delete-recipe.ts`.
 

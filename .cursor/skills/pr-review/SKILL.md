@@ -49,7 +49,7 @@ Fail only when the hunk shows it:
 2. `use-case-exists` — New use case whose objective an existing use case already fulfills. Name that use case.
 3. `actor` — Mutating action takes the actor from the body, or treats `authorId` as the authenticated chef. `actorId` is the JWT `sub`.
 4. `public-route` — New route missing `@Public()` when `.cursor/rules/infra-layer.mdc` lists that route as public, or a new route whose siblings in the same controller use a guard this route dropped.
-5. `error-mapping` — New domain error returned as `left` with no branch in `src/infra/http/errors/map-domain-error-to-http-exception.ts`.
+5. `error-mapping` — New domain error returned as `left` that must map to a status other than 400 (404, 403, 401, 409) and is missing from the table in `src/infra/http/errors/map-domain-error-to-http-exception.ts`. HTTP 400 is the default; a new invariant error is not a fail.
 6. `in-memory-mirror` — Prisma repository behavior added or changed with no matching change in the in-memory adapter, or the reverse.
 7. `boundary` — A domain enum converted outside `src/infra/database/prisma/mappers/enum-mappers.ts`, or a persistence loop over an aggregate graph added inside a use case. The repository owns the transaction.
 8. `migration` — `schema.prisma` or a Prisma column/enum mapping changed and the diff has no `prisma/migrations/` entry.
