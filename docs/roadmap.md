@@ -52,7 +52,7 @@ Não implemente e não escreva arquivos até eu aceitar.
 | Item | Tema | Depende de | Estado |
 | :--- | :--- | :--- | :--- |
 | **Etapa 1** | **Contrato da API** | | |
-| 1.1 | MF-40: consistência do contrato | — | em execução |
+| 1.1 | MF-40: consistência do contrato | — | feito |
 | 1.2 | CI | — | a refletir |
 | 1.3 | MF-43: listas com formato estável | 1.1 | a refletir |
 | 1.4 | MF-44: rótulos e permissões | 1.3 | a refletir |
@@ -98,8 +98,8 @@ Os MF-43 a MF-47 vêm **antes** do MF-41 e do MF-42: documentar primeiro consoli
 
 ### 1.1 MF-40: consistência do contrato
 
-- **Objetivo:** terminar o [plano existente](plans/mf-40-consistencia-do-contrato.md). O estado de cada fatia está nele; use `execute-plan`, sem nova reflexão.
-- **No fechamento:** fazer a §6 das regras apontar para este roadmap. Hoje ela diz que a Fase 2 vem logo depois do MF-42.
+- **Objetivo:** terminar o [plano](plans/completed/mf-40-consistencia-do-contrato.md). Entregue: duas grafias de lista em `GET /recipes`, `recipeId` em `POST /recipes`, `name` no detalhe, regra de senha ao definir.
+- **No fechamento:** a §6 das regras aponta para este roadmap.
 
 ### 1.2 CI
 

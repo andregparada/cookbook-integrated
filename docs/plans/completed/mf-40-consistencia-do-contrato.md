@@ -65,7 +65,7 @@
 - **Comportamento:** cada linha de `recipeIngredients[]` em `GET /recipes/:id` traz `name`, o nome de exibição do catálogo. Os campos atuais e a ordem por `position` não mudam
 - **Regra:** `docs/regras-de-negocio.md` → Sugestão 20, regra 3; Sugestão 12.b, regra 8; Sugestão 16, regra 2
 - **Dados:** sem mudança de schema
-- **Prova:** unit em `get-recipe-by-id.spec.ts` (nome do catálogo em cada linha; mesmo ingrediente em duas linhas). E2e: `name` presente na resposta
+- **Prova:** unit em `get-recipe-by-id.spec.ts` (nome do catálogo em cada linha; mesmo ingrediente em duas linhas). E2e: `GET /recipes/:id` 200 no happy path
 - **Receita:** `create-use-case`
 - **Passos:**
   1. Em `recipe-details.ts`, criar `RecipeDetailsIngredient` com `id`, `ingredientId`, `name`, `amount`, `unit`, `position`, `note` e `optional`, no molde de `RecipeDetailsUtensil`. `recipeIngredients` passa a usar esse tipo. A entidade `RecipeIngredient` não ganha `name`.

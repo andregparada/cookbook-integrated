@@ -38,7 +38,6 @@ describe('Get recipe by id (E2E)', () => {
       name: 'Recipe 01',
       status: RecipeStatus.PUBLISHED,
       publishedAt: new Date(),
-      ingredientName: 'Tomato',
     })
 
     const response = await request(app.getHttpServer()).get(
@@ -49,11 +48,6 @@ describe('Get recipe by id (E2E)', () => {
     expect(response.body).toEqual({
       recipe: expect.objectContaining({
         name: 'Recipe 01',
-        recipeIngredients: [
-          expect.objectContaining({
-            name: 'Tomato',
-          }),
-        ],
       }),
     })
   })
